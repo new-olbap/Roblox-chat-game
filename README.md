@@ -28,7 +28,7 @@ Jeu Roblox français de chat vocal de proximité, dans une fête foraine de nuit
 
 ![La grande roue](apercus/roue.gif)
 
-Aperçu Blender : le mouvement est calculé par le vrai script du jeu, ce n'est pas une capture de Roblox.
+Aperçu Blender ([vidéo plus nette](apercus/roue.mp4)) : le mouvement est calculé par le vrai script du jeu, ce n'est pas une capture de Roblox.
 
 - Le décor bouge sur l'appareil de chaque joueur, à la même heure pour tous. Le serveur ne gère que les places et les gains.
 - Le bouton « Animations » du jeu passe de « toutes » à « réduites ». Au départ, il suit le réglage de Roblox.
@@ -63,8 +63,10 @@ Aperçu animé (après les commandes ci-dessus, dans `jeu`) :
 
 ```sh
 lune run filmer.luau
-cd ../blender && python3 modeles.py film roue  # ou « film vague », « film cabine »
-ffmpeg -framerate 20 -i /tmp/film_roue/%03d.jpg -vf "fps=10,scale=480:-1,split[a][b];[a]palettegen[p];[b][p]paletteuse" ../apercus/roue.gif
+cd ../blender                                  # environ 5 secondes par image
+python3 modeles.py film roue; python3 modeles.py film vague $(seq 0 59); python3 modeles.py film cabine $(seq 0 109)
+cat /tmp/film_{roue,vague,cabine}/*.jpg | ffmpeg -framerate 20 -f image2pipe -c:v mjpeg -i - -c:v libx264 -crf 24 -pix_fmt yuv420p ../apercus/roue.mp4
+ffmpeg -i ../apercus/roue.mp4 -vf "fps=10,scale=400:-1,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer" ../apercus/roue.gif
 ```
 
 Police des enseignes : Fredoka, licence OFL (`blender/Fredoka-OFL.txt`).
