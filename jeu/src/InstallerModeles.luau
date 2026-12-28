@@ -1,0 +1,151 @@
+-- À lancer une fois dans la barre de commande de Studio, après l'import du FBX :
+--   require(game.ServerStorage.InstallerModeles)()
+-- Remplace les formes simples par les modèles Blender. On peut le relancer sans risque.
+local COULEURS = {
+	Rose = "FF2F92", Jaune = "FFE14D", Cyan = "21D4FD", Violet = "8B5CFF", Blanc = "FFFFFF",
+	Sombre = "241C50", Nuit = "3A3370", Chemin = "544A96", Dalle = "6A5DB8", Metal = "5A5480",
+	Bois = "B9703F", Dore = "E9B44C", Creme = "FFE9C7", Noir = "17122E", Disque = "463C6E", Coeur = "FFFFFF",
+}
+local GARDER = { Centre = true, Pivot = true, Vue = true, Siege = true }
+local VISIBLES = { DalleA = true, DalleB = true, Arrivee = true, Sol = true, Ecran = true }
+
+return function()
+	local Poses = require(script.Poses)
+	local carte = workspace.Carte
+
+	local function garderVisible(part)
+		return VISIBLES[part.Name] == true
+	end
+
+	-- 1. Retrouver les pièces importées et les trois cubes repères.
+	local pieces, reperes, importes = {}, {}, {}
+	for _, objet in workspace:GetDescendants() do
+		if objet:IsA("MeshPart") and not objet:GetAttribute("Modele") then
+			local prop, cle = objet.Name:match("^(%w+)__(%w+)")
+			if prop == "Repere" then
+				reperes[cle] = objet
+				table.insert(importes, objet)
+			elseif prop and Poses.origines[prop] then
+				pieces[prop] = pieces[prop] or {}
+				table.insert(pieces[prop], { part = objet, cle = cle })
+				table.insert(importes, objet)
+			end
+		end
+	end
+	assert(reperes.A and reperes.B and reperes.C, "Importe d'abord FeteForaine_modeles.fbx (File > Import 3D), dans l'espace de travail.")
+	local manquants = {}
+	for prop in Poses.origines do
+		if not pieces[prop] then
+			table.insert(manquants, prop)
+		end
+	end
+	assert(#manquants == 0, "Import incomplet, il manque : " .. table.concat(manquants, ", "))
+
+	-- 2. Les repères donnent l'échelle et l'orientation choisies par l'import.
+	local a = reperes.A.CFrame.Position
+	local vx, vz = reperes.B.CFrame.Position - a, reperes.C.CFrame.Position - a
+	local echelle = 100 / vx.Magnitude
+	assert(math.abs(vz.Magnitude * echelle - 100) < 1, "Import déformé : réimporte sans changer les proportions.")
+	local x, z = vx.Unit, vz.Unit
+	local repere = CFrame.fromMatrix(a, x, z:Cross(x), z)
+	local versFichier = repere:Inverse()
+
+	local gabarits = {}
+	for prop, liste in pieces do
+		local o = Poses.origines[prop]
+		gabarits[prop] = {}
+		for _, p in liste do
+			local cf = versFichier * p.part.CFrame
+			local rotation = cf - cf.Position
+			local position = cf.Position * echelle - Vector3.new(o[1], o[2], o[3])
+			table.insert(gabarits[prop], {
+				part = p.part, cle = p.cle, taille = p.part.Size * echelle, rotation = rotation, position = position,
+			})
+		end
+	end
+
+	local function copier(gabarit, cf, couleur, ech, parent)
+		local copie = gabarit.part:Clone()
+		local cle = gabarit.cle
+		local neon = cle:sub(-1) == "N"
+		local base = if neon then cle:sub(1, -2) else cle
+		copie:SetAttribute("Modele", true)
+		copie.Name = if base == "Disque" or base == "Coeur" then base else gabarit.part.Name
+		copie.Anchored = true
+		copie.CanCollide = false
+		copie.CanTouch = false
+		copie.CanQuery = base == "Disque" or base == "Coeur"
+		copie.CastShadow = not neon
+		copie.Color = Color3.fromHex(if base == "Var" then couleur else COULEURS[base])
+		copie.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		copie.Size = gabarit.taille * ech
+		copie.CFrame = cf * CFrame.new(gabarit.position * ech) * gabarit.rotation
+		copie.Parent = parent
+		return copie
+	end
+
+	-- 3. Cacher ou retirer les formes simples. Les collisions, sièges et lumières restent.
+	for _, part in carte:GetDescendants() do
+		if part:IsA("BasePart") and part.Parent then
+			if part:GetAttribute("Modele") or part.Name == "Disque" or part.Name == "Coeur" then
+				part:Destroy()
+			elseif not garderVisible(part) then
+				local gui = part:FindFirstChildOfClass("SurfaceGui")
+				if gui then
+					gui:Destroy()
+				end
+				if not part.CanCollide and #part:GetChildren() == 0 and not GARDER[part.Name] then
+					part:Destroy()
+				else
+					part.Transparency = 1
+					part.CastShadow = false
+				end
+			end
+		end
+	end
+
+	-- 4. Poser les modèles.
+	local total = 0
+	for _, pose in Poses.poses do
+		local parent = carte
+		for nom in pose[2]:gmatch("[^/]+") do
+			parent = parent[nom]
+		end
+		local cf = CFrame.new(table.unpack(pose[3]))
+		for _, gabarit in gabarits[pose[1]] do
+			copier(gabarit, cf, pose[4], pose[5], parent)
+			total += 1
+		end
+	end
+
+	-- 5. Accessoires à porter.
+	for _, accessoire in game:GetService("ServerStorage").Accessoires:GetChildren() do
+		local poignee = accessoire.Handle
+		for _, enfant in accessoire:GetChildren() do
+			if enfant ~= poignee then
+				enfant:Destroy()
+			end
+		end
+		for _, soudure in poignee:GetChildren() do
+			if soudure:IsA("Weld") then
+				soudure:Destroy()
+			end
+		end
+		for _, gabarit in gabarits[accessoire.Name] do
+			local copie = copier(gabarit, poignee.CFrame, "FFFFFF", 1, accessoire)
+			copie.Anchored = false
+			copie.Massless = true
+			local soudure = Instance.new("Weld")
+			soudure.Part0, soudure.Part1 = poignee, copie
+			soudure.C0 = poignee.CFrame:Inverse() * copie.CFrame
+			soudure.Parent = copie
+		end
+	end
+
+	-- 6. Retirer l'import, qui a servi de gabarit.
+	for _, objet in importes do
+		objet:Destroy()
+	end
+	print(`Terminé : {total} pièces posées. Supprime le modèle importé s'il reste vide.`)
+	return total
+end
