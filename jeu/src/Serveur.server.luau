@@ -9,6 +9,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Reseau = ReplicatedStorage:WaitForChild("Reseau")
 local Notif = Reseau:WaitForChild("Notif") :: RemoteEvent
 local Echange = Reseau:WaitForChild("Echange") :: RemoteFunction
+local Reglage = Reseau:WaitForChild("Reglage") :: RemoteEvent
 local Carte = Workspace:WaitForChild("Carte")
 
 type Donnees = {
@@ -17,6 +18,7 @@ type Donnees = {
 	lots: { [string]: boolean },
 	porte: string,
 	recus: { string },
+	animReduites: boolean?, -- vide tant que le joueur n'a pas choisi
 }
 local donnees: { [Player]: Donnees } = {}
 local sauvable: { [Player]: boolean } = {}
@@ -49,6 +51,7 @@ local function publier(player: Player)
 	player:SetAttribute("Pieces", d.pieces)
 	player:SetAttribute("Tickets", d.tickets)
 	player:SetAttribute("Porte", d.porte)
+	player:SetAttribute("AnimReduites", d.animReduites)
 	for _, lot in Config.LOTS do
 		if lot.genre ~= "pieces" then
 			player:SetAttribute("Lot_" .. lot.cle, possede(player, lot.cle))
@@ -282,6 +285,15 @@ Echange.OnServerInvoke = function(player, cle)
 	return "Lot inconnu."
 end
 
+-- Réglage « animations réduites », gardé d'une partie à l'autre
+Reglage.OnServerEvent:Connect(function(player, reduites)
+	local d = donnees[player]
+	if d and type(reduites) == "boolean" then
+		d.animReduites = reduites
+		publier(player)
+	end
+end)
+
 -- Achats en Robux
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, achete)
 	if not achete then
@@ -433,7 +445,14 @@ for _, ligne in Carte.StandTir.Lignes:GetChildren() do
 	end)
 end
 
+-- SeatPart peut rester rempli après un départ (bug de Roblox) : seul l'occupant du siège fait foi.
+local function assis(humanoid: Humanoid): boolean
+	local siege = humanoid.SeatPart :: Seat?
+	return siege ~= nil and siege.Occupant == humanoid
+end
+
 -- Attractions gratuites : on est placé avec quelqu'un si possible.
+local quitte: { [string]: Seat } = {} -- dernier siège de chacun : Roblox peut refuser 3 s de l'y rasseoir
 for _, attraction in Carte.Attractions:GetChildren() do
 	local quai = attraction.Quai :: BasePart
 	local groupes: { { Seat } } = {}
@@ -442,14 +461,32 @@ for _, attraction in Carte.Attractions:GetChildren() do
 		for _, objet in cabine:GetDescendants() do
 			if objet:IsA("Seat") then
 				table.insert(sieges, objet)
+				local place = objet.CFrame
+				objet:SetAttribute("Place", place)
 				local occupant: Humanoid? = nil
 				objet:GetPropertyChangedSignal("Occupant"):Connect(function()
 					local avant = occupant
 					occupant = objet.Occupant
+					-- Sert au feu d'artifice de la grande roue : à deux ou plus dans la cabine.
+					local passagers = 0
+					for _, siege in sieges do
+						if siege.Occupant then
+							passagers += 1
+						end
+					end
+					cabine:SetAttribute("Passagers", passagers)
+
 					local perso = avant and avant.Parent
+					if perso then
+						quitte[perso.Name] = objet
+					end
 					if avant and avant.Health > 0 and perso and perso:IsA("Model") and occupant ~= avant then
-						task.wait(0.15)
-						if perso.Parent and not avant.SeatPart then
+						-- L'appareil du joueur l'a déjà reposé sur le quai. Ici on rattrape un raté,
+						-- et on remet le siège à sa place si le joueur l'a entraîné avec lui.
+						task.wait(0.5)
+						objet.CFrame = place
+						local corps = perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+						if corps and not assis(avant) and (corps.Position - quai.Position).Magnitude > 25 then
 							perso:PivotTo(quai.CFrame + Vector3.new(math.random(-4, 4), 4, 0))
 						end
 					end
@@ -462,7 +499,7 @@ for _, attraction in Carte.Attractions:GetChildren() do
 	local invite = quai:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
 	invite.Triggered:Connect(function(player)
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-		if not humanoid or humanoid.SeatPart or enJeu[player] then
+		if not humanoid or assis(humanoid) or enJeu[player] then
 			return
 		end
 		local avecQuelquun: Seat?, seul: Seat? = nil, nil
@@ -471,8 +508,8 @@ for _, attraction in Carte.Attractions:GetChildren() do
 			for _, siege in sieges do
 				if siege.Occupant then
 					occupes += 1
-				else
-					libre = libre or siege
+				elseif not libre or libre == quitte[player.Name] then
+					libre = siege
 				end
 			end
 			if libre and occupes > 0 then
@@ -484,7 +521,8 @@ for _, attraction in Carte.Attractions:GetChildren() do
 		local siege = avecQuelquun or seul
 		if siege then
 			siege:Sit(humanoid)
-			notifier(player, "Saute pour descendre.")
+			task.wait(0.2) -- Roblox peut refuser la place qu'on vient de quitter
+			notifier(player, if assis(humanoid) then "Saute pour descendre." else "Réessaie dans un instant.")
 		else
 			notifier(player, "C'est complet, reviens dans un instant !")
 		end

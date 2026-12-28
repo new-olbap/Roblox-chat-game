@@ -23,6 +23,12 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	local poses = lancer(module.Poses.Source, {})
 	local env = { game = jeu, workspace = ws, script = module, CFrame = CFrame, Vector3 = rbx.Vector3, Color3 = rbx.Color3, Enum = rbx.Enum, Instance = rbx.Instance,
 		require = function() return poses end }
+	-- Un .fbx plus récent que la carte doit être refusé : sinon tout est posé de travers, sans un mot.
+	local intrus = rbx.Instance.new("MeshPart")
+	intrus.Name, intrus.Parent = "Nouveau__Rose", import
+	local ok, refus = pcall(lancer(module.Source, env))
+	assert(not ok and tostring(refus):match("Nouveau est inconnu de cette carte"), "carte plus vieille que le .fbx")
+	intrus:Destroy()
 	local total = lancer(module.Source, env)()
 	assert(total > 1000)
 	-- Chaque pièce posée doit être là où Blender la place.
@@ -63,5 +69,6 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	assert(pire < 0.05, "pièce mal placée de " .. pire)
 	assert(ws.Carte.StandTir.Lignes.Ligne1.Cibles.Cible1.Disque and ws.Carte.Attractions.GrandeRoue.Cabines.Cabine1.Pivot)
 	for _, acc in jeu:GetService("ServerStorage").Accessoires:GetChildren() do assert(#acc:GetChildren() >= 3 or acc.Name == "Halo") end
+	fs.writeFile("/tmp/FeteForaine_modeles.rbxl", rbx.serializePlace(jeu)) -- pour tester_jeu.luau
 	print(`échelle {ech} : {total} pièces, écart max {string.format("%.4f", pire)}, formes simples encore visibles : {restes}`)
 end

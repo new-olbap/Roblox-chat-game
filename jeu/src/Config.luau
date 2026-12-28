@@ -13,6 +13,9 @@ Config.PRIX_TIR = 20 -- 2 minutes de jeu
 Config.DUREE_TIR = 25
 Config.TICKETS_MAX = 25
 
+-- Animations : plus loin que cette distance, on ne garde que la rotation des manèges.
+Config.DISTANCE_ANIMATIONS = 150
+
 -- Avantages
 Config.VITESSE = { normale = 16, rapide = 28 }
 Config.SAUT = { normal = 50, haut = 90 }

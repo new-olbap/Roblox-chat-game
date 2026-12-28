@@ -1,3 +1,4 @@
+local GuiService = game:GetService("GuiService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -13,6 +14,7 @@ local Config = require(ReplicatedStorage:WaitForChild("Config"))
 local Reseau = ReplicatedStorage:WaitForChild("Reseau")
 local Notif = Reseau:WaitForChild("Notif") :: RemoteEvent
 local Echange = Reseau:WaitForChild("Echange") :: RemoteFunction
+local Reglage = Reseau:WaitForChild("Reglage") :: RemoteEvent
 local Carte = Workspace:WaitForChild("Carte")
 local player = Players.LocalPlayer
 
@@ -51,6 +53,12 @@ local function texte(classe: string, parent: Instance, props: { [string]: any })
 	return objet
 end
 
+local animations = texte("TextButton", gui, {
+	Position = UDim2.new(0, 12, 0.5, -102),
+	Size = UDim2.fromOffset(150, 44),
+	BackgroundColor3 = VIOLET,
+	TextSize = 16,
+})
 local solde = texte("TextLabel", gui, {
 	Position = UDim2.new(0, 12, 0.5, -52),
 	Size = UDim2.fromOffset(150, 52),
@@ -68,6 +76,7 @@ local message = texte("TextLabel", gui, {
 	Position = UDim2.new(0.5, 0, 0, 16),
 	Size = UDim2.new(0.6, 0, 0, 44),
 	Visible = false,
+	ZIndex = 2, -- devant le panneau des lots, qui monte jusque-là sur téléphone
 })
 creer("UISizeConstraint", message, { MaxSize = Vector2.new(440, 60) })
 local tir = texte("TextLabel", gui, {
@@ -93,12 +102,15 @@ end
 Notif.OnClientEvent:Connect(afficher)
 
 -- Panneau des lots et de la boutique : il ne s'ouvre jamais tout seul.
-local panneau = texte("Frame" , gui, {
+local panneau = creer("Frame", gui, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(0.92, 0.8),
+	BackgroundColor3 = NUIT,
+	BorderSizePixel = 0,
 	Visible = false,
-} )
+})
+creer("UICorner", panneau, { CornerRadius = UDim.new(0, 10) })
 creer("UISizeConstraint", panneau, { MaxSize = Vector2.new(460, 520) })
 local fermer = texte("TextButton", panneau, {
 	AnchorPoint = Vector2.new(1, 0),
@@ -186,6 +198,25 @@ fermer.Activated:Connect(basculer)
 local comptoir = Carte:WaitForChild("Lots"):WaitForChild("Comptoir")
 comptoir:WaitForChild("Ouvrir").Triggered:Connect(basculer)
 
+-- Réglage « animations réduites » : celui de Roblox au départ, puis le dernier choix du joueur.
+local function reduire(reduites: boolean)
+	player:SetAttribute("AnimReduites", reduites)
+	Reglage:FireServer(reduites)
+end
+if player:GetAttribute("AnimReduites") == nil then
+	player:SetAttribute("AnimReduites", GuiService.ReducedMotionEnabled)
+end
+GuiService:GetPropertyChangedSignal("ReducedMotionEnabled"):Connect(function()
+	reduire(GuiService.ReducedMotionEnabled)
+end)
+animations.Activated:Connect(function()
+	reduire(not player:GetAttribute("AnimReduites"))
+end)
+table.insert(rafraichir, function()
+	animations.Visible = player:GetAttribute("Pieces") ~= nil -- avant ça, le serveur ne peut pas garder le choix
+	animations.Text = "Animations : " .. (if player:GetAttribute("AnimReduites") then "réduites" else "toutes")
+end)
+
 local function toutRafraichir()
 	solde.Text = `{player:GetAttribute("Pieces") or 0} pièces\n{player:GetAttribute("Tickets") or 0} tickets`
 	for _, f in rafraichir do
@@ -214,61 +245,16 @@ player:GetAttributeChangedSignal("Ligne"):Connect(function()
 		panneau.Visible = false
 		local vue = Carte.StandTir.Lignes:WaitForChild(nom):WaitForChild("Vue") :: BasePart
 		camera.CameraType = Enum.CameraType.Scriptable
-		TweenService:Create(camera, TweenInfo.new(0.5), { CFrame = vue.CFrame }):Play()
+		local duree = if player:GetAttribute("AnimReduites") then 0 else 0.5
+		TweenService:Create(camera, TweenInfo.new(duree), { CFrame = vue.CFrame }):Play()
 	else
 		camera.CameraType = Enum.CameraType.Custom
 	end
 end)
 
--- Manèges animés ici, à la même heure pour tous : mouvement fluide et synchronisé.
-type Piece = { part: BasePart, cf: CFrame, centreCabine: Vector3? }
-local maneges: { { centre: CFrame, axeY: boolean, periode: number, pieces: { Piece } } } = {}
-for _, attraction in Carte:WaitForChild("Attractions"):GetChildren() do
-	local centre = (attraction:WaitForChild("Centre") :: BasePart).CFrame
-	local axeY = attraction:GetAttribute("AxeY") == true
-	local pieces: { Piece } = {}
-	for _, objet in attraction:WaitForChild("Tourne"):GetDescendants() do
-		if objet:IsA("BasePart") then
-			table.insert(pieces, { part = objet, cf = objet.CFrame })
-		end
-	end
-	for _, cabine in attraction:WaitForChild("Cabines"):GetChildren() do
-		local pivot = (cabine:WaitForChild("Pivot") :: BasePart).Position
-		for _, objet in cabine:GetDescendants() do
-			if objet:IsA("BasePart") then
-				table.insert(pieces, { part = objet, cf = objet.CFrame, centreCabine = if axeY then nil else pivot })
-			end
-		end
-	end
-	table.insert(maneges, {
-		centre = centre,
-		axeY = axeY,
-		periode = attraction:GetAttribute("Periode") :: number,
-		pieces = pieces,
-	})
-end
-
 RunService.PreRender:Connect(function()
-	local maintenant = Workspace:GetServerTimeNow()
-	for _, m in maneges do
-		local angle = (maintenant % m.periode) / m.periode * 2 * math.pi
-		local rotation = if m.axeY then CFrame.Angles(0, angle, 0) else CFrame.Angles(0, 0, angle)
-		local transforme = m.centre * rotation * m.centre:Inverse()
-		local parts: { BasePart }, cadres: { CFrame } = {}, {}
-		for _, p in m.pieces do
-			-- Une cabine suit la roue mais reste droite.
-			local cadre = if p.centreCabine then p.cf + (transforme * p.centreCabine - p.centreCabine) else transforme * p.cf
-			if p.part:IsA("Seat") then
-				p.part.CFrame = cadre -- entraîne aussi le joueur assis
-			else
-				table.insert(parts, p.part)
-				table.insert(cadres, cadre)
-			end
-		end
-		Workspace:BulkMoveTo(parts, cadres, Enum.BulkMoveMode.FireCFrameChanged)
-	end
 	if tir.Visible then
-		local reste = math.max(0, math.ceil((player:GetAttribute("FinTir") or 0) - maintenant))
+		local reste = math.max(0, math.ceil((player:GetAttribute("FinTir") or 0) - Workspace:GetServerTimeNow()))
 		tir.Text = `Touche les cibles !  {player:GetAttribute("Score") or 0} pts, {reste} s`
 	end
 end)

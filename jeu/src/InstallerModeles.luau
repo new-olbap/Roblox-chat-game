@@ -18,7 +18,7 @@ return function()
 	end
 
 	-- 1. Retrouver les pièces importées et les trois cubes repères.
-	local pieces, reperes, importes = {}, {}, {}
+	local pieces, reperes, importes, inconnus = {}, {}, {}, {}
 	for _, objet in workspace:GetDescendants() do
 		if objet:IsA("MeshPart") and not objet:GetAttribute("Modele") then
 			local prop, cle = objet.Name:match("^(%w+)__(%w+)")
@@ -29,10 +29,15 @@ return function()
 				pieces[prop] = pieces[prop] or {}
 				table.insert(pieces[prop], { part = objet, cle = cle })
 				table.insert(importes, objet)
+			elseif prop then
+				inconnus[objet] = prop
 			end
 		end
 	end
-	assert(reperes.A and reperes.B and reperes.C, "Importe d'abord FeteForaine_modeles.fbx (File > Import 3D), dans l'espace de travail.")
+	assert(reperes.A and reperes.B and reperes.C, "Importe d'abord FeteForaine_modeles.fbx (File > Import), dans l'espace de travail.")
+	for objet, prop in inconnus do
+		assert(objet.Parent ~= reperes.A.Parent, prop .. " est inconnu de cette carte : ouvre d'abord le FeteForaine.rbxl livré avec ce .fbx.")
+	end
 	local manquants = {}
 	for prop in Poses.origines do
 		if not pieces[prop] then

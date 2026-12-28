@@ -7,21 +7,41 @@ Jeu Roblox français de chat vocal de proximité, dans une fête foraine de nuit
 ## Installer dans Roblox Studio
 
 1. Ouvre `jeu/FeteForaine.rbxl`. Le jeu fonctionne déjà, avec des formes simples.
-2. **File > Import 3D**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés et importe.
-3. Dans la barre de commande (**View > Command Bar**), colle :
+2. **File > Import**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés et importe.
+3. Dans la barre de commande (**Ctrl+9**, ou **Window > Script**), colle cette ligne, puis clique sur **Run** :
 
    ```lua
    require(game.ServerStorage.InstallerModeles)()
    ```
 
 4. Les modèles Blender prennent leur place. Supprime le modèle importé s'il reste, puis enregistre.
+5. Pour mettre le jeu en ligne : **File > Publish**. Il reste privé tant que tu ne l'ouvres pas aux joueurs.
+
+### Mettre à jour
+
+- Garde d'abord une copie de ta version.
+- Refais les étapes 1 à 4 avec le nouveau `.rbxl` **et** le nouveau `.fbx`, toujours ensemble.
+- Si tu avais rempli `Config` (identifiants des passes, réglages), recopie tes valeurs une par une dans le nouveau `Config`.
+- Jeu déjà en ligne : **File > Publish As**, choisis ton jeu, puis sa place, et clique sur **Overwrite**. Les joueurs gardent leurs pièces et leurs tickets.
+
+## Animations
+
+![La grande roue](apercus/roue.gif)
+
+Aperçu Blender : le mouvement est calculé par le vrai script du jeu, ce n'est pas une capture de Roblox.
+
+- Le décor bouge sur l'appareil de chaque joueur, à la même heure pour tous. Le serveur ne gère que les places et les gains.
+- Le bouton « Animations » du jeu passe de « toutes » à « réduites ». Au départ, il suit le réglage de Roblox.
+- Loin d'une attraction, seule la rotation continue. La distance se règle dans `Config` (`DISTANCE_ANIMATIONS`).
 
 ## Dossiers
 
 | Dossier | Contenu |
 |---|---|
-| `jeu/src` | Scripts : `Config` (tous les réglages), `Serveur`, `Client`, `InstallerModeles` |
+| `jeu/src` | Scripts : `Config` (tous les réglages), `Serveur`, `Client` (menu), `Animations` (décor), `InstallerModeles` |
 | `jeu/construire.luau` | Fabrique la carte et `FeteForaine.rbxl` |
+| `jeu/tester_jeu.luau` | Fait jouer les vrais scripts sans Studio (`simulateur.luau`) et vérifie les règles |
+| `jeu/filmer.luau` | Enregistre le mouvement pour l'aperçu animé |
 | `blender/FeteForaine.blend` | Tous les modèles, modifiables dans Blender |
 | `blender/modeles.py` | Code qui modélise chaque élément |
 | `apercus` | Rendus Blender |
@@ -30,12 +50,21 @@ Jeu Roblox français de chat vocal de proximité, dans une fête foraine de nuit
 
 ## Tout refabriquer
 
-Il faut [Lune](https://github.com/lune-org/lune) et Python avec `pip install bpy`.
+Il faut [Lune](https://github.com/lune-org/lune) et Python 3.13 avec `pip install bpy`.
 
 ```sh
 cd jeu && lune run construire.luau
 cd ../blender && python3 modeles.py            # ajouter « apercus hd » pour les images
 cd ../jeu && lune run tester_installateur.luau
+lune run tester_jeu.luau
+```
+
+Aperçu animé (après les commandes ci-dessus, dans `jeu`) :
+
+```sh
+lune run filmer.luau
+cd ../blender && python3 modeles.py film roue  # ou « film vague », « film cabine »
+ffmpeg -framerate 20 -i /tmp/film_roue/%03d.jpg -vf "fps=10,scale=480:-1,split[a][b];[a]palettegen[p];[b][p]paletteuse" ../apercus/roue.gif
 ```
 
 Police des enseignes : Fredoka, licence OFL (`blender/Fredoka-OFL.txt`).

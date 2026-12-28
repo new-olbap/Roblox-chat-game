@@ -108,15 +108,16 @@ P(entree,V(37,.7,2),CFrame.new(0,24.8,62),ROSE,{neon=true});P(entree,V(37,.7,2),
 
 -- Attractions
 local attr=modele("Attractions",carte)
-local function siege(par,cf) local p=P(par,V(2.2,.4,2),cf,BLANC,{classe="Seat",nom="Siege",trans=1,ombre=false,solide=false});p.CanTouch=false;return p end
+local function siege(par,cf) local p=P(par,V(2.2,.4,2),cf,BLANC,{classe="Seat",nom="Siege",trans=1,ombre=false,solide=false});p.CanTouch=false;p.CanQuery=false;return p end
 do local g=modele("GrandeRoue",attr);g:SetAttribute("Periode",70);g:SetAttribute("AxeY",false)
 	local q=34;local ce=CFrame.new(0,q+9,-86);P(g,V(1,1,1),ce,BLANC,{nom="Centre",trans=1,fantome=true})
 	local t=modele("Tourne",g);local cs=modele("Cabines",g);local n=12
+	for i=0,23 do pose("AmpoulesRoue","Attractions/GrandeRoue/Tourne",ce*A(0,0,i/12*pi),C[i%4+1]) end
 	pose("RoueTourne","Attractions/GrandeRoue/Tourne",ce);pose("RoueSupport","Attractions/GrandeRoue",CFrame.new(0,0,-86))
 	for _,d in {-5,5} do for k,r in {q,q*.7} do for i=0,23 do local a,b=i/24*2*pi,(i+1)/24*2*pi
 		barre(t,(ce*CFrame.new(math.cos(a)*r,math.sin(a)*r,d)).Position,(ce*CFrame.new(math.cos(b)*r,math.sin(b)*r,d)).Position,k==1 and 1 or .7,k==1 and ROSE or VIOLET,{neon=true,fantome=true}) end end
 		for i=0,n-1 do local a=i/n*2*pi;local bout=(ce*CFrame.new(math.cos(a)*q,math.sin(a)*q,d)).Position
-			barre(t,(ce*CFrame.new(0,0,d)).Position,bout,.5,BLANC,{fantome=true});ampoule(t,1.6,CFrame.new(bout)+V(0,0,d>0 and .8 or -.8),C[i%4+1]) end
+			barre(t,(ce*CFrame.new(0,0,d)).Position,bout,.5,BLANC,{fantome=true});ampoule(t,2.2,CFrame.new(bout)+V(0,0,d>0 and .8 or -.8),C[i%4+1]).Name="Ampoule" end
 		for _,s in {-1,1} do barre(g,V(0,q+9,-86+d*1.5),V(s*20,0,-86+d*2.2),2,CYAN) end end
 	P(t,V(14,5,5),ce*A(0,pi/2,0),JAUNE,{forme="Cylinder",fantome=true})
 	for i=0,n-1 do local a=(i+.5)/n*2*pi;local c0=ce*CFrame.new(math.cos(a)*q,math.sin(a)*q,0);local m=modele("Cabine"..(i+1),cs);pose("Cabine","Attractions/GrandeRoue/Cabines/Cabine"..(i+1),c0,C[i%4+1])
@@ -243,9 +244,10 @@ I("ModuleScript",inst,{Name="Poses",Source=table.concat(src,"\n")})
 -- Scripts
 local rs=game:GetService("ReplicatedStorage")
 I("ModuleScript",rs,{Name="Config",Source=fs.readFile("src/Config.luau")})
-local re=I("Folder",rs,{Name="Reseau"});I("RemoteEvent",re,{Name="Notif"});I("RemoteFunction",re,{Name="Echange"})
+local re=I("Folder",rs,{Name="Reseau"});I("RemoteEvent",re,{Name="Notif"});I("RemoteFunction",re,{Name="Echange"});I("RemoteEvent",re,{Name="Reglage"})
 I("Script",game:GetService("ServerScriptService"),{Name="Serveur",Source=fs.readFile("src/Serveur.server.luau")})
-I("LocalScript",I("StarterPlayerScripts",game:GetService("StarterPlayer"),{Name="StarterPlayerScripts"}),{Name="Client",Source=fs.readFile("src/Client.client.luau")})
+local sp=I("StarterPlayerScripts",game:GetService("StarterPlayer"),{Name="StarterPlayerScripts"})
+for _,n in {"Client","Animations"} do I("LocalScript",sp,{Name=n,Source=fs.readFile("src/"..n..".client.luau")}) end
 fs.writeFile("FeteForaine.rbxl",rbx.serializePlace(game))
 
 -- Les orientations doivent survivre à l'enregistrement.

@@ -1,6 +1,7 @@
 """Modélise tous les éléments de la fête foraine dans Blender.
 Usage : python3 modeles.py            -> FeteForaine.blend + FeteForaine_modeles.fbx
         python3 modeles.py apercus    -> ajoute les images dans ../apercus
+        python3 modeles.py film roue  -> images de l'aperçu animé dans /tmp/film_roue (après lune run ../jeu/filmer.luau)
 Repère : celui de Roblox (Y en haut, -Z devant), en studs. Un objet par couleur : <Modele>__<Couleur>,
 suffixe N = néon, Var = couleur choisie à la pose."""
 import bpy, bmesh, json, math, os, random, sys
@@ -204,12 +205,16 @@ def RoueTourne(m):
         for i in range(24):
             a=i*pi/12; u=lambda r,b=a:(r*cos(b),r*sin(b),d); m.tube("Blanc" if i%2 else "Cyan",[u(2.4),u(34)],.26,seg=6)
             m.tube("Blanc",[u(32),u(34,a+pi/24)],.16,seg=5); m.tube("Blanc",[u(34,a+pi/24),u(32,a+pi/12)],.16,seg=5)
-            m.boule(NEONS[i%4],.75,T(34*cos(a),34*sin(a),d*1.14),10,7); m.boule("JauneN",.4,T(24*cos(a),24*sin(a),d*1.08),8,6); m.boule(NEONS[(i+2)%4],.4,T(14*cos(a),14*sin(a),d*1.04),8,6)
         s=1 if d>0 else -1; M=T(0,0,d)@RX(s*pi/2)
         m.tour(["Rose","Blanc"],[(6.4,-.1),(6.2,.5),(3.2,1.1)],M,24); m.tour("Dore",[(6.5,-.2),(6.7,.1),(6.4,.4)],M,32); m.tour("JauneN",[(3.3,1),(3.1,1.4),(1.6,1.9),(0,2)],M,24)
         for a,x,y in cercle(12,5): m.boule("JauneN",.34,T(x,y,d+s*.75),8,6)
     for i in range(12): a=i*pi/6; m.tube("Violet",[(29*cos(a),29*sin(a),-5),(29*cos(a),29*sin(a),5)],.22,seg=6)
     m.cyl("Dore",1.7,16,RX(pi/2),20)
+@modele
+def AmpoulesRoue(m):
+    """Un rayon d'ampoules, posé 24 fois : le jeu les allume en vague."""
+    for d in (-5,5):
+        for r,t,z,u,v in ((34,1.1,1.16,10,7),(24,.7,1.1,8,6),(14,.55,1.06,8,6)): m.boule("VarN",t,T(r,0,d*z),u,v)
 @modele
 def RoueSupport(m):
     for d in (-1,1):
@@ -380,30 +385,34 @@ F["ImmeubleA"]=lambda m:immeuble(m,38,24,16,0); F["ImmeubleB"]=lambda m:immeuble
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.scene.unit_settings.system='NONE'
 POLICE=bpy.data.fonts.load(f"{ICI}/Fredoka-Bold.ttf")
-MATS={}
+MATS={}; FILM="film" in sys.argv
+def lineaire(hexa): return [((int(hexa[i:i+2],16)/255+.055)/1.055)**2.4 if int(hexa[i:i+2],16)>10 else 0 for i in (0,2,4)]+[1]
 def materiau(hexa,neon):
     if (hexa,neon) in MATS: return MATS[hexa,neon]
-    c=[((int(hexa[i:i+2],16)/255+.055)/1.055)**2.4 if int(hexa[i:i+2],16)>10 else 0 for i in (0,2,4)]+[1]
+    c=lineaire(hexa)
     x=bpy.data.materials.new(f"{hexa}{'_neon' if neon else ''}"); x.use_nodes=True; p=x.node_tree.nodes["Principled BSDF"]; x.diffuse_color=c
     p.inputs["Base Color"].default_value=c; p.inputs["Roughness"].default_value=.45
     if neon: p.inputs["Emission Color"].default_value=c; p.inputs["Emission Strength"].default_value=2.2
     MATS[hexa,neon]=x; return x
 def style(k,var="FF7DBB"):
     n=k.endswith("N"); b=k[:-1] if n else k; return materiau(var if b=="Var" else COUL[b],n)
-GAB={}; infos={}; trop=[]
-for nom in POSES["ordre"]:
-    m=Modele(); F[nom](m); o=V(POSES["origines"][nom]); col=bpy.data.collections.new(nom); bpy.context.scene.collection.children.link(col); GAB[nom]=[]
+def mailler(nom,m):
     for k,b in m.b.items():
         bmesh.ops.remove_doubles(b,verts=b.verts,dist=1e-4); bmesh.ops.recalc_face_normals(b,faces=b.faces) ; bmesh.ops.triangulate(b,faces=b.faces)
         me=bpy.data.meshes.new(f"{nom}__{k}"); b.to_mesh(me); b.free(); me.transform(CC); me.polygons.foreach_set("use_smooth",[True]*len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(38))
-        me.materials.append(style(k)); ob=bpy.data.objects.new(me.name,me); ob.location=CC@o; col.objects.link(ob); GAB[nom].append((k,me)); n=len(me.polygons); infos[me.name]=n
+        me.materials.append(style(k)); yield k,me
+GAB={}; infos={}; trop=[]
+for nom in POSES["ordre"]:
+    m=Modele(); F[nom](m); o=V(POSES["origines"][nom]); col=bpy.data.collections.new(nom); bpy.context.scene.collection.children.link(col); GAB[nom]=[]
+    for k,me in mailler(nom,m):
+        ob=bpy.data.objects.new(me.name,me); ob.location=CC@o; col.objects.link(ob); GAB[nom].append((k,me)); n=len(me.polygons); infos[me.name]=n
         if n>19500: trop.append((me.name,n))
 assert not trop,trop
 for k,p in (("A",(0,0,0)),("B",(100,0,0)),("C",(0,0,100))):
     b=bmesh.new(); bmesh.ops.create_cube(b,size=2); me=bpy.data.meshes.new(f"Repere__{k}"); b.to_mesh(me); b.free(); me.materials.append(materiau("FF0000",False))
     ob=bpy.data.objects.new(me.name,me); ob.location=CC@V(p); bpy.context.scene.collection.objects.link(ob)
-bpy.ops.export_scene.fbx(filepath=f"{ICI}/FeteForaine_modeles.fbx",object_types={'MESH'},axis_forward='-Z',axis_up='Y',use_space_transform=True,bake_space_transform=True,mesh_smooth_type='OFF',add_leaf_bones=False,bake_anim=False)
-bpy.ops.wm.save_as_mainfile(filepath=f"{ICI}/FeteForaine.blend",compress=True)
+if not FILM: bpy.ops.export_scene.fbx(filepath=f"{ICI}/FeteForaine_modeles.fbx",object_types={'MESH'},axis_forward='-Z',axis_up='Y',use_space_transform=True,bake_space_transform=True,mesh_smooth_type='OFF',add_leaf_bones=False,bake_anim=False)
+if not FILM: bpy.ops.wm.save_as_mainfile(filepath=f"{ICI}/FeteForaine.blend",compress=True)
 nb={}
 for p in POSES["poses"]: nb[p[0]]=nb.get(p[0],0)+(p[1]!="")
 par={n:sum(v for k,v in infos.items() if k.split("__")[0]==n) for n in F}
@@ -413,9 +422,10 @@ boites={}
 for ob in bpy.data.objects:
     if ob.type=='MESH' and "__" in ob.name:
         c=[CC.inverted()@(ob.matrix_world@v.co) for v in ob.data.vertices]; lo=[min(v[i] for v in c) for i in range(3)]; hi=[max(v[i] for v in c) for i in range(3)]; boites[ob.name]=[lo,hi]
-json.dump(boites,open("/tmp/boites.json","w"))
+if not FILM: json.dump(boites,open("/tmp/boites.json","w"))
 
-if "apercus" in sys.argv:
+if FILM or "apercus" in sys.argv:
+    bpy.context.scene.render.use_stamp_filename=False  # sinon le chemin du dossier est écrit dans chaque image
     S=bpy.context.scene
     for c in list(S.collection.children): c.hide_render=True
     for o in list(S.collection.objects): o.hide_render=True
@@ -425,8 +435,9 @@ if "apercus" in sys.argv:
             cle=(nom,k,var if k.startswith("Var") else ""); 
             if cle not in cache: q=me.copy() if cle[2] else me; cache[cle]=q; q.materials[0]=style(k,var) if cle[2] else q.materials[0]
             o=bpy.data.objects.new(me.name,cache[cle]); o.matrix_world=CC@M@CC.inverted(); carte.objects.link(o)
+    def cadre(c): return Matrix(((c[3],c[4],c[5],c[0]),(c[6],c[7],c[8],c[1]),(c[9],c[10],c[11],c[2]),(0,0,0,1)))
     for nom,ch,c,var,ech in POSES["poses"]:
-        if ch: pose(nom,Matrix(((c[3],c[4],c[5],c[0]),(c[6],c[7],c[8],c[1]),(c[9],c[10],c[11],c[2]),(0,0,0,1)))@E(ech),var.replace("#","").upper() or "FFFFFF")
+        if ch: pose(nom,cadre(c)@E(ech),var.replace("#","").upper() or "FFFFFF")
     def plan(nom,w,d,M,mat,h=.1):
         b=bmesh.new(); bmesh.ops.create_cube(b,size=1); me=bpy.data.meshes.new(nom); b.to_mesh(me); b.free(); me.transform(CC@M@E(w,h,d)); me.materials.append(mat); carte.objects.link(bpy.data.objects.new(nom,me))
     plan("Sol",900,900,T(0,-.06,0),materiau("2C2760",False))
@@ -441,5 +452,41 @@ if "apercus" in sys.argv:
     ca=bpy.data.cameras.new("c"); co=bpy.data.objects.new("c",ca); S.collection.objects.link(co); S.camera=co; ca.clip_end=2000; S.render.image_settings.file_format='JPEG'; S.render.image_settings.quality=90
     vues=dict(place=((3,15,37),(-1,17,-40),21),stand=((31,11,-22),(90,14.5,-20),22),carrousel=((-42,11,8),(-84,13,-24),24),lots=((36,9,19),(66,12.5,35),24),debat=((-37,9,20),(-66,14.5,36),20),roue=((26,14,-34),(0,34,-86),22),cheval=((-60,7.5,-10),(-70,6,-17),30),entree=((3,6,30),(0,18,62),20))
     choix=[a for a in sys.argv[2:] if a in vues] or vues; S.render.resolution_x,S.render.resolution_y=(1600,900) if "hd" in sys.argv else (800,450)
-    for v in choix:
-        p,q,f=vues[v]; ca.lens=f; co.location=CC@V(p); co.rotation_euler=(CC@V(q)-CC@V(p)).to_track_quat('-Z','Y').to_euler(); S.render.filepath=f"{ICI}/../apercus/{v}.jpg"; bpy.ops.render.render(write_still=True)
+    def photo(p,q,f,fichier): ca.lens=f; co.location=CC@V(p); co.rotation_euler=(CC@V(q)-CC@V(p)).to_track_quat('-Z','Y').to_euler(); S.render.filepath=fichier; bpy.ops.render.render(write_still=True)
+    if not FILM: [photo(*vues[v],f"{ICI}/../apercus/{v}.jpg") for v in choix]
+
+if FILM:  # film <vue> [image image ...] : le mouvement vient des vrais scripts, enregistré par jeu/filmer.luau
+    film=json.load(open("/tmp/film.json")); INV=CC.inverted(); par_nom={}
+    for o in carte.objects: par_nom.setdefault(o.data.name.split(".")[0],[]).append(o)
+    def milieu(o):
+        v=[INV@x.co for x in o.data.vertices]; return INV@o.matrix_world@CC@V([(min(c[i] for c in v)+max(c[i] for c in v))/2 for i in range(3)])
+    def propre(o): o.material_slots[0].link='OBJECT'; o.material_slots[0].material=materiau("FFFFFF",True).copy(); return o.material_slots[0].material
+    pistes=[]
+    for p in film["pieces"]:
+        o=min(par_nom[p["nom"]],key=lambda o:(milieu(o)-V(p["repos"])).length); assert (milieu(o)-V(p["repos"])).length<.05,p["nom"]
+        pistes.append((o,o.matrix_world.copy(),p["cadres"],p.get("couleurs"),propre(o) if p.get("couleurs") else None))
+    gens=[]
+    for j in film["joueurs"]:  # silhouettes assises, aux proportions d'un avatar
+        m=Modele(); m.boite("Var",2,2,1.1,T(),.32,3); m.boite("Creme",1.25,1.25,1.25,T(0,1.62,0),.42,4); m.boite("Sombre",1.36,.5,1.36,T(0,2.12,.04),.22,3)
+        for s in (-1,1): m.boite("Creme",.85,1.9,.85,T(s*1.42,.1,-.35)@RX(.55),.28,3); m.boite("Sombre",.95,.95,2.1,T(s*.5,-1.2,-.75),.25,3); m.boule("Noir",.1,T(s*.27,1.7,-.62),8,6)
+        m.tube("Noir",[(-.24,1.4,-.63),(-.1,1.31,-.65),(.1,1.31,-.65),(.24,1.4,-.63)],.045,seg=5)
+        for k,me in mailler("Joueur",m): me.materials[0]=style(k,j["couleur"]); o=bpy.data.objects.new("j",me); carte.objects.link(o); gens.append((o,j["cadres"]))
+    grains=[]
+    for g in film["gerbes"]:
+        m=Modele(); m.boule("Var",.5,I,8,6); me=next(mailler("Grain",m))[1]; me.materials[0]=materiau(g["couleur"],True)
+        for _ in range(g["nombre"]):
+            o=bpy.data.objects.new("g",me); carte.objects.link(o); d=V([random.gauss(0,1) for _ in range(3)]).normalized()
+            grains.append((o,g,d*random.uniform(*g["vitesse"]),random.uniform(*g["duree"])))
+    S.cycles.samples=8; S.cycles.max_bounces=3; S.render.use_persistent_data=True; S.render.resolution_x,S.render.resolution_y=960,540
+    vue=sys.argv[2]; images=[int(a) for a in sys.argv[3:]] or range(film["images"])
+    for i in images:
+        for o,M0,c,teintes,x in pistes:
+            o.matrix_world=CC@cadre(c[i])@INV@M0
+            if x: p=x.node_tree.nodes["Principled BSDF"]; p.inputs["Base Color"].default_value=p.inputs["Emission Color"].default_value=lineaire(teintes[i])
+        for o,c in gens: o.matrix_world=CC@cadre(c[i])@INV
+        for o,g,v,vie in grains:
+            a=i/film["par_seconde"]-g["quand"]; o.hide_render=not 0<=a<vie
+            if not o.hide_render:
+                k=g["trainee"]; p=V(g["position"])+v*(1-2**(-k*a))/(k*math.log(2))+V(g["chute"])*a*a/4  # le frein ralentit aussi la chute
+                o.matrix_world=CC@T(*p)@E(.4*g["taille"]*(1-a/vie))
+        s=V(film["suivi"][i]); photo(*{"roue":((26,24,8),(0,50,-86),19),"vague":((27,60,-38),(17,63,-86),24),"cabine":(s+V((12.6,-3,3.4)),s+V((0,-2.4,-.7)),28)}[vue],f"/tmp/film_{vue}/{i:03d}.jpg")
