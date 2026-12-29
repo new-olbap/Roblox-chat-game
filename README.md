@@ -28,9 +28,9 @@ Jeu Roblox français de chat vocal de proximité, dans une fête foraine de nuit
 
 ![La grande roue](apercus/roue.gif)
 
-Aperçu Blender ([vidéo plus nette](apercus/roue.mp4)) : le mouvement est calculé par le vrai script du jeu, ce n'est pas une capture de Roblox.
+Aperçu Blender ([vidéo plus nette](apercus/roue.mp4)) : la roue, les cabines et les ampoules suivent le vrai script du jeu, mais ce n'est pas une capture de Roblox.
 
-- Le décor bouge sur l'appareil de chaque joueur, à la même heure pour tous. Le serveur ne gère que les places et les gains.
+- Le décor bouge sur l'appareil de chaque joueur, à la même heure pour tous. Le serveur gère les places, les gains, les cibles du tir et l'écran de débat.
 - Le bouton « Animations » du jeu passe de « toutes » à « réduites ». Au départ, il suit le réglage de Roblox.
 - Loin d'une attraction, seule la rotation continue. La distance se règle dans `Config` (`DISTANCE_ANIMATIONS`).
 
