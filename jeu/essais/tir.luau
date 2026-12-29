@@ -218,7 +218,6 @@ end)
 
 essai("piège et tir dans le vide : la série casse, jamais sous zéro ; un score de 0 n'est pas félicité", function()
 	local sim, ana = nouveau("Ana")
-	local fins, fetes = ecouter(ana, "TirFin"), ecouter(ana, "TirFete")
 	jouer(sim, "Ana", 1)
 	local l, d = ligneDe(sim.serveur, 1), depart(sim, 1)
 	local touches, pieges, vide = 0, 0, false
@@ -271,20 +270,20 @@ essai("piège et tir dans le vide : la série casse, jamais sous zéro ; un scor
 	jusqua(sim, d + Tir.DUREE + 2)
 	sim.toucher("Ana", O.bouton(ana, "Quitter"))
 
-	-- Troisième partie : rien du tout.
-	sim.avancer(60)
-	fins[1], fins[2] = nil, nil
-	table.clear(fetes)
-	local tickets = O.donner(sim, "Ana", "Tickets")
-	jouer(sim, "Ana", 1)
-	jusqua(sim, depart(sim, 1) + Tir.DUREE + 2)
-	local _, textes = O.fenetre(ana)
-	assert(textes and textes["0"] and textes["+0"] and #fetes == 0 and O.donner(sim, "Ana", "Tickets") == tickets, "0 point, 0 ticket, pas de fête")
-	for texte in O.menu(ana) do
-		assert(not texte:find("Bien joué") and not (texte:find("Nouveau record") and textes[texte]), texte)
+	-- Zoé, qui n'a encore aucun record, ne tire pas du tout.
+	local zoe = sim.arriver("Zoé", { id = 20 })
+	sim.avancer(0.5)
+	local fins, fetes = ecouter(zoe, "TirFin"), ecouter(zoe, "TirFete")
+	jouer(sim, "Zoé", 1)
+	d = depart(sim, 1)
+	jusqua(sim, d + Tir.DUREE + 2)
+	local _, textes = O.fenetre(zoe)
+	assert(textes and textes["0"] and textes["+0"] and #fins == 1 and #fetes == 0 and O.donner(sim, "Zoé", "Tickets") == 0, "0 point, 0 ticket, pas de fête")
+	for texte in textes do
+		assert(not texte:find("Bien joué") and not texte:find("record !") and not texte:find("gagne"), texte)
 	end
-	jusqua(sim, depart(sim, 1) + Tir.DUREE + 0.7 + Tir.GARDE + 0.5)
-	verifierRendu(sim, ana, "Ana", 1) -- sans réponse, la place se libère
+	jusqua(sim, d + Tir.DUREE + 0.7 + Tir.GARDE + 0.5)
+	verifierRendu(sim, zoe, "Zoé", 1) -- sans réponse, la place se libère
 	return nil
 end)
 
@@ -631,15 +630,21 @@ essai("les autres voient le tir ; un corps devant la caméra s'efface ; on peut 
 	local vu, carabine = ligneDe(clo, 2), ligneDe(clo, 2).Carabine.Pivot
 	local repos = ligneDe(sim.serveur, 2).Carabine.Pivot.Position
 	local bouge, tirer = 0, tireur(sim, "Ana", 0.4)
+	local hauts = { [ana] = 0, [clo] = 0 } -- jusqu'où monte une cible de la ligne d'à côté, que personne n'occupe
 	jusqua(sim, depart(sim, 2) + 20, function()
 		tirer()
 		for k = 1, 6 do
 			local piece = vu.Cibles["Cible" .. k]:FindFirstChildWhichIsA("BasePart")
 			bouge = math.max(bouge, (piece.Position - sim.serveur.double(piece, sim.serveur).Position).Magnitude)
 		end
+		for client, haut in hauts do
+			local disque = ligneDe(client, 3).Cibles.Cible1:FindFirstChildWhichIsA("BasePart")
+			hauts[client] = math.max(haut, disque.Position.Y)
+		end
 	end)
 	assert(#coups > 3 and bouge > 1 and (carabine.Position - repos).Magnitude > 1, "Clo voit les cibles, les tirs et la carabine")
 	assert(vu.Ecran.Gui.Nom.Text == "Ana")
+	assert(hauts[clo] > hauts[ana] + 1, "Ana ne voit debout que ses cibles ; Clo voit aussi la ligne libre se montrer")
 	sim.toucher("Ana", O.bouton(ana, "Quitter"))
 	sim.avancer(1)
 	assert(tete.LocalTransparencyModifier == 0, "Ben se revoit")

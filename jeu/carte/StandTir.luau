@@ -71,7 +71,7 @@ for i = 1, 4 do
 	local centre = P(ligne, V(1, 1, 1), c, O.BLANC, { nom = "Centre", trans = 1, fantome = true })
 	O.creer("Attachment", centre, { Name = "Place", CFrame = CFrame.new(2.4, 0.4, -2.9) * A(0, pi - 0.5, 0) })
 	-- La caméra de la partie, derrière son épaule droite. Calculée pour qu'il se voie, et que sa carabine ne cache jamais une cible.
-	local vue = O.viser((c * CFrame.new(-2.2, 4.6, -10.5)).Position, (c * CFrame.new(0.8, 9.4, Tir.FOND)).Position)
+	local vue = O.viser((c * CFrame.new(-2.2, 4.6, -10.5)).Position, (c * CFrame.new(1.6, 10.2, Tir.FOND)).Position)
 	P(ligne, V(1, 1, 1), vue, O.BLANC, { nom = "Vue", trans = 1, fantome = true })
 	-- Lisible depuis la place : qui joue, son score, sa série
 	O.ecran(P(ligne, V(8, 2.4, 0.4), c * CFrame.new(0, 14.9, -5.6) * A(-0.12, 0, 0), O.SOMBRE, { nom = "Ecran", fantome = true }), {

@@ -1,4 +1,4 @@
--- Duel au stand de tir, vu sur le téléphone d'Ana : la fin du compte à rebours et les premiers tirs, le plein rythme, puis la fin.
+-- Duel au stand de tir, vu sur le téléphone d'Ana : ce que vaut chaque cible, le compte à rebours et les premiers tirs, le plein rythme, puis la fin.
 local rbx = require("@lune/roblox")
 local Tir = require("../src/commun/Tir") :: any
 local V, V2, Enum = rbx.Vector3.new, rbx.Vector2.new, rbx.Enum
@@ -45,7 +45,7 @@ end
 
 return {
 	tireur = tireur,
-	images = 240,
+	images = 260,
 	ips = 20,
 	largeur = 844,
 	hauteur = 390,
@@ -61,13 +61,13 @@ return {
 			table.insert(tireurs, (tireur(sim, nom, if i == 1 then 0.45 else 0.75)))
 		end
 		depart = lignes.Ligne2:GetAttribute("Depart")
-		jusqua(sim, depart - 2.2)
+		jusqua(sim, depart - 3.6)
 		return "Ana"
 	end,
 	chaque = function(sim, _, n)
-		if n == 101 then
+		if n == 121 then
 			jusqua(sim, depart + 27)
-		elseif n == 181 then
+		elseif n == 191 then
 			jusqua(sim, depart + 44.2)
 		end
 		for _, f in tireurs do

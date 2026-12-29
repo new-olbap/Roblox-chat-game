@@ -118,8 +118,8 @@ def CiblePiege(m):
 @modele
 def Carabine(m):
     """Un jouet tout rond : crosse en bois, tromblon de couleur, gros bouchon."""
-    m.boite("Bois", 0.5, 0.95, 1.5, T(0, -0.28, 1.25) @ RX(0.2), 0.24, 3)
-    m.boite("Rose", 0.54, 1, 0.24, T(0, -0.44, 1.98) @ RX(0.2), 0.12, 2)
+    m.boite("Bois", 0.5, 0.95, 1, T(0, -0.22, 1) @ RX(0.2), 0.24, 3)
+    m.boite("Rose", 0.54, 1, 0.24, T(0, -0.32, 1.5) @ RX(0.2), 0.12, 2)
     m.boite("Blanc", 0.72, 0.78, 1.6, T(0, 0.08, 0.05), 0.3, 3)
     m.boite("Bois", 0.4, 0.85, 0.46, T(0, -0.55, 0.42) @ RX(-0.4), 0.18, 2)
     m.boite("Bois", 0.58, 0.42, 1.2, T(0, -0.14, -1.35), 0.2, 2)

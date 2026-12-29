@@ -8,7 +8,6 @@ local Workspace = game:GetService("Workspace")
 
 local Tir = require(ReplicatedStorage.Commun.Tir)
 local Anim = require(script.Parent.Anim)
-local Demande = require(script.Parent.Demande)
 local Interface = require(script.Parent.Interface)
 local Liaison = require(script.Parent.Liaison)
 local Poste = require(script.Parent.Poste)
@@ -16,11 +15,11 @@ local Sons = require(script.Parent.Sons)
 local player = Players.LocalPlayer
 local stand = Workspace.Carte.StandTir
 
-local CHAMP = 42 -- degrés : assez étroit pour que les cibles soient grandes sur un téléphone
+local CHAMP = 34 -- degrés : assez étroit pour que les cibles soient grandes sur un téléphone
 local COUCHEE = math.rad(88)
 local VOL = 0.12 -- s de vol du bouchon
 local CADENCE = 0.22 -- s entre deux tirs, un peu plus que ce que le serveur exige
-local EPAULE = Vector3.new(-0.55, -0.6, 0.8) -- de la tête du tireur à sa carabine
+local EPAULE = Vector3.new(-0.55, -0.6, 1.25) -- de la tête du tireur à sa carabine
 local JAMAIS = math.huge
 
 -- 1. Ce que tout le monde voit. Tout se mesure depuis le milieu de la ligne : le tireur est vers -Z, les cibles vers +Z.
@@ -46,6 +45,7 @@ type Ligne = {
 	vue: number,
 }
 local lignes: { [string]: Ligne } = {}
+local moi: Ligne? = nil -- la ligne où je tire
 
 local function preparer(modele: any, rang: number): Ligne
 	local centre = modele.Centre.CFrame
@@ -146,7 +146,8 @@ local function animer(l: Ligne, t: number, simple: boolean)
 				c.heure, c.duree = math.floor((t - decalage) / 7.8) * 7.8 + decalage, 2.4
 			end
 		end
-		local angle = pencher(c, t, simple)
+		-- Celui qui tire ne voit debout que ses cibles : sinon, il viserait celles d'à côté.
+		local angle = if moi and moi ~= l then COUCHEE else pencher(c, t, simple)
 		if angle ~= COUCHEE or not c.couchee then
 			c.couchee = angle == COUCHEE
 			Anim.placer(c.groupe, l.centre * CFrame.new(milieu(c, t) - Vector3.new(0, Tir.CENTRE, 0)) * CFrame.Angles(angle, 0, 0))
@@ -235,12 +236,15 @@ Liaison.ecouter("TirFete", function(nom)
 end)
 
 -- 2. L'écran du tireur. Les places à l'écran sont en pixels sous la barre du haut, comme AbsolutePosition et InputObject.Position.
-local moi: Ligne? = nil
 local depart = 0 -- quand part ma manche
 local viseur = Vector2.zero
 local dernier = 0 -- mon dernier tir
 
 local bandeau = Interface.bandeau(10)
+local attente = Interface.rangee(10)
+Interface.bouton(attente, "Commencer", true, function()
+	Liaison.envoyer("TirCommencer")
+end)
 local gros = Interface.titre(Interface.gui, "", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.42),
@@ -283,12 +287,11 @@ Interface.titre(gachette, "TIR", { Size = UDim2.fromScale(1, 1), TextSize = 34 }
 
 -- Une étiquette par cible : ce qu'elle vaut pendant l'attente, puis ce qu'elle vient de rapporter.
 local etiquettes: { { texte: TextLabel, depuis: number, point: Vector3 } } = {}
-for k, nom in { "texte", "texte", "texte", "cyan", "jaune", "violet" } do
+for k in Tir.CIBLES do
 	local texte = Interface.titre(Interface.gui, "", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Size = UDim2.fromOffset(120, 40),
 		TextSize = 30,
-		TextColor3 = Interface.couleur(nom),
 		Visible = false,
 		ZIndex = 3,
 	})
@@ -434,8 +437,6 @@ UserInputService.InputEnded:Connect(function(entree)
 end)
 
 -- 4. Chaque image, pour le tireur
-local retirer: (() -> ())? = nil -- enlève la question posée pendant l'attente
-
 -- Le meilleur des autres joueurs de ma manche.
 local function rival(l: Ligne): (string?, number)
 	local nom, score = nil, -1
@@ -485,16 +486,7 @@ local function dessiner(l: Ligne, pas: number)
 	local e, jeu = t - depart, enJeu(t)
 	local genre = UserInputService.PreferredInput
 
-	if e < -Tir.REBOURS and not retirer then
-		retirer = Demande.poser("Un adversaire peut encore arriver…", {
-			{ texte = "Commencer", action = function()
-				Liaison.envoyer("TirCommencer")
-			end },
-		}, Tir.ATTENTE)
-	elseif e >= -Tir.REBOURS and retirer then
-		retirer()
-		retirer = nil
-	end
+	attente.Visible = e < -Tir.REBOURS
 	local texte = if e < -Tir.REBOURS
 		then ""
 		elseif e < 0 then tostring(math.ceil(-e))
@@ -514,7 +506,7 @@ local function dessiner(l: Ligne, pas: number)
 		elseif genre == Enum.PreferredInput.Touch then "Touche les cibles, évite le piège !"
 		else "Clique sur les cibles, évite le piège !"
 	bandeau.Text = if e < 0
-		then consigne .. (if nom then `\nDuel contre {nom} !` else "")
+		then consigne .. "\n" .. (if nom then `Duel contre {nom} !` elseif attente.Visible then "Un adversaire peut encore arriver…" else "Prépare-toi…")
 		else `{l.modele:GetAttribute("Score")} pts · x{Tir.multiplicateur(l.modele:GetAttribute("Serie"))} · {math.ceil(Tir.DUREE - e)} s`
 			.. (if nom then `\n{nom} : {score} pts` else "")
 	bandeau.Visible = e <= Tir.DUREE
@@ -533,7 +525,7 @@ local function dessiner(l: Ligne, pas: number)
 		;(anneau:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = Interface.couleur(if cible ~= 0 then "jaune" else "texte")
 	end
 
-	local attend = e < -1
+	local attend = e < -Tir.REBOURS -- ensuite, le compte à rebours passe devant
 	for k, etiquette in etiquettes do
 		if attend then
 			etiquette.texte.Text = signe(Tir.CIBLES[k].points)
@@ -543,7 +535,7 @@ local function dessiner(l: Ligne, pas: number)
 		etiquette.texte.Visible = attend or age < 0.8
 		if etiquette.texte.Visible then
 			local p = ecran(etiquette.point)
-			etiquette.texte.Position = UDim2.fromOffset(p.X, p.Y - (if attend then 0 else 24 + 50 * age))
+			etiquette.texte.Position = UDim2.fromOffset(p.X, p.Y - (if attend then 0 else 26 + 20 * age))
 		end
 	end
 end
@@ -583,11 +575,7 @@ Poste.quand("Tir", function()
 	return function()
 		lien:Disconnect()
 		moi, depart, doigt = nil, 0, nil
-		if retirer then
-			retirer()
-			retirer = nil
-		end
-		for _, objet in { bandeau, gros, reticule, gachette } :: { GuiObject } do
+		for _, objet in { bandeau, attente, gros, reticule, gachette } :: { GuiObject } do
 			objet.Visible = false
 		end
 		gros.Text = ""
