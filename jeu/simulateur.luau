@@ -26,11 +26,14 @@ local EVENEMENTS = {
 	Seated = "Humanoid",
 	PromptGamePassPurchaseFinished = "MarketplaceService",
 	PreRender = "RunService",
+	InputBegan = "UserInputService",
 }
 local SIMULEES = ensemble(
 	"Occupant SeatPart Part1 Character LocalPlayer CurrentCamera OnServerInvoke ProcessReceipt ReducedMotionEnabled UserId "
-		.. "AbsoluteSize SelectedObject GamepadEnabled"
+		.. "AbsoluteSize SelectedObject PreferredInput GuiState"
 )
+-- Lune ne connaît pas encore UIShadow : un objet neutre en tient lieu, avec ses seules vraies propriétés.
+local OMBRE = ensemble("Mode BlurRadius Offset Spread Inset ShowBehindParent Color Transparency ZIndex Enabled")
 
 local function copie(v: any): any
 	if type(v) ~= "table" then
@@ -90,7 +93,7 @@ return function(fichier: string)
 	local function creerMonde(): any
 		local natif = rbx.deserializePlace(fs.readFile(fichier))
 		local monde = { parCle = {}, assisSur = {}, quittes = {}, rendu = {} } :: any
-		local proxys, natifs, props, signaux, cles, meta = {}, {}, {}, {}, {}, {} :: any
+		local proxys, natifs, props, signaux, cles, ombres, meta = {}, {}, {}, {}, {}, {}, {} :: any
 
 		-- Un objet Roblox = un seul proxy, pour servir de clé dans une table comme dans le vrai moteur.
 		local function emballer(v: any): any
@@ -246,6 +249,15 @@ return function(fichier: string)
 				table.insert(sim.emissions, { heure = sim.heure, monde = monde, gerbe = p, nombre = nombre })
 			end,
 			Play = function() end,
+			Select = function(p, parent) -- GuiService : le plus petit SelectionOrder parmi ce qui se choisit
+				local choix
+				for _, o in parent:GetDescendants() do
+					if o:IsA("GuiObject") and o.Selectable and o.Visible and not (choix and choix.SelectionOrder <= o.SelectionOrder) then
+						choix = o
+					end
+				end
+				p.SelectedObject = choix
+			end,
 			IsLoaded = function()
 				return true
 			end,
@@ -348,7 +360,13 @@ return function(fichier: string)
 
 		function meta.__index(p, nom)
 			local n = natifs[p]
-			if SIMULEES[nom] then
+			if ombres[p] and (OMBRE[nom] or nom == "ClassName") then
+				return ombres[p][nom]
+			elseif ombres[p] and nom == "IsA" then
+				return function(_, classe)
+					return classe == "UIShadow"
+				end
+			elseif SIMULEES[nom] then
 				return props[p][nom]
 			elseif EVENEMENTS[nom] and n:IsA(EVENEMENTS[nom]) then
 				return signal(p, nom)
@@ -371,7 +389,10 @@ return function(fichier: string)
 		end
 		function meta.__newindex(p, nom, valeur)
 			local n = natifs[p]
-			if SIMULEES[nom] then
+			if ombres[p] and nom ~= "Parent" then
+				assert(OMBRE[nom], nom .. " n'existe pas sur UIShadow")
+				ombres[p][nom] = valeur
+			elseif SIMULEES[nom] then
 				simuler(p, nom, valeur)
 			elseif nom == "CFrame" and n:IsA("Seat") then
 				placerSiege(p, valeur)
@@ -399,6 +420,7 @@ return function(fichier: string)
 				end,
 			}
 		end
+		env.Enum = setmetatable({ ApplyShadowMode = { Shape = "Shape", Text = "Text" } }, { __index = rbx.Enum })
 		env.game, env.task = monde.jeu, task
 		env.warn = function(...)
 			local mots = table.pack(...)
@@ -409,6 +431,11 @@ return function(fichier: string)
 		end
 		env.Instance = {
 			new = function(classe)
+				if classe == "UIShadow" then
+					local p = emballer(rbx.Instance.new("Configuration"))
+					ombres[p] = { ClassName = classe, Inset = false, Enabled = true }
+					return p
+				end
 				return emballer(rbx.Instance.new(classe))
 			end,
 		}
@@ -532,6 +559,7 @@ return function(fichier: string)
 			client.joueur = client.parCle["joueur:" .. nom]
 			client.jeu:GetService("Players").LocalPlayer = client.joueur
 			client.jeu:GetService("GuiService").ReducedMotionEnabled = options.mouvementReduit == true
+			client.jeu:GetService("UserInputService").PreferredInput = rbx.Enum.PreferredInput.KeyboardAndMouse
 			client.camera = client.emballer(rbx.Instance.new("Camera"))
 			client.camera.Focus = rbx.CFrame.new(0, 5, 36)
 			client.jeu.Workspace.CurrentCamera = client.camera

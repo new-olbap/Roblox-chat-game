@@ -104,7 +104,7 @@ local solde = Interface.texte(Interface.menu, "", {
 	BackgroundColor3 = Interface.couleur("nuit"),
 	BackgroundTransparency = 0,
 })
-Interface.creer("UICorner", solde, { CornerRadius = UDim.new(0, 10) })
+Interface.entourer(solde)
 Interface.bouton(Interface.menu, "Lots et boutique", true, boutique.ouvrir, { LayoutOrder = 2, TextSize = 16 })
 Interface.bouton(Interface.menu, "Réglages", false, reglages.ouvrir, { LayoutOrder = 3, TextSize = 16 })
 table.insert(rafraichir, function()
