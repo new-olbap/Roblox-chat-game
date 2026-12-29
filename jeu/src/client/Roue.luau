@@ -47,11 +47,11 @@ end, { lente = true, deLoin = true })
 -- les passagers, et deux derrière la roue. Vues d'en bas, elles sont toutes dans le ciel, autour de la roue.
 local gerbes: { ParticleEmitter } = {}
 for _, g in {
-	{ Vector3.new(-16, 32, 32), Color3.fromRGB(33, 212, 253) },
+	{ Vector3.new(-9, 32, 32), Color3.fromRGB(33, 212, 253) },
 	{ Vector3.new(26, 39, -12), Color3.fromRGB(33, 212, 253) },
-	{ Vector3.new(16, 32, 32), Color3.fromRGB(255, 47, 146) },
+	{ Vector3.new(9, 34, 32), Color3.fromRGB(255, 47, 146) },
 	{ Vector3.new(-26, 39, -12), Color3.fromRGB(255, 47, 146) },
-	{ Vector3.new(0, 36, 34), Color3.fromRGB(255, 225, 77) },
+	{ Vector3.new(0, 37, 34), Color3.fromRGB(255, 225, 77) },
 } do
 	local point = Instance.new("Attachment")
 	point.Position = g[1]
@@ -150,7 +150,7 @@ local function descendre()
 		humanoid:ChangeState(Enum.HumanoidStateType.Jumping) -- comme le bouton de saut ; Maneges repose ensuite sur le quai
 	end
 end
-Interface.bouton(rangee, "Descendre", false, descendre, { LayoutOrder = 2 })
+Interface.bouton(rangee, "Descendre", false, descendre, { LayoutOrder = 2, Size = UDim2.fromOffset(140, 48) }) -- 140 : à 150, elle toucherait le saut sur un petit téléphone
 
 -- Une longue question est coupée près de son milieu : sinon, son dernier mot finit tout seul sur la deuxième ligne.
 local function enDeuxLignes(question: string): string

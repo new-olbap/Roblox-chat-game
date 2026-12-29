@@ -89,4 +89,4 @@ def Cabine(m):
 
 vue("roue", (26, 14, -34), (0, 34, -86), 22)
 lampe(0, 30, -66, (1, 0.5, 0.8), 22000, 20)
-lampe(0, 75, -86, (1, 0.88, 0.7), 260, 0)  # la cabine du haut : dans le jeu, chaque passager a sa lumière
+lampe(0, 75, -86, (1, 0.88, 0.7), 420, 0)  # la cabine du haut : dans le jeu, chaque passager a sa lumière

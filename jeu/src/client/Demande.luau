@@ -25,7 +25,7 @@ function Demande.poser(texte: string, choix: { Choix }, duree: number): () -> ()
 			if c.action then
 				c.action()
 			end
-		end, { LayoutOrder = i })
+		end, { LayoutOrder = i, Size = UDim2.fromOffset(140, 48) }) -- plus larges, deux boutons toucheraient le saut sur un petit téléphone
 	end
 	rangee.Visible = true
 	task.delay(duree, retirer)

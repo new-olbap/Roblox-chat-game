@@ -1,4 +1,4 @@
--- 12 secondes à bord, sur le téléphone d'Ana, avec Ben en face : une nouvelle question, l'arrivée en haut, l'arrêt et le feu d'artifice.
+-- 10 secondes à bord, sur le téléphone d'Ana, avec Ben en face : une nouvelle question, l'arrivée en haut, l'arrêt et le feu d'artifice.
 local rbx = require("@lune/roblox")
 local Roue = require("../src/commun/Roue")
 local V = rbx.Vector3.new
@@ -14,7 +14,7 @@ local function monter(sim, O, nom)
 end
 
 return {
-	images = 240,
+	images = 200,
 	ips = 20,
 	largeur = 844,
 	hauteur = 390,
