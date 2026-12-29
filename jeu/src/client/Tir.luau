@@ -449,35 +449,6 @@ local function rival(l: Ligne): (string?, number)
 	return nom, score
 end
 
--- Quelqu'un debout devant la caméra cacherait les cibles : son corps ne se voit plus, sur cet appareil seulement.
-local caches: { [Instance]: boolean } = {}
-local function montrer(perso: Instance, visible: boolean)
-	caches[perso] = if visible then nil else true
-	for _, objet in perso:GetDescendants() do
-		if objet:IsA("BasePart") or objet:IsA("Decal") then
-			(objet :: any).LocalTransparencyModifier = if visible then 0 else 1
-		end
-	end
-end
-local function degager(l: Ligne)
-	for _, objet in if player.Character then player.Character:GetChildren() else {} do
-		if objet:IsA("Accessory") and objet.AccessoryType == Enum.AccessoryType.Back and not caches[objet] then
-			montrer(objet, false) -- de grandes ailes cacheraient les cibles à celui qui les porte
-		end
-	end
-	for _, autre in Players:GetPlayers() do
-		local perso = autre ~= player and autre.Character
-		local corps = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if perso and corps then
-			local p = l.modele.Vue.CFrame:PointToObjectSpace(corps.Position)
-			local gene = p.Z < 1 and p.Z > -10 and math.abs(p.X) < 1.5 - p.Z * 0.3
-			if gene ~= (caches[perso] == true) then
-				montrer(perso, not gene)
-			end
-		end
-	end
-end
-
 local function dessiner(l: Ligne, pas: number)
 	local t = Workspace:GetServerTimeNow()
 	local prevu = l.modele:GetAttribute("Depart")
@@ -564,20 +535,21 @@ Poste.quand("Tir", function()
 	viseur = Interface.gui.AbsoluteSize / 2
 	GuiService.TouchControlsEnabled = false
 	GuiService.SelectedObject = nil -- sinon R2 appuierait aussi sur le bouton choisi
-	local prochain = 0
 	local lien = RunService.PreRender:Connect(function(pas)
 		for _, l in if moi then {} else lignes do -- le nom du tireur peut arriver un instant après « Activite »
 			if l.modele:GetAttribute("Tireur") == player.UserId then
 				moi = l
 				Poste.camera(l.modele.Vue.CFrame, CHAMP)
+				for _, objet in if player.Character then player.Character:GetChildren() else {} do
+					local genre = objet:IsA("Accessory") and objet.AccessoryType
+					if genre == Enum.AccessoryType.Back or genre == Enum.AccessoryType.Shoulder then
+						Poste.montrer(objet, false) -- de grandes ailes ou un animal sur l'épaule cacheraient des cibles à celui qui les porte
+					end
+				end
 			end
 		end
 		if moi then
 			dessiner(moi, pas)
-			if os.clock() > prochain then
-				prochain = os.clock() + 0.2
-				degager(moi)
-			end
 		end
 	end)
 	return function()
@@ -589,9 +561,6 @@ Poste.quand("Tir", function()
 		gros.Text = ""
 		for _, etiquette in etiquettes do
 			etiquette.texte.Visible, etiquette.depuis = false, -JAMAIS
-		end
-		for perso in table.clone(caches) do
-			montrer(perso, true)
 		end
 		UserInputService.MouseIconEnabled = true
 	end

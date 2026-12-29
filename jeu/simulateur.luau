@@ -2766,6 +2766,9 @@ METHODES.Workspace = {
 	GetServerTimeNow = function(p)
 		return p[1].monde.sim.heure
 	end,
+	-- shortcut: aucun choc ici, ces deux appels ne font rien ; à écrire le jour où un essai a besoin de corps qui se heurtent
+	RegisterCollisionGroup = function() end,
+	CollisionGroupSetCollidable = function() end,
 }
 DEFAUTS.Workspace = { DistributedGameTime = 0 }
 

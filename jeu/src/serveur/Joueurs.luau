@@ -6,6 +6,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Commun.Config)
 local Style = require(ReplicatedStorage.Commun.Style)
@@ -196,7 +197,20 @@ function Joueurs.verifierPass(player: Player, pass: { id: number, cle: string })
 	return false
 end
 
+-- Les joueurs se traversent : sinon, un cheval qui passe pousse ceux qui sont debout, et on peut bloquer un passage.
+Workspace:RegisterCollisionGroup("Joueurs")
+Workspace:CollisionGroupSetCollidable("Joueurs", "Joueurs", false)
+local function traverser(objet: Instance)
+	if objet:IsA("BasePart") then
+		objet.CollisionGroup = "Joueurs"
+	end
+end
+
 local function surPersonnage(player: Player, perso: Model)
+	perso.DescendantAdded:Connect(traverser) -- l'apparence arrive après le corps
+	for _, objet in perso:GetDescendants() do
+		traverser(objet)
+	end
 	perso:WaitForChild("Humanoid", 10)
 	perso:WaitForChild("Head", 10)
 	-- L'apparence peut ne jamais finir de charger : on n'attend pas plus de 8 s.

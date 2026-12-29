@@ -634,7 +634,7 @@ end)
 essai("les autres voient le tir ; un corps devant la caméra s'efface, ses propres ailes aussi ; on peut arriver en pleine partie", function()
 	local sim, ana, ben = nouveau("Ana", "Ben")
 	local ailes = sim.serveur.jeu.ServerStorage.Accessoires.Ailes:Clone()
-	ailes.AccessoryType = rbx.Enum.AccessoryType.Back
+	ailes.AccessoryType = rbx.Enum.AccessoryType.Back -- ailes de la boutique de Roblox : jusqu'à 10 studs de large
 	sim.serveur.parCle["humanoid:Ana"]:AddAccessory(ailes)
 	jouer(sim, "Ana", 2)
 	local l = ligneDe(sim.serveur, 2)

@@ -279,6 +279,31 @@ essai("préparer : raté, on reçoit quand même la simple ; quitté, rien ; 20 
 	return nil
 end)
 
+essai("préparer : un client debout devant l'appareil s'efface pour le cuisinier, l'autre cuisinier non ; ensuite on le revoit", function()
+	local sim = fete(1, { "Ana", "Ben", "Clo" })
+	commander(sim, "Ana", 1, "Préparer")
+	commander(sim, "Clo", 1, "Préparer")
+	local stand = buvette(sim.serveur, 1)
+	local devant = stand.Comptoir.CFrame:PointToObjectSpace(stand[O.donner(sim, "Ana", "BuvettePlace")].Vue.Position).X
+	placer(sim, "Ben", 1, devant)
+	O.corps(sim.clientDe.Ben, "Ben").CFrame *= CFrame.new(0, 0, 1.9) -- tout contre le comptoir
+	sim.avancer(0.6)
+	local function cache(nom: string): boolean
+		return sim.clientDe.Ana.parCle["perso:" .. nom].Head.LocalTransparencyModifier == 1
+	end
+	assert(O.donner(sim, "Clo", "Activite") == "Cuisine", "Clo cuisine à côté")
+	assert(cache("Ben") and not cache("Clo") and not cache("Ana"), "seul le client s'efface")
+	commander(sim, "Ben", 1, "Acheter")
+	sim.avancer(1.5)
+	for _, piece in objet(sim.clientDe.Ana, "Ben"):GetDescendants() do
+		assert(not piece:IsA("BasePart") or piece.LocalTransparencyModifier == 1, "sa gourmandise aussi")
+	end
+	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Quitter"))
+	sim.avancer(0.5)
+	assert(not cache("Ben"), "on revoit Ben")
+	return nil
+end)
+
 essai("préparer : Espace et A comptent, même prises par le saut de Roblox ; un doigt posé longtemps ne compte qu'une fois", function()
 	for _, cas in { { "KeyboardAndMouse", "Space" }, { "Gamepad", "ButtonA" }, { "Gamepad", "ButtonR2" }, { "Touch" } } do
 		local sim = fete(1, { "Ana" }, { materiel = cas[1] })

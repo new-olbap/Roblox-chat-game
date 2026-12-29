@@ -76,7 +76,7 @@ En attendant, le jeu utilise de petits sons fournis par Roblox, et il n'y a pas 
 | **Coins détente** | 6 coins d'herbe et 23 coussins, assez loin les uns des autres pour que les conversations ne se mélangent pas. |
 | **Spectacle de lumières** | Toutes les 10 minutes, 30 secondes de faisceaux et de feux d'artifice sur toute la fête. |
 
-On gagne 10 pièces par minute, et 15 près d'un autre joueur. Les pièces, les tickets et les réglages sont gardés d'une visite à l'autre.
+On gagne 10 pièces par minute, et 15 près d'un autre joueur. Les pièces, les tickets et les réglages sont gardés d'une visite à l'autre. Les joueurs se traversent : personne ne peut bloquer un passage ni pousser les autres.
 
 Dans **Réglages**, chaque joueur peut réduire les animations, couper la musique, les sons ou le mégaphone. Quand quelqu'un parle à côté, la musique et les sons baissent tout seuls. Aucune lumière ne clignote plus de 3 fois par seconde.
 
@@ -92,7 +92,7 @@ Dans Studio, lance une partie seul avec **F5** (**Maj+F5** pour l'arrêter). Pou
 | Mégaphone, à 2 | L'un entre dans la file et monte. L'autre lui envoie des bravos, puis coupe le mégaphone pour lui dans « Options ». |
 | Débat, à 2 | Un joueur sur chaque dalle. L'un change de camp pendant le « Dernier vote ! » : l'autre camp gagne, avec des confettis. |
 | Carrousel, à 2 | Montez, touchez « Jouer aux anneaux » et attrapez-en quatre ensemble dans le même tour. |
-| Buvettes, à 2 | Achète une crêpe : elle arrive dans ta main. Prépare, mange, trinque côte à côte. Puis offre ta part à l'autre quand il n'a plus rien en main : il accepte ou refuse. |
+| Buvettes, à 2 | Achète une crêpe : elle arrive dans ta main. Prépare pendant que l'autre reste collé au comptoir : tu vois quand même ta crêpe. Mange, trinque côte à côte. Puis offre ta part à l'autre quand il n'a plus rien en main : il accepte ou refuse. |
 | Coussins | Marche dessus : tu t'assois et le coussin s'écrase. Saute : il reprend sa forme. |
 | Spectacle | Dans `ReplicatedStorage > Commun > Ambiance`, à la ligne `TOUTES_LES`, remplace 600 par 60 pour en voir un par minute. Puis remets 600. |
 | À tout moment | Pendant chaque activité, réapparais (**Échap**, **R**, puis confirme) ou quitte : tu retrouves ta caméra, tes commandes et tes pièces. |

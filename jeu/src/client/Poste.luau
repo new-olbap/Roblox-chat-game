@@ -23,26 +23,54 @@ function Poste.quand(nom: string, debut: () -> () -> ())
 	debuts[nom] = debut
 end
 
+-- Montre ou cache quelque chose, sur cet appareil seulement. Ce qui est caché revient tout seul à la fin de l'activité.
+local caches: { [Instance]: boolean } = {}
+function Poste.montrer(objet: Instance, visible: boolean)
+	caches[objet] = if visible then nil else true
+	for _, piece in objet:GetDescendants() do
+		if piece:IsA("BasePart") or piece:IsA("Decal") then
+			(piece :: any).LocalTransparencyModifier = if visible then 0 else 1
+		end
+	end
+end
+-- Quelqu'un debout devant la caméra cacherait le jeu : son corps ne se voit plus.
+local function degager(vue: CFrame)
+	for _, autre in Players:GetPlayers() do
+		local perso = autre ~= player and autre.Character
+		local corps = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if perso and corps then
+			local p = vue:PointToObjectSpace(corps.Position)
+			local devant = p.Z < 1 and p.Z > -10 and math.abs(p.X) < 1.5 - p.Z * 0.3
+			if devant or caches[perso] then -- redit à chaque fois : il peut recevoir une crêpe entre-temps
+				Poste.montrer(perso, not devant)
+			end
+		end
+	end
+end
+
 -- Pose la caméra. « Focus » suit : la boucle des animations s'en sert pour savoir ce qui est loin.
-function Poste.camera(cadre: CFrame, champ: number?, duree: number?)
+function Poste.camera(cadre: CFrame, champ: number)
 	if glissement then
 		glissement:Cancel()
 	end
 	local camera = Workspace.CurrentCamera :: Camera
 	camera.CameraType = Enum.CameraType.Scriptable
-	-- À la première personne, Roblox cache notre corps, puis ne le remontre pas tant que la caméra est à nous.
-	for _, objet in if player.Character then player.Character:GetDescendants() else {} do
-		if objet:IsA("BasePart") or objet:IsA("Decal") then
-			(objet :: any).LocalTransparencyModifier = 0
-		end
+	if player.Character then
+		Poste.montrer(player.Character, true) -- à la première personne, Roblox nous cache, puis ne nous remontre pas tant que la caméra est à nous
 	end
 	local t = TweenService:Create(
 		camera,
-		TweenInfo.new(if Anim.reduites() then 0 else duree or 0.5),
-		{ CFrame = cadre, Focus = cadre * CFrame.new(0, 0, -10), FieldOfView = champ or CHAMP }
+		TweenInfo.new(if Anim.reduites() then 0 else 0.5),
+		{ CFrame = cadre, Focus = cadre * CFrame.new(0, 0, -10), FieldOfView = champ }
 	)
 	glissement = t
 	t:Play()
+	task.spawn(function()
+		while glissement == t do
+			degager(cadre)
+			task.wait(0.2)
+		end
+	end)
 end
 
 -- Rend la caméra à Roblox. Le glissement en cours est coupé d'abord, sinon il continuerait d'écrire.
@@ -50,6 +78,9 @@ local function rendreCamera()
 	if glissement then
 		glissement:Cancel()
 		glissement = nil
+	end
+	for objet in table.clone(caches) do
+		Poste.montrer(objet, true)
 	end
 	local camera = Workspace.CurrentCamera :: Camera
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")

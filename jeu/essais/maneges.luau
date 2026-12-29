@@ -54,6 +54,29 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 	return nil
 end)
 
+essai("les joueurs se traversent, avec un accessoire ajouté plus tard et après une réapparition", function()
+	local sim = O.nouveau()
+	sim.arriver("Ana")
+	sim.avancer(1)
+	local function pieces(): number
+		local n = 0
+		for _, objet in sim.serveur.parCle["perso:Ana"]:GetDescendants() do
+			if objet:IsA("BasePart") then
+				assert(objet.CollisionGroup == "Joueurs", objet.Name)
+				n += 1
+			end
+		end
+		return n
+	end
+	local avant = pieces()
+	sim.serveur.parCle["humanoid:Ana"]:AddAccessory(sim.serveur.jeu.ServerStorage.Accessoires.Ailes:Clone())
+	assert(avant > 1 and pieces() > avant)
+	sim.reapparaitre("Ana")
+	sim.avancer(1)
+	assert(pieces() > 1)
+	return nil
+end)
+
 essai("mort, départ et arrivée tardive : les places restent justes", function()
 	local sim = O.nouveau()
 	sim.arriver("Ana")
