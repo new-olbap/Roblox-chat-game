@@ -304,7 +304,7 @@ end
 -- La fin : trois nombres, une phrase, et rejouer. Plus étroite que les autres fenêtres : « Quitter » reste libre à côté.
 local fin = Interface.fenetre("Fin de la partie", nil, true)
 ;(fin.cadre:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint).MaxSize = Vector2.new(420, 300)
-local cases = Interface.creer("Frame", fin.corps, { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 84), BackgroundTransparency = 1 })
+local cases = Interface.creer("Frame", fin.corps, { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 78), BackgroundTransparency = 1 })
 local nombres: { [string]: TextLabel } = {}
 for i, nom in { "Score", "Record", "Tickets" } do
 	local case = Interface.creer("Frame", cases, {
@@ -313,9 +313,9 @@ for i, nom in { "Score", "Record", "Tickets" } do
 		BackgroundTransparency = 1,
 	})
 	Interface.texte(case, nom, { Size = UDim2.new(1, 0, 0, 24) })
-	nombres[nom] = Interface.titre(case, "", { Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, 0, 0, 52), TextSize = 38 })
+	nombres[nom] = Interface.titre(case, "", { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 52), TextSize = 38 })
 end
-local phrase = Interface.texte(fin.corps, "", { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 48) })
+local phrase = Interface.texte(fin.corps, "", { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 46) }) -- tout tient sans défiler sur le plus petit téléphone
 Interface.bouton(fin.pied, `Rejouer ({Tir.PRIX} pièces)`, true, function()
 	Liaison.envoyer("TirRejouer")
 end, { LayoutOrder = 1, Size = UDim2.fromOffset(210, 48) })
@@ -505,8 +505,12 @@ local function dessiner(l: Ligne, pas: number)
 		then "Vise au stick, tire avec R2. Évite le piège !"
 		elseif genre == Enum.PreferredInput.Touch then "Touche les cibles, évite le piège !"
 		else "Clique sur les cibles, évite le piège !"
+	local suite = if nom
+		then `Duel contre {nom} !`
+		elseif attente.Visible then "Un adversaire peut encore arriver…"
+		else "Prépare-toi…"
 	bandeau.Text = if e < 0
-		then consigne .. "\n" .. (if nom then `Duel contre {nom} !` elseif attente.Visible then "Un adversaire peut encore arriver…" else "Prépare-toi…")
+		then consigne .. "\n" .. suite
 		else `{l.modele:GetAttribute("Score")} pts · x{Tir.multiplicateur(l.modele:GetAttribute("Serie"))} · {math.ceil(Tir.DUREE - e)} s`
 			.. (if nom then `\n{nom} : {score} pts` else "")
 	bandeau.Visible = e <= Tir.DUREE
@@ -535,7 +539,7 @@ local function dessiner(l: Ligne, pas: number)
 		etiquette.texte.Visible = attend or age < 0.8
 		if etiquette.texte.Visible then
 			local p = ecran(etiquette.point)
-			etiquette.texte.Position = UDim2.fromOffset(p.X, p.Y - (if attend then 0 else 26 + 20 * age))
+			etiquette.texte.Position = UDim2.fromOffset(p.X, p.Y - (if attend then 0 else 32 + 12 * age))
 		end
 	end
 end
