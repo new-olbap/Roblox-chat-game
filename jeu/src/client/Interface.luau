@@ -170,6 +170,11 @@ function Interface.fermer()
 	end
 end
 
+-- Vrai si une fenêtre est ouverte : B et la croix lui appartiennent alors.
+function Interface.occupee(): boolean
+	return ouverte ~= nil
+end
+
 -- « fermee » est appelée à chaque fermeture. Sans bouton « Fermer » (sansFermer), l'attraction doit offrir une sortie dans le pied.
 function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boolean?): Fenetre
 	local cadre = creer("Frame", gui, {

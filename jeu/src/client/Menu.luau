@@ -26,7 +26,10 @@ local boutique = Interface.fenetre("Lots et boutique")
 sousTitre(boutique.corps, "Lots à échanger contre des tickets")
 for _, lot in Config.LOTS do
 	local ligne = rangee(boutique.corps, "", false, function()
-		Interface.afficher(ReplicatedStorage.Reseau.Echange:InvokeServer(lot.cle))
+		local reponse = ReplicatedStorage.Reseau.Echange:InvokeServer(lot.cle)
+		if reponse ~= "" then
+			Interface.afficher(reponse)
+		end
 	end)
 	table.insert(rafraichir, function()
 		local etat = `{lot.prix} tickets`

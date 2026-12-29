@@ -13,6 +13,8 @@ ReplicatedStorage.Reseau.Echange.OnServerInvoke = function(player: Player, cle: 
 	local d = donnees[player]
 	if not d or type(cle) ~= "string" then
 		return "Réessaie dans un instant."
+	elseif Noyau.tropVite(player, "echange", 0.5) then
+		return "" -- double appui : on n'achète pas deux fois
 	end
 	for _, lot in Config.LOTS do
 		if lot.cle == cle then
@@ -62,6 +64,11 @@ end)
 
 MarketplaceService.ProcessReceipt = function(recu)
 	local player = Players:GetPlayerByUserId(recu.PlayerId)
+	-- L'achat peut arriver avant la sauvegarde (acheté hors du jeu, ou en entrant) : on attend un peu ses données.
+	local limite = os.clock() + 8
+	while player and player.Parent and not donnees[player] and os.clock() < limite do
+		task.wait(0.2)
+	end
 	local d = player and donnees[player]
 	if not player or not d then
 		return Enum.ProductPurchaseDecision.NotProcessedYet

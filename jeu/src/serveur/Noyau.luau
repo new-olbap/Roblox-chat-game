@@ -1,6 +1,7 @@
 -- Ce que toutes les attractions partagent côté serveur : messages, argent, et « postes » qui retiennent un joueur.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Commun.Config)
 local Reseau = ReplicatedStorage.Reseau
@@ -61,7 +62,14 @@ end
 	end
 end)
 
--- Vers un joueur (ou tous si « player » est vide) : reçu par Interface.ecouter(nom, …) sur l'appareil.
+-- L'heure du serveur à laquelle le joueur dit avoir appuyé, pour les jeux d'adresse : un téléphone lent n'est pas puni.
+-- On la croit si le trajet du message l'explique. shortcut: un tricheur peut gagner 0,6 s, à revoir si un jeu rapporte gros.
+function Noyau.heure(t: any): number?
+	local maintenant = Workspace:GetServerTimeNow()
+	return if type(t) == "number" and t >= maintenant - 0.6 and t <= maintenant + 0.1 then t else nil
+end
+
+-- Vers un joueur (ou tous si « player » est vide) : reçu par Liaison.ecouter(nom, …) sur l'appareil.
 function Noyau.dire(player: Player?, nom: string, ...: any)
 	local evenement = Reseau.Evenement :: RemoteEvent
 	if player then
@@ -149,6 +157,13 @@ function Noyau.libre(player: Player): boolean
 	return not postes[player] and humanoid ~= nil and humanoid.Health > 0 and not Noyau.assis(humanoid)
 end
 
+-- Où mettre le personnage pour que ses pieds touchent ce point du sol. Un corps ancré ne tombe pas : il faut le calculer.
+function Noyau.debout(player: Player, sol: CFrame): CFrame
+	local humanoid = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+	local corps = Noyau.racine(player) :: BasePart
+	return sol * CFrame.new(0, humanoid.HipHeight + corps.Size.Y / 2, 0)
+end
+
 -- Installe le joueur à un poste, ou rend « nil » s'il n'est pas libre. Avec un cadre, il y est posé et ne peut plus marcher.
 -- « fin » est appelée une seule fois, quelle que soit la façon de partir : bouton Quitter, mort, réapparition, déconnexion.
 function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () -> ()): Poste?
@@ -158,7 +173,7 @@ function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () ->
 	if not perso or not corps or not humanoid or not Noyau.libre(player) then
 		return nil
 	end
-	local retour = corps.CFrame
+	local retour = perso:GetPivot()
 	local liens: { RBXScriptConnection } = {}
 	local poste = { joueur = player, nom = nom } :: Poste
 	function poste.quitter()
@@ -169,9 +184,11 @@ function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () ->
 		for _, lien in liens do
 			lien:Disconnect()
 		end
-		if cadre and corps.Parent and humanoid.Health > 0 then
-			perso:PivotTo(retour)
-			corps.Anchored = false
+		if cadre and corps.Parent then
+			if humanoid.Health > 0 then
+				perso:PivotTo(retour)
+			end
+			corps.Anchored = false -- en dernier : Roblox rend alors la main à l'appareil du joueur
 		end
 		player:SetAttribute("Activite", nil)
 		fin()
@@ -180,7 +197,7 @@ function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () ->
 	table.insert(liens, humanoid.Died:Connect(poste.quitter))
 	table.insert(liens, player.CharacterRemoving:Connect(poste.quitter))
 	if cadre then
-		corps.Anchored = true
+		corps.Anchored = true -- d'abord : l'appareil du joueur ne peut plus contredire le déplacement
 		perso:PivotTo(cadre)
 	end
 	player:SetAttribute("Activite", nom)

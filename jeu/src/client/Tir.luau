@@ -5,14 +5,14 @@ local Workspace = game:GetService("Workspace")
 
 local Interface = require(script.Parent.Interface)
 local Poste = require(script.Parent.Poste)
+local Sons = require(script.Parent.Sons)
 local player = Players.LocalPlayer
 local lignes = Workspace.Carte.StandTir.Lignes
 
 local score = Interface.bandeau(1)
-local ping = Interface.creer("Sound", Interface.gui, { SoundId = "rbxasset://sounds/electronicpingshort.wav", Volume = 0.4 })
 player:GetAttributeChangedSignal("Score"):Connect(function()
 	if (player:GetAttribute("Score") or 0) > 0 then
-		ping:Play()
+		Sons.jouer("touche")
 	end
 end)
 
