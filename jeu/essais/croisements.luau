@@ -168,6 +168,44 @@ essai("menu de Roblox ouvert : B et la croix ne touchent plus au jeu", function(
 	return nil
 end)
 
+essai("à un poste : on s'arrête avant d'être ancré, on ne saute plus, on se voit toujours, et tout est rendu", function()
+	local sim, ana = nouveau({ materiel = "Gamepad" }, "Ana")
+	local lui, elle, saut = sim.serveur.parCle["humanoid:Ana"], ana.parCle["humanoid:Ana"], Enum.HumanoidStateType.Jumping
+	local vitesse, tete = lui.WalkSpeed, ana.parCle["perso:Ana"].Head
+	tete.LocalTransparencyModifier = 1 -- ce que fait Roblox à la première personne
+	tirer(sim, "Ana")
+	assert(elle.WalkSpeed == 0 and not O.corps(ana, "Ana").Anchored, "ses jambes s'arrêtent d'abord")
+	sim.avancer(0.5)
+	assert(O.corps(ana, "Ana").Anchored and not elle:GetStateEnabled(saut), "A et Espace tirent, sans la faire sauter")
+	assert(tete.LocalTransparencyModifier == 0, "elle se voit, même venue de la première personne")
+	sim.toucher("Ana", O.bouton(ana, "Quitter"))
+	sim.avancer(0.2)
+	assert(lui.WalkSpeed == vitesse and elle:GetStateEnabled(saut) and not O.corps(ana, "Ana").Anchored, "tout est rendu")
+	sim.avancer(3)
+	tirer(sim, "Ana")
+	O.envoyer(sim, "Ana", "Quitter") -- repartie avant d'être ancrée : rien ne doit la clouer au sol ensuite
+	sim.avancer(1)
+	assert(not O.corps(sim.serveur, "Ana").Anchored and lui.WalkSpeed == vitesse)
+	return nil
+end)
+
+essai("écrire dans la discussion de Roblox : la barre d'espace ne tire pas", function()
+	local sim, ana = nouveau({ materiel = "KeyboardAndMouse" }, "Ana")
+	local discussion, coups = ana.jeu:GetService("TextChatService"):FindFirstChildOfClass("ChatInputBarConfiguration"), 0
+	ana.jeu:GetService("ReplicatedStorage").Reseau.Evenement.OnClientEvent:Connect(function(nom)
+		coups += if nom == "TirCoup" then 1 else 0
+	end)
+	tirer(sim, "Ana")
+	sim.avancer(12) -- l'attente d'un adversaire, 3, 2, 1, et la partie est lancée
+	discussion.IsFocused = true
+	touche(sim, "Ana", Enum.KeyCode.Space)
+	assert(coups == 0, "elle écrit")
+	discussion.IsFocused = false
+	touche(sim, "Ana", Enum.KeyCode.Space)
+	assert(coups == 1, "elle joue")
+	return nil
+end)
+
 essai("la liste des joueurs de Roblox ne couvre ni « Quitter » ni « Options »", function()
 	local sim, ana, ben = nouveau({}, "Ana", "Ben")
 	local phone = sim.arriver("Clo", { materiel = "Touch", ecran = rbx.Vector2.new(667, 375) })

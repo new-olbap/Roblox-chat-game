@@ -12,6 +12,7 @@ carrousel:SetAttribute("AxeY", true)
 local centre = CFrame.new(-84, 0, -22)
 P(carrousel, V(1, 1, 1), centre * CFrame.new(0, 2, 0), O.BLANC, { nom = "Centre", trans = 1, fantome = true })
 cyl(carrousel, 42, 1.6, centre * CFrame.new(0, 0.8, 0), O.ROSE)
+cyl(carrousel, 40, 2, centre * CFrame.new(0, 1, 0), O.ROSE, { trans = 1, ombre = false }) -- le plancher qui tourne ne porte personne : on marche sur celui-ci
 
 -- La partie qui tourne : plateau, axe, toit pointu
 local tourne = O.modele("Tourne", carrousel)

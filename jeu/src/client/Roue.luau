@@ -208,6 +208,12 @@ local function surPersonnage(perso: Model)
 	humanoid.Seated:Connect(function(assis, siege)
 		monter(if assis and siege and siege:IsDescendantOf(roue.Cabines) then siege.Parent else nil)
 	end)
+	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function() -- « Seated » arrive parfois avant que le siège soit connu (défaut de Roblox)
+		local siege = humanoid.SeatPart
+		if humanoid.Sit and siege and siege:IsDescendantOf(roue.Cabines) then
+			monter(siege.Parent)
+		end
+	end)
 	humanoid.Died:Connect(function()
 		monter(nil)
 	end)

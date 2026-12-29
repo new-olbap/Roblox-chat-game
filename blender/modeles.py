@@ -31,6 +31,7 @@ inconnus = [a for a in choix if a not in permis[commande]]
 assert not inconnus, f"inconnu : {', '.join(inconnus)}. Possible : {', '.join(permis[commande])}"
 
 poses = json.load(open(f"{ICI}/poses.json", encoding="utf8"))
+essai_tourner()
 gabarits = fabriquer(poses)
 if commande != "film":
     exporter()

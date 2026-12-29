@@ -48,7 +48,8 @@ for _, lot in Config.LOTS do
 end
 
 sousTitre(boutique.corps, "Boutique (Robux)")
-local function vendre(article: any, demander: () -> (), cle: string?)
+local function vendre(article: any, genre: Enum.InfoType, demander: () -> (), cle: string?)
+	local prix = article.robux
 	local ligne = rangee(boutique.corps, "", true, function()
 		if article.id == 0 then
 			Interface.afficher("Bientôt disponible !")
@@ -56,21 +57,33 @@ local function vendre(article: any, demander: () -> (), cle: string?)
 			demander()
 		end
 	end)
-	table.insert(rafraichir, function()
-		local etat = if article.id == 0 then "bientôt" else `{article.robux} Robux`
+	local function ecrire()
+		local etat = if article.id == 0 then "bientôt" else `{prix} Robux`
 		if cle and player:GetAttribute("Lot_" .. cle) then
 			etat = "obtenu"
 		end
 		ligne.Text = `{article.nom} : {etat}`
-	end)
+	end
+	table.insert(rafraichir, ecrire)
+	if article.id ~= 0 then -- Roblox adapte le prix au pays du joueur : on lui demande le vrai
+		task.spawn(function()
+			local ok, info = pcall(function()
+				return MarketplaceService:GetProductInfoAsync(article.id, genre)
+			end)
+			if ok and info.PriceInRobux then
+				prix = info.PriceInRobux
+				ecrire()
+			end
+		end)
+	end
 end
 for _, pass in Config.PASS do
-	vendre(pass, function()
+	vendre(pass, Enum.InfoType.GamePass, function()
 		MarketplaceService:PromptGamePassPurchase(player, pass.id)
 	end, pass.cle)
 end
 for _, produit in Config.PRODUITS do
-	vendre(produit, function()
+	vendre(produit, Enum.InfoType.Product, function()
 		MarketplaceService:PromptProductPurchase(player, produit.id)
 	end)
 end

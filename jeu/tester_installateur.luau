@@ -34,8 +34,13 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 		assert(not ok and tostring(refus):match("Import trop grand"), "import cent fois trop grand : il faut le dire")
 		continue
 	end
+	local double = import:Clone() -- importer deux fois poserait tout en double, une fois de travers
+	double.Parent = ws
+	ok, refus = pcall(lancer(module.Source, env))
+	assert(not ok and tostring(refus):match("importé deux fois"), "modèle importé deux fois : il faut le dire")
+	double:Destroy()
 	local total = lancer(module.Source, env)()
-	assert(total > 1000)
+	assert(fs.readFile("../README.md"):find(`Terminé : {total} pièces posées`, 1, true), `README.md doit annoncer « Terminé : {total} pièces posées »`)
 	-- Chaque pièce posée doit être là où Blender la place.
 	local attendu = {}
 	for _, pose in poses.poses do

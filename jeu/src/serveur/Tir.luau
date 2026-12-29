@@ -185,6 +185,7 @@ end
 for _, modele in stand.Lignes:GetChildren() do
 	local sol = modele.Sol :: BasePart
 	local invite = sol:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
+	invite.ActionText = `Jouer ({Tir.PRIX} pièces)` -- la carte a gardé le prix du jour où elle a été fabriquée
 	local l: Ligne = { modele = modele, invite = invite, etat = "libre", score = 0, serie = 0, dernier = 0, touchees = {} }
 	invite.Triggered:Connect(function(player)
 		if l.joueur then

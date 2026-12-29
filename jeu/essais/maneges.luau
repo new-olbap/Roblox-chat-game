@@ -13,11 +13,12 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 		{ nom = "soudure lente", soudure = 0.3 },
 		{ nom = "appareil muet", options = { sansAnimations = true } },
 		{ nom = "SeatPart bloqué", bloque = true },
+		{ nom = "siège connu trop tard", tard = true },
 	} do
 		for _, manege in { "GrandeRoue" } do -- pour le carrousel : essais/carrousel.luau
 			local sim = O.nouveau()
 			sim.pas = 1 / 20
-			sim.seatPartBloque = cas.bloque == true
+			sim.seatPartBloque, sim.siegeTardif = cas.bloque == true, cas.tard == true
 			local ana, ben = sim.arriver("Ana", cas.options), sim.arriver("Ben")
 			local quai = O.carte(sim.serveur).Attractions[manege].Quai
 			local function monter()
@@ -29,10 +30,13 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 			end
 			monter()
 			sim.avancer(12) -- en l'air
+			assert(cas.options or O.bouton(ana, "Autre question"), `{cas.nom} : la question s'affiche`)
 			local siege = O.siegeDe(sim.serveur, "Ana")
 			local place = siege.CFrame
 			sim.sauter("Ana", 0.1, cas.soudure)
 			sim.avancer(0.2)
+			local vite = (O.corps(ana, "Ana").Position - quai.Position).Magnitude < 9
+			assert(vite or cas.options or cas.soudure, `{cas.nom} : son appareil la repose tout de suite, sans attendre le serveur`)
 			siege.CFrame = siege.CFrame + V(0, -30, 0) -- bug connu de Roblox : le joueur entraîne son siège en partant
 			sim.avancer(1.3)
 			for _, monde in { sim.serveur, ana, ben } do

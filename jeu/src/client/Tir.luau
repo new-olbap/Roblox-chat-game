@@ -394,9 +394,8 @@ local sticks: { [Enum.KeyCode]: Vector2 } = {}
 Interface.ecouter(function(entree, prise)
 	local l, t = moi, Workspace:GetServerTimeNow()
 	local place, touche = Vector2.new(entree.Position.X, entree.Position.Y), entree.KeyCode
-	-- A est toujours « prise » : c'est aussi la touche du saut. On ne refuse ces touches qu'à celui qui écrit.
-	local saut = touche == Enum.KeyCode.ButtonA or touche == Enum.KeyCode.Space
-	if not l or (prise and not saut) or UserInputService:GetFocusedTextBox() or not enJeu(t) then
+	local saut = touche == Enum.KeyCode.ButtonA or touche == Enum.KeyCode.Space -- toujours « prises » : ce sont aussi les touches du saut
+	if not l or (prise and not saut) or not enJeu(t) then
 		return
 	end
 	if entree.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -451,8 +450,8 @@ local function rival(l: Ligne): (string?, number)
 end
 
 -- Quelqu'un debout devant la caméra cacherait les cibles : son corps ne se voit plus, sur cet appareil seulement.
-local caches: { [Model]: boolean } = {}
-local function montrer(perso: Model, visible: boolean)
+local caches: { [Instance]: boolean } = {}
+local function montrer(perso: Instance, visible: boolean)
 	caches[perso] = if visible then nil else true
 	for _, objet in perso:GetDescendants() do
 		if objet:IsA("BasePart") or objet:IsA("Decal") then
@@ -461,6 +460,11 @@ local function montrer(perso: Model, visible: boolean)
 	end
 end
 local function degager(l: Ligne)
+	for _, objet in if player.Character then player.Character:GetChildren() else {} do
+		if objet:IsA("Accessory") and objet.AccessoryType == Enum.AccessoryType.Back and not caches[objet] then
+			montrer(objet, false) -- de grandes ailes cacheraient les cibles à celui qui les porte
+		end
+	end
 	for _, autre in Players:GetPlayers() do
 		local perso = autre ~= player and autre.Character
 		local corps = perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?

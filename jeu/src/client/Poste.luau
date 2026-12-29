@@ -30,6 +30,12 @@ function Poste.camera(cadre: CFrame, champ: number?, duree: number?)
 	end
 	local camera = Workspace.CurrentCamera :: Camera
 	camera.CameraType = Enum.CameraType.Scriptable
+	-- À la première personne, Roblox cache notre corps, puis ne le remontre pas tant que la caméra est à nous.
+	for _, objet in if player.Character then player.Character:GetDescendants() else {} do
+		if objet:IsA("BasePart") or objet:IsA("Decal") then
+			(objet :: any).LocalTransparencyModifier = 0
+		end
+	end
 	local t = TweenService:Create(
 		camera,
 		TweenInfo.new(if Anim.reduites() then 0 else duree or 0.5),
@@ -97,6 +103,10 @@ local function changer()
 	Interface.touche(sortie, if Interface.manette() then "ButtonB" else nil)
 	ProximityPromptService.Enabled = nom == nil
 	GuiService.TouchControlsEnabled = true -- l'attraction peut les cacher ; ils reviennent toujours
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Jumping, nom == nil) -- Espace et A y servent à jouer : le corps mimerait un saut à chaque fois
+	end
 	Interface.fermer()
 	local debut = nom and debuts[nom]
 	if debut then

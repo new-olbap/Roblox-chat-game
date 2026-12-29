@@ -1,5 +1,6 @@
 -- Places assises des attractions : s'asseoir, savoir qui est où, redescendre au quai.
 local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
 
 local Noyau = require(script.Parent.Noyau)
 
@@ -39,13 +40,11 @@ function Sieges.preparer(groupe: Instance, quai: BasePart): { Seat }
 				quitte[player] = objet
 			end
 			if avant and avant.Health > 0 and perso and perso:IsA("Model") and occupant ~= avant then
-				-- L'appareil du joueur l'a déjà reposé sur le quai. Ici on rattrape un raté,
-				-- et on remet le siège à sa place si le joueur l'a entraîné avec lui.
+				-- L'appareil du joueur l'a déjà reposé sur le quai. Ici on rattrape un raté.
 				task.wait(0.5)
-				objet.CFrame = place
 				local corps = perso:FindFirstChild("HumanoidRootPart") :: BasePart?
 				if corps and player and Noyau.libre(player) and (corps.Position - quai.Position).Magnitude > 25 then
-					perso:PivotTo(quai.CFrame + Vector3.new(math.random(-4, 4), 4, 0))
+					perso:PivotTo(quai.CFrame + Vector3.new(math.random(-4, 4), 4, math.random(-5, 5)))
 				end
 			end
 		end)
@@ -81,5 +80,18 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	quitte[player] = nil
 end)
+
+-- Celui qui se relève aussitôt peut emporter son siège, même ancré (défaut de Roblox) : chaque siège de la carte revient à sa place.
+for _, siege in Workspace.Carte:GetDescendants() do
+	if siege:IsA("Seat") then
+		local place = siege.CFrame
+		siege:GetPropertyChangedSignal("Occupant"):Connect(function()
+			if not siege.Occupant then
+				task.wait(0.5)
+				siege.CFrame = place
+			end
+		end)
+	end
+end
 
 return Sieges

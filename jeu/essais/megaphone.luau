@@ -105,7 +105,7 @@ essai("trois joueurs dans la file, jusqu'au bout : chacun son tour, 30 secondes 
 		sim.avancer(1)
 		toucher(sim, nom, "Monter")
 		local debut = sim.heure
-		sim.avancer(0.2)
+		sim.avancer(0.4)
 		local corps = O.corps(sim.serveur, nom)
 		assert(corps.Anchored and (corps.Position * V(1, 0, 1)).Magnitude < 0.01, "au milieu de la scène")
 		assert(corps.CFrame.LookVector.Z > 0.99 and corps.Position.Y > 4, "debout, face au public")

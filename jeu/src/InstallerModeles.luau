@@ -9,6 +9,7 @@ local COULEURS = {
 local GARDER = { Centre = true, Pivot = true, Vue = true, Siege = true }
 local VISIBLES = { DalleA = true, DalleB = true, Arrivee = true, Sol = true, Ecran = true }
 
+-- « Parent = nil » et pas Destroy : Ctrl+Z dans Studio sait le défaire.
 return function()
 	local Poses = require(script.Poses)
 	local carte = workspace.Carte
@@ -23,6 +24,7 @@ return function()
 		if objet:IsA("MeshPart") and not objet:GetAttribute("Modele") then
 			local prop, cle = objet.Name:match("^(%w+)__(%w+)")
 			if prop == "Repere" then
+				assert(not reperes[cle], "Le modèle a été importé deux fois : supprime-en un dans l'Explorer, puis relance.")
 				reperes[cle] = objet
 				table.insert(importes, objet)
 			elseif prop and Poses.origines[prop] then
@@ -95,14 +97,14 @@ return function()
 	for _, part in carte:GetDescendants() do
 		if part:IsA("BasePart") and part.Parent then
 			if part:GetAttribute("Modele") or part.Name == "Disque" or part.Name == "Coeur" then
-				part:Destroy()
+				part.Parent = nil
 			elseif not garderVisible(part) then
 				local gui = part:FindFirstChildOfClass("SurfaceGui")
 				if gui then
-					gui:Destroy()
+					gui.Parent = nil
 				end
 				if not part.CanCollide and #part:GetChildren() == 0 and not GARDER[part.Name] then
-					part:Destroy()
+					part.Parent = nil
 				else
 					part.Transparency = 1
 					part.CastShadow = false
@@ -130,12 +132,12 @@ return function()
 		local poignee = accessoire.Handle
 		for _, enfant in accessoire:GetChildren() do
 			if enfant ~= poignee then
-				enfant:Destroy()
+				enfant.Parent = nil
 			end
 		end
 		for _, soudure in poignee:GetChildren() do
 			if soudure:IsA("Weld") then
-				soudure:Destroy()
+				soudure.Parent = nil
 			end
 		end
 		for _, gabarit in gabarits[accessoire.Name] do
@@ -151,7 +153,7 @@ return function()
 
 	-- 6. Retirer l'import, qui a servi de gabarit.
 	for _, objet in importes do
-		objet:Destroy()
+		objet.Parent = nil
 	end
 	print(`Terminé : {total} pièces posées. Supprime le modèle importé s'il reste vide.`)
 	return total

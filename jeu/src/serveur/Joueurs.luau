@@ -159,7 +159,7 @@ function Joueurs.appliquer(player: Player)
 	if not perso or not humanoid or not d then
 		return
 	end
-	humanoid.WalkSpeed = if possede(player, "Vitesse") then Config.VITESSE.rapide else Config.VITESSE.normale
+	humanoid.WalkSpeed = Noyau.vitesse(player)
 	humanoid.UseJumpPower = true
 	humanoid.JumpPower = if possede(player, "Saut") then Config.SAUT.haut else Config.SAUT.normal
 	badgeVip(perso, possede(player, "VIP"))

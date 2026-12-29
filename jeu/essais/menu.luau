@@ -53,11 +53,24 @@ essai("menu : la boutique ne s'ouvre jamais toute seule", function()
 	end
 	toucher(gui.Menu, "Lots et boutique")
 	assert(boutique.Visible and ouvertes() == 1)
+	local croix = O.bouton(ana, "Fermer")
+	assert(croix.Modal, "à la première personne, Roblox retient la souris : la fenêtre la libère")
 	toucher(gui.Menu, "Réglages")
 	assert(not boutique.Visible and ouvertes() == 1, "une seule fenêtre à la fois")
 	toucher(gui.Menu, "Lots et boutique")
 	toucher(boutique, "Fermer")
-	assert(ouvertes() == 0)
+	assert(ouvertes() == 0 and not croix.Modal, "fermée, la souris revient à la caméra")
+	return nil
+end)
+
+essai("la boutique montre le prix que Roblox donne à ce joueur, pas celui écrit dans Config", function()
+	local sim = O.nouveau()
+	local config = sim.serveur.jeu:GetService("ReplicatedStorage").Commun.Config
+	config.Source = config.Source:gsub("id = 0", "id = 201", 1) -- la vitesse
+	local ana = sim.arriver("Ana")
+	sim.avancer(0.2)
+	assert(O.menu(ana)["Vitesse : 1 Robux"], "le faux Roblox vend tout à 1 Robux")
+	assert(O.menu(ana)["Super saut : bientôt"], "sans numéro, rien n'est à vendre")
 	return nil
 end)
 

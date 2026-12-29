@@ -64,6 +64,7 @@ task.spawn(function()
 			local loin = joueur:GetAttribute("Megaphone") ~= nil and not player:GetAttribute("SansMegaphone")
 			if e and e:GetAttribute("Loin") ~= loin then
 				e:SetAttribute("Loin", loin)
+				e.DistanceAttenuationMode = Enum.DistanceAttenuationMode.Custom -- dans un autre mode, Roblox ignore notre courbe
 				e:SetDistanceAttenuation(if loin then MEGAPHONE else NORMALE)
 			end
 			local la = position(joueur)

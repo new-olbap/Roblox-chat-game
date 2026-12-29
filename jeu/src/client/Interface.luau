@@ -2,6 +2,7 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextChatService = game:GetService("TextChatService")
 local UserInputService = game:GetService("UserInputService")
 
 local Style = require(ReplicatedStorage.Commun.Style)
@@ -29,10 +30,12 @@ function Interface.manette(): boolean
 	return string.find(UserInputService.PreferredInput.Name, "Gamepad") ~= nil
 end
 
--- Écoute une touche ou un doigt. Quand le menu de Roblox est ouvert, tout lui appartient : B y revient en arrière, sans quitter la partie.
+-- Écoute une touche ou un doigt, sauf quand le joueur écrit, ou quand le menu de Roblox est ouvert : B y revient en arrière, sans quitter la partie.
 function Interface.ecouter(action: (InputObject, boolean) -> ())
 	UserInputService.InputBegan:Connect(function(entree, prise)
-		if not GuiService.MenuIsOpen then
+		local discussion = TextChatService:FindFirstChildOfClass("ChatInputBarConfiguration") -- celle de Roblox échappe à GetFocusedTextBox
+		local ecrit = UserInputService:GetFocusedTextBox() ~= nil or (discussion ~= nil and discussion.IsFocused)
+		if not ecrit and not GuiService.MenuIsOpen then
 			action(entree, prise)
 		end
 	end)
@@ -410,12 +413,15 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sortie: (() -> ()
 		end
 	end
 	if not sortie then
-		Interface.bouton(cadre, "Fermer", false, fenetre.fermer, {
+		local croix = Interface.bouton(cadre, "Fermer", false, fenetre.fermer, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, -12, 0, 8),
 			Size = UDim2.fromOffset(96, 48),
 			SelectionOrder = 2,
 		})
+		cadre:GetPropertyChangedSignal("Visible"):Connect(function()
+			croix.Modal = cadre.Visible -- à la première personne, Roblox retient la souris au milieu de l'écran : « Modal » la libère
+		end)
 	end
 	return fenetre
 end

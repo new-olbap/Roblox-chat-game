@@ -28,6 +28,7 @@ from math import cos, pi, sin, tan
 
 from mathutils import Matrix
 from mathutils import Vector as V
+from mathutils.bvhtree import BVHTree
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = f"{ICI}/../jeu/sortie"
@@ -344,6 +345,9 @@ def lampe(x, y, z, couleur, puissance, taille=6):
 
 # --- Matières et maillages ---
 MATIERES = {}
+RAYONS = [  # 64 directions, réparties également tout autour
+    V((math.sqrt(1 - y * y) * cos(a), y, math.sqrt(1 - y * y) * sin(a))) for a, y in [(i * 2.399963, 1 - (2 * i + 1) / 64) for i in range(64)]
+]
 
 
 def lineaire(hexa):
@@ -373,12 +377,84 @@ def style(k, var="FF7DBB"):
     return materiau(var if base == "Var" else COUL[base], neon)
 
 
-def mailler(nom, m):
-    """Change un Modele en maillages Blender : (couleur, maillage) pour chaque couleur."""
-    for k, b in m.b.items():
+def surfaces_ouvertes(b):
+    """Les morceaux d'un maillage qui ont un bord (toit, herbe, rideau), en listes de faces. Une boîte n'en a pas."""
+    vus = set()
+    for depart in b.faces[:]:
+        if depart not in vus:
+            vus.add(depart)
+            morceau = [depart]
+            for f in morceau:  # la liste s'allonge pendant qu'on la lit
+                for g in [g for e in f.edges for g in e.link_faces]:
+                    if g not in vus:
+                        vus.add(g)
+                        morceau.append(g)
+            if any(len(e.link_faces) == 1 for f in morceau for e in f.edges):
+                yield morceau
+
+
+def tourner(m):
+    """Roblox ne dessine pas le dos des faces : une surface ouverte tournée du mauvais côté y serait un trou.
+    On regarde d'où on la voit, sans le reste de la carte : de dos, on la retourne ; des deux côtés, elle reçoit un envers."""
+    sommets, faces = [], []
+    for b in m.b.values():
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
         bmesh.ops.recalc_face_normals(b, faces=b.faces)
         bmesh.ops.triangulate(b, faces=b.faces)
+        b.normal_update()
+        b.verts.index_update()
+        faces += [[len(sommets) + v.index for v in f.verts] for f in b.faces]
+        sommets += [v.co.copy() for v in b.verts]
+    bas = min(v.y for v in sommets)
+    if abs(bas) < 0.6:  # posé au sol : personne ne le verra par-dessous
+        faces.append(range(len(sommets), len(sommets) + 4))
+        sommets += [V((x, bas - 0.02, z)) for x, z in ((-99, -99), (-99, 99), (99, 99), (99, -99))]
+    modele_entier = BVHTree.FromPolygons(sommets, faces)
+    for b in m.b.values():
+        plat = min(max(v.co[i] for v in b.verts) - min(v.co[i] for v in b.verts) for i in range(3)) < 0.01
+        a_doubler, a_retourner = [], []
+        for morceau in surfaces_ouvertes(b):
+            libre, tout = [0, 0], [0, 0]  # rayons sans obstacle sur 3 studs (la place d'un œil), devant puis derrière
+            hasard = random.Random(1)
+            for f in hasard.choices(morceau, [f.calc_area() for f in morceau], k=24):
+                u, w = sorted((hasard.random(), hasard.random()))
+                point = f.verts[0].co * u + f.verts[1].co * (w - u) + f.verts[2].co * (1 - w)
+                for rayon in RAYONS:
+                    face = rayon.dot(f.normal)
+                    dos = face < 0
+                    tout[dos] += abs(face)
+                    if modele_entier.ray_cast(point + f.normal * (-0.01 if dos else 0.01), rayon, 3)[0] is None:
+                        libre[dos] += abs(face)
+            devant, derriere = (libre[i] > 0.02 * tout[i] for i in (0, 1))
+            if devant and derriere or plat:  # Roblox dessine mal un maillage sans épaisseur : l'envers lui en donne une
+                a_doubler += morceau
+            elif derriere:
+                a_retourner += morceau
+        bmesh.ops.reverse_faces(b, faces=a_retourner)
+        envers = [f for f in bmesh.ops.duplicate(b, geom=a_doubler)["geom"] if isinstance(f, bmesh.types.BMFace)]
+        bmesh.ops.reverse_faces(b, faces=envers)
+        b.normal_update()
+        for v in {v for f in envers for v in f.verts}:
+            v.co += v.normal * 0.02
+
+
+def essai_tourner():
+    """Une soucoupe posée au sol se tourne vers le ciel ; un rideau, vu des deux côtés, reçoit un envers ; une boîte ne change pas."""
+    soucoupe, rideau, boite = Modele(), Modele(), Modele()
+    soucoupe.tour("x", [(0, 0), (2, 0.1)])
+    rideau.ajoute("x", [(0, 2, 0), (1, 2, 0.3), (2, 2, 0), (0, 4, 0), (1, 4, 0.3), (2, 4, 0)], [(0, 1, 4, 3), (1, 2, 5, 4)])
+    boite.boite("x", 1, 1, 1, T(0, 3, 0), 0)
+    for dessin, attendu in ((soucoupe, 24), (rideau, 8), (boite, 12)):
+        tourner(dessin)
+        faces = dessin.b["x"].faces
+        assert len(faces) == attendu, f"{len(faces)} triangles au lieu de {attendu}"
+        assert dessin is not soucoupe or all(f.normal.y > 0 for f in faces), "la soucoupe regarde le sol"
+
+
+def mailler(nom, m):
+    """Change un Modele en maillages Blender : (couleur, maillage) pour chaque couleur."""
+    tourner(m)
+    for k, b in m.b.items():
         me = bpy.data.meshes.new(f"{nom}__{k}")
         b.to_mesh(me)
         b.free()

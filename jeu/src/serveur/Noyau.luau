@@ -107,6 +107,14 @@ function Noyau.possede(player: Player, cle: string): boolean
 	return (d ~= nil and d.lots[cle] == true) or player:GetAttribute("Pass_" .. cle) == true
 end
 
+-- À quelle vitesse ce joueur marche. Occupé, il ne marche pas : ancré, son corps courrait sur place.
+function Noyau.vitesse(player: Player): number
+	if player:GetAttribute("Activite") then
+		return 0
+	end
+	return if Noyau.possede(player, "Vitesse") then Config.VITESSE.rapide else Config.VITESSE.normale
+end
+
 function Noyau.publier(player: Player)
 	local d = Noyau.donnees[player]
 	if not d then
@@ -205,14 +213,21 @@ function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () ->
 			corps.Anchored = false -- en dernier : Roblox rend alors la main à l'appareil du joueur
 		end
 		player:SetAttribute("Activite", nil)
+		humanoid.WalkSpeed = Noyau.vitesse(player)
 		fin()
 	end
 	postes[player] = poste
 	table.insert(liens, humanoid.Died:Connect(poste.quitter))
 	table.insert(liens, player.CharacterRemoving:Connect(poste.quitter))
 	if cadre then
-		corps.Anchored = true -- d'abord : l'appareil du joueur ne peut plus contredire le déplacement
+		humanoid.WalkSpeed = 0 -- arrêté d'abord : ancré en pleine course, il courrait sur place jusqu'à la fin
 		perso:PivotTo(cadre)
+		task.delay(0.3, function()
+			if postes[player] == poste then
+				corps.Anchored = true -- puis ancré : l'appareil du joueur ne peut plus contredire le déplacement
+				perso:PivotTo(cadre)
+			end
+		end)
 	end
 	player:SetAttribute("Activite", nom)
 	return poste

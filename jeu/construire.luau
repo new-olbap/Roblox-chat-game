@@ -15,9 +15,11 @@ for _, nom in LIEUX do
 	end
 end
 workspace.StreamingEnabled = false
+workspace.SignalBehavior = rbx.Enum.SignalBehavior.Immediate -- l'ordre des événements des essais ; Roblox changera un jour son réglage par défaut
 workspace.PlayerCharacterDestroyBehavior = rbx.Enum.PlayerCharacterDestroyBehavior.Enabled -- un joueur parti est effacé de la mémoire ; Roblox en fait la règle pour tous les jeux
 jeu:GetService("StarterPlayer").CharacterUseJumpPower = true
 jeu:GetService("StarterGui").ScreenOrientation = rbx.Enum.ScreenOrientation.LandscapeSensor
+jeu:GetService("TextChatService").ChatVersion = rbx.Enum.ChatVersion.TextChatService -- sans cette ligne, un fichier fait hors de Studio garde l'ancien chat, qui ne marche plus
 -- Voix : le nouveau système de son de Roblox, le seul qui donne le volume d'une voix et laisse changer sa portée (mégaphone).
 -- « Legacy » : la voix s'entend de 7 à 80 studs, comme dans le vocal habituel.
 local voix = jeu:GetService("VoiceChatService")

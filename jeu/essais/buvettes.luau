@@ -177,6 +177,7 @@ essai("à l'achat : la gourmandise rebondit sur le comptoir, puis arrive dans la
 		return nil
 	end
 	commander(sim, "Ana", 1, "Acheter")
+	sim.avancer(sim.pas) -- ses pièces arrivent une par une
 	for _, nom in { "Ana", "Ben" } do
 		assert(copie(sim.clientDe[nom]), "l'animation se voit chez " .. nom)
 	end
@@ -193,7 +194,7 @@ essai("à l'achat : la gourmandise rebondit sur le comptoir, puis arrive dans la
 		end
 	end)
 	local bas, haut, sauts = math.huge, -math.huge, 0
-	for i = 2, 17 do -- les 0,85 premières secondes : elle saute deux fois sur place
+	for i = 2, 16 do -- les 0,85 premières secondes : elle saute deux fois sur place
 		bas, haut = math.min(bas, hauts[i].Y), math.max(haut, hauts[i].Y)
 		if i > 2 and hauts[i].Y < hauts[i - 1].Y and hauts[i - 1].Y >= hauts[i - 2].Y then
 			sauts += 1

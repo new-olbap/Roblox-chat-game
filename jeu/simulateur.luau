@@ -26,7 +26,7 @@
 --                                              au prochain achat, au retour du joueur, ou à sim.relancerAchats("Ana")
 -- PANNES
 --   sim.magasinEnPanne = true                  ou "apres" : c'est écrit, mais l'appel échoue. sim.magasinLatence = 0.3 : secondes d'attente
---   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.passEnPanne = true   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.motsFiltres = { "mot à cacher" }
+--   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.passEnPanne = true   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.siegeTardif = true (« Seated » arrive avant SeatPart)   sim.motsFiltres = { "mot à cacher" }
 --
 -- CE QUI S'EST PASSÉ
 --   sim.magasin.NomDuMagasin[cle]              les valeurs gardées, à lire ou à écrire (avec une portée : sim.magasin["nom/portée"])
@@ -1084,7 +1084,22 @@ function montrer(o: any, client: any, chez: any)
 			q.props[nom] = nil
 		end
 	end
+	-- Comme en vrai, il arrive d'abord vide ; ce qu'il contient suit, un objet après l'autre.
+	local suite = {}
+	local function vider(x)
+		local contenu = x.enfants
+		x.enfants = {}
+		for _, enfant in contenu do
+			enfant.parent = nil
+			table.insert(suite, { enfant, x })
+			vider(enfant)
+		end
+	end
+	vider(d)
 	changerParent(d, chez)
+	for _, s in suite do
+		changerParent(s[1], s[2])
+	end
 	for source in paires do
 		for _, a in client.enAttente[source.cle] or {} do
 			if a.d.props[a.nom] == nil and not a.d.detruit then
@@ -1809,10 +1824,18 @@ local function asseoir(siege: any, humanoid: any)
 	soudure.props.Part0, soudure.props.Part1, soudure.props.C0 = siege.p, corps.p, ASSIS
 	changerParent(soudure, siege)
 	monde.assisSur[humanoid.p] = siege.p
-	poser(humanoid, "SeatPart", siege.p)
+	local function connaitre()
+		poser(humanoid, "SeatPart", siege.p)
+	end
+	local tard = monde.sim.siegeTardif and not monde.estServeur -- défaut de Roblox : l'appareil apprend qu'on est assis avant de savoir où
+	if tard then
+		plusTard(monde, 0.05, coroutine.create(connaitre))
+	else
+		connaitre()
+	end
 	poser(siege, "Occupant", humanoid.p)
 	etat(humanoid, "Seated")
-	tirer(humanoid, "Seated", true, siege.p)
+	tirer(humanoid, "Seated", true, if tard then nil else siege.p)
 end
 local function lever(humanoid: any, retardSoudure: number?)
 	local monde = humanoid.monde
@@ -2082,6 +2105,9 @@ METHODES.Humanoid = {
 			erreur("EquipTool attend un Tool")
 		end
 		outil = versServeur(outilP)
+		if not outil.parent then
+			return -- comme le vrai Roblox : sans erreur, et la main reste vide
+		end
 		if outil.monde ~= humanoid.monde then
 			humanoid = p[1] -- outil créé sur l'appareil : le serveur ne le connaît pas
 		end
@@ -4334,14 +4360,14 @@ METHODES.ServiceProvider = {
 			end
 			o = nouveau(monde, c, nom, "service:" .. nom)
 			changerParent(o, p[1])
-			if nom == "TextChatService" then -- ce que Roblox y crée tout seul
-				for _, reglage in { "ChatWindowConfiguration", "ChatInputBarConfiguration", "BubbleChatConfiguration", "ChannelTabsConfiguration" } do
-					ajouter(o, reglage, reglage)
-				end
-				local canaux = ajouter(o, "Folder", "TextChannels")
-				ajouter(canaux, "TextChannel", "RBXGeneral")
-				ajouter(canaux, "TextChannel", "RBXSystem")
+		end
+		if nom == "TextChatService" and #o.enfants == 0 then -- ce que Roblox y crée tout seul
+			for _, reglage in { "ChatWindowConfiguration", "ChatInputBarConfiguration", "BubbleChatConfiguration", "ChannelTabsConfiguration" } do
+				ajouter(o, reglage, reglage)
 			end
+			local canaux = ajouter(o, "Folder", "TextChannels")
+			ajouter(canaux, "TextChannel", "RBXGeneral")
+			ajouter(canaux, "TextChannel", "RBXSystem")
 		end
 		return o.p
 	end,

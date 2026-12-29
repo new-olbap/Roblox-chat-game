@@ -24,7 +24,7 @@ local function tenir(player: Player)
 	if objet and player:GetAttribute("Activite") then
 		objet.Parent = nil
 	elseif objet and humanoid and objet.Parent ~= player.Character then
-		humanoid:EquipTool(objet)
+		objet.Parent = player.Character -- pas EquipTool : Roblox l'ignore quand l'objet n'est rangé nulle part
 	end
 end
 
@@ -62,6 +62,7 @@ local function servir(player: Player, numero: number, maison: boolean, depuis: V
 	local objet = ServerStorage.Accessoires[PLATS[numero].cle .. (if maison then "Maison" else "")]:Clone() :: Tool
 	objet:SetAttribute("Plat", numero)
 	objet:SetAttribute("Reste", Buvettes.BOUCHEES)
+	objet:SetAttribute("Morceaux", #objet:GetChildren()) -- chaque appareil attend de les avoir tous
 	confier(player, objet, depuis, Workspace:GetServerTimeNow())
 	return objet
 end

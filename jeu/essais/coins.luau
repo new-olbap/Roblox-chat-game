@@ -265,6 +265,25 @@ essai("partir, mourir ou réapparaître assis : le coussin est rendu", function(
 	return nil
 end)
 
+essai("se relever aussitôt peut emporter le siège (défaut de Roblox) : coussins, bancs et tabourets reviennent à leur place", function()
+	local sim = O.nouveau()
+	sim.arriver("Ana")
+	local carte = O.carte(sim.serveur)
+	for _, lieu in { carte.Coins, carte.Place } do
+		local siege = lieu:FindFirstChildWhichIsA("Seat", true)
+		local place = siege.CFrame
+		siege:Sit(sim.serveur.parCle["humanoid:Ana"])
+		sim.avancer(0.3)
+		assert(O.siegeDe(sim.serveur, "Ana") == siege, "assise")
+		sim.sauter("Ana", 0.1)
+		sim.avancer(0.1)
+		siege.CFrame = place + V(20, 0, 5)
+		sim.avancer(4)
+		assert((siege.CFrame.Position - place.Position).Magnitude < 1e-3, lieu.Name)
+	end
+	return nil
+end)
+
 essai("le vent et les lucioles : doux, près du joueur seulement, coupés en réduit", function()
 	local sim = O.nouveau()
 	local ana, loin = sim.arriver("Ana"), sim.arriver("Loin")

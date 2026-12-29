@@ -61,6 +61,9 @@ end
 local function surPersonnage(perso: Model)
 	local humanoid = perso:WaitForChild("Humanoid") :: Humanoid
 	local dernier: BasePart? = nil
+	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(function()
+		dernier = humanoid.SeatPart or dernier -- « Seated » arrive parfois avant que le siège soit connu (défaut de Roblox)
+	end)
 	humanoid.Seated:Connect(function(assis, siege)
 		local quitte = dernier
 		dernier = if assis then siege else nil
@@ -76,7 +79,7 @@ local function surPersonnage(perso: Model)
 			task.wait()
 		end
 		if perso.Parent and humanoid.Health > 0 then
-			perso:PivotTo(quai.CFrame + Vector3.new(math.random(-4, 4), 4, 0))
+			perso:PivotTo(quai.CFrame + Vector3.new(math.random(-4, 4), 4, math.random(-5, 5))) -- à douze, on ne tombe pas les uns dans les autres
 		end
 	end)
 end

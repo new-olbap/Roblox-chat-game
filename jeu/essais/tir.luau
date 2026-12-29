@@ -631,14 +631,20 @@ essai("aide à la visée : un peu plus large au doigt qu'à la souris, jamais po
 	return nil
 end)
 
-essai("les autres voient le tir ; un corps devant la caméra s'efface ; on peut arriver en pleine partie", function()
+essai("les autres voient le tir ; un corps devant la caméra s'efface, ses propres ailes aussi ; on peut arriver en pleine partie", function()
 	local sim, ana, ben = nouveau("Ana", "Ben")
+	local ailes = sim.serveur.jeu.ServerStorage.Accessoires.Ailes:Clone()
+	ailes.AccessoryType = rbx.Enum.AccessoryType.Back
+	sim.serveur.parCle["humanoid:Ana"]:AddAccessory(ailes)
 	jouer(sim, "Ana", 2)
 	local l = ligneDe(sim.serveur, 2)
 	O.corps(ben, "Ben").CFrame = l.Vue.CFrame * rbx.CFrame.new(0, 0, -3)
 	sim.avancer(0.5)
 	local tete = ana.parCle["perso:Ben"].Head
 	assert(tete.LocalTransparencyModifier == 1, "Ben ne cache pas les cibles d'Ana")
+	local moi = ana.parCle["perso:Ana"]
+	local plume = moi.Ailes:FindFirstChildWhichIsA("BasePart", true)
+	assert(plume.LocalTransparencyModifier == 1 and moi.Head.LocalTransparencyModifier == 0, "ses ailes non plus, mais elle se voit")
 	jusqua(sim, depart(sim, 2) + 8, tireur(sim, "Ana", 0.4))
 	local clo = sim.arriver("Clo")
 	O.corps(clo, "Clo").CFrame = l.Sol.CFrame + V(4, 3, -4)
@@ -663,7 +669,7 @@ essai("les autres voient le tir ; un corps devant la caméra s'efface ; on peut 
 	assert(hauts[clo] > hauts[ana] + 1, "Ana ne voit debout que ses cibles ; Clo voit aussi la ligne libre se montrer")
 	sim.toucher("Ana", O.bouton(ana, "Quitter"))
 	sim.avancer(1)
-	assert(tete.LocalTransparencyModifier == 0, "Ben se revoit")
+	assert(tete.LocalTransparencyModifier == 0 and plume.LocalTransparencyModifier == 0, "tout se revoit")
 	assert((carabine.Position - repos).Magnitude < 0.01, "la carabine est reposée")
 	return nil
 end)

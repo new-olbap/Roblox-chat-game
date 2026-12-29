@@ -5,7 +5,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local StarterGui = game:GetService("StarterGui")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Buvettes = require(ReplicatedStorage.Commun.Buvettes)
@@ -171,6 +170,9 @@ end
 local function arriver(objet: Instance)
 	local servi, depuis = objet:GetAttribute("Servi") :: number, objet:GetAttribute("Depuis") :: Vector3
 	local poignee = objet:WaitForChild("Handle", 2) :: BasePart?
+	while objet.Parent and #objet:GetChildren() < objet:GetAttribute("Morceaux") :: number do
+		task.wait() -- Roblox montre un objet neuf avant que toutes ses pièces soient arrivées
+	end
 	if not poignee or Anim.reduites() or Anim.loin(depuis, PRES) or Workspace:GetServerTimeNow() - servi > Buvettes.REBOND + VOL then
 		return
 	end
@@ -315,10 +317,8 @@ bouton.InputBegan:Connect(function(entree)
 	end
 end)
 Interface.ecouter(function(entree, prise)
-	-- A est toujours « prise » : c'est aussi la touche du saut. On ne refuse ces touches qu'à celui qui écrit.
-	if UserInputService:GetFocusedTextBox() then
-		return
-	elseif TOUCHES[entree.KeyCode] or (DOIGTS[entree.UserInputType] and not prise) then
+	-- Espace et A sont toujours « prises » : ce sont aussi les touches du saut.
+	if TOUCHES[entree.KeyCode] or (DOIGTS[entree.UserInputType] and not prise) then
 		appuyer()
 	end
 end)

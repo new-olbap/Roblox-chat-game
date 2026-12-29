@@ -134,6 +134,9 @@ essai("corps R15 : membres, articulations, objets tenus, poses, mort et retour",
 		local soudure = env.Instance.new("WeldConstraint")
 		soudure.Part0, soudure.Part1, soudure.Parent = poignee, bout, poignee
 		humanoid:EquipTool(outil)
+		assert(not outil.Parent, "Roblox ignore un outil rangé nulle part")
+		outil.Parent = env.game:GetService("Players").Ana.Backpack
+		humanoid:EquipTool(outil)
 	end)
 	local main, tenu = ben.parCle["perso:Ana"].RightHand, ben.parCle["perso:Ana"].Megaphone
 	assert(pres((tenu.Handle.CFrame * tenu.Grip).Position, main.RightGripAttachment.WorldPosition), "la main tient la poignée par son point Grip")
