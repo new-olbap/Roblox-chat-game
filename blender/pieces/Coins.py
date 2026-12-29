@@ -43,14 +43,14 @@ TOUR = [i / N * 2 * pi for i in range(N)]
 @modele
 def Herbe(m):
     m.ajoute("Var", [((bord(a) - 0.7) * sin(a), 0.2, (bord(a) - 0.7) * cos(a)) for a in TOUR], [list(range(N))])
-    brins(m, 16, 0, 1.5, 8.4)
+    brins(m, 12, 0, 1.5, 8.4)
 
 
 @modele
 def HerbeClaire(m):
-    profil = [(0, 0), (0.08, 0.18), (0.45, 0.25), (1, 0.18)]  # recul depuis le bord, hauteur
+    profil = [(0, 0), (0.25, 0.25), (1, 0.18)]  # recul depuis le bord, hauteur
     bande(m, "Var", [[((bord(a) - r) * sin(a), y, (bord(a) - r) * cos(a)) for r, y in profil] for a in TOUR])
-    brins(m, 20, 0.5, 2, 8.8)
+    brins(m, 14, 0.5, 2, 8.8)
 
 
 @modele
@@ -62,27 +62,31 @@ def HerbeTaches(m):
         m.ajoute("Var", tache, [[0, j + 1, (j + 1) % 16 + 1] for j in range(16)], T(r * sin(a), 0, r * cos(a)) @ RY(a))
 
 
-# --- Un gros coussin rond : six bourrelets, un passepoil et un bouton. ---
+# --- Un gros coussin rond : cinq bourrelets, un passepoil et un bouton. ---
 @modele
 def Coussin(m):
     def couture(i, r, y):
         """Un creux tous les quatre points, entre deux bourrelets."""
         creux = (1, 0.3, 0, 0.3)[i % 4]
+        y -= 0.05 * creux * r * y * y
         r *= 1 - 0.055 * creux
-        return r * sin(i / 12 * pi), y - 0.1 * creux * (y > 1), r * cos(i / 12 * pi)
+        return r * sin(i / 10 * pi), y, r * cos(i / 10 * pi)
 
-    profil = [(1.5, 0), (1.74, 0.4), (1.76, 0.9), (1.55, 1.27), (1.1, 1.46), (0.6, 1.44), (0.01, 1.24)]
-    bande(m, "Var", [[couture(i, r, y) for r, y in profil] for i in range(24)])
-    bande(m, "Blanc", [[couture(i, r, y) for r, y in ((1.74, 0.6), (1.84, 0.69), (1.74, 0.78))] for i in range(24)])
-    m.tour("Blanc", [(0.3, 1.24), (0.26, 1.4), (0, 1.47)], seg=8)
+    profil = [(1.52, 0), (1.76, 0.52), (1.69, 0.95), (1.36, 1.3), (0.65, 1.47), (0, 1.26)]  # moins de points : des arêtes se verraient
+    bande(m, "Var", [[couture(i, r, y) for r, y in profil] for i in range(20)])
+    bande(m, "Blanc", [[couture(i, r, y) for r, y in ((1.74, 0.6), (1.86, 0.69), (1.74, 0.78))] for i in range(20)])
+    m.tour("Blanc", [(0.3, 1.34), (0, 1.48)], seg=8)
 
 
 # --- Ce qui se penche au vent. Le pied est en (0, 0, 0). ---
 def brin(m, a, h, ouvre, r):
     """Un brin rebondi, courbé vers la direction a."""
     x, z = sin(a), cos(a)
-    points = [(d * x, y * h, d * z) for d, y in ((0.08, 0), (0.12 + ouvre * 0.3, 0.6), (0.12 + ouvre, 1))]
-    m.tube("Var", points, [r, r * 0.8, 0.03], seg=3)
+    vs = []
+    for d, y, q in ((0.08, 0, r), (0.12 + ouvre * 0.3, 0.6, r * 0.8)):
+        vs += [(d * x + q * sin(a + b), y * h, d * z + q * cos(a + b)) for b in (0, 2.1, 4.2)]
+    vs.append(((0.12 + ouvre) * x, h, (0.12 + ouvre) * z))
+    m.ajoute("Var", vs, [[j, (j + 1) % 3, (j + 1) % 3 + 3, j + 3] for j in range(3)] + [[j + 3, (j + 1) % 3 + 3, 6] for j in range(3)])
 
 
 @modele
@@ -105,19 +109,19 @@ def Tiges(m):
 
 @modele
 def Petales(m):
-    n = 20
+    n = 15
     for i, (x, h, z) in enumerate(FLEURS):
         M = T(x, h, z) @ RY(i * 1.3) @ RX(-0.4) @ RZ(0.35 * x) @ E(1.1 - 0.1 * i)
-        tour = [(j / n * 2 * pi, (0.22, 0.52, 0.58, 0.52)[j % 4]) for j in range(n)]
+        tour = [(j / n * 2 * pi, (0.24, 0.56, 0.56)[j % 3]) for j in range(n)]
         vs = [(0, 0.05, 0)] + [(r * sin(a), 0.15, r * cos(a)) for a, r in tour] + [(0, -0.12, 0)]
         m.ajoute("Var", vs, [[0, j + 1, (j + 1) % n + 1] for j in range(n)] + [[n + 1, (j + 1) % n + 1, j + 1] for j in range(n)], M)
-        m.tour("JauneN", [(0.19, 0.06), (0.15, 0.2), (0, 0.26)], M, 5)
+        m.tour("JauneN", [(0.2, 0.08), (0, 0.27)], M, 6)
 
 
 # --- Lumières ---
 @modele
 def Luciole(m):
-    m.boule("JauneN", 0.17, u=8, v=4)
+    m.boule("JauneN", 0.17, u=6, v=3)
 
 
 @modele
@@ -133,7 +137,7 @@ def fil(z):
 
 def suspendre(m, pas):
     """Dessine le fil et rend la place de chaque lumière, tous les « pas » studs."""
-    m.tube("Sombre", [fil(-i) for i in range(13)], 0.06, seg=3)
+    m.tube("Sombre", [fil(-2 * i) for i in range(7)], 0.06, seg=3)
     places = [T(*fil(-i * pas)) for i in range(1, round(12 / pas))]
     for M in places:
         m.tour("Sombre", [(0.15, -0.3), (0.1, 0)], M, 5)
@@ -143,7 +147,7 @@ def suspendre(m, pas):
 @modele
 def GuirlandeCoin(m):
     for i, M in enumerate(suspendre(m, 1.5)):
-        m.boule(NEONS[i % 4], 0.32, M @ T(0, -0.5, 0), 8, 5)
+        m.boule(NEONS[i % 4], 0.32, M @ T(0, -0.5, 0), 8, 4)
 
 
 @modele
@@ -160,7 +164,7 @@ def Lune(m):
     m.tube("Violet", [(0, 7.9, 0)] + courbe((0, 9, 0), (0, 13.4, -0.4), (0, 11.6, -3.4), 8), 0.2, seg=6)
     m.tube("Dore", [(0, 11.7, -3.4), (0, 10.5, -3.4)], 0.06, seg=5)
     m.tour("Dore", [(0.5, 10.4), (0.42, 10.62), (0, 10.75)], T(0, 0, -3.4), 10)
-    m.boule("CremeN", 1.8, T(0, 8.7, -3.4), 18, 12)
+    m.boule("CremeN", 1.8, T(0, 8.7, -3.4), 14, 9)
     for a, y, r in ((0.5, 0.5, 0.5), (-0.5, 0.1, 0.36), (0.15, -0.55, 0.3), (2.6, 0.3, 0.5), (3.6, -0.2, 0.4)):  # des cratères
         m.tour("JauneN", [(r, 0), (0, 0.05)], T(0, 8.7, -3.4) @ RY(a) @ RX(-y) @ T(0, 0, -1.76) @ RX(-pi / 2), 9)
 
