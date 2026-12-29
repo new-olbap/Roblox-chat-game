@@ -12,7 +12,9 @@ Le JSON est dans le repère Roblox. Un cadre = les 12 nombres de CFrame:GetCompo
   cameras   par image : c = cadre, f = champ vertical en degrés
   pieces    pièces posées par la carte : nom, repos = centre au départ ; par image : cadres = déplacement
             (cadre * repos^-1), couleurs, tailles (1 = taille de départ), trans
-  neuves    formes simples : forme, neon, couleur ; images = par image : c, s = taille, t = transparence, k = couleur
+  neuves    formes simples visibles, sans attribut Modele : créées par les scripts, ou restées de la carte (dalles du
+            débat, lignes de tir, arrivée) : forme, neon, couleur ; images = par image : c, s = taille, t = transparence,
+            k = couleur
   copies    modèles Blender : modele, couleur ; images = par image : c = point posé (comme O.pose), e = échelle
   joueurs   couleur du haut ; images = par image : le cadre de chaque membre R15
   gerbes    particules : quand = secondes après la première image, position, couleur, nombre, vitesse, duree, taille,

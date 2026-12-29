@@ -34,6 +34,7 @@ poses = json.load(open(f"{ICI}/poses.json", encoding="utf8"))
 gabarits = fabriquer(poses)
 if commande != "film":
     exporter()
+    os.makedirs(SORTIE, exist_ok=True)  # git ignore ce dossier : il manque dans une copie neuve
     json.dump(boites(), open(f"{SORTIE}/boites.json", "w", encoding="utf8"))
     triangles = {nom: sum(len(me.polygons) for _, me in pieces) for nom, pieces in gabarits.items()}
     sur_la_carte = Counter(p[0] for p in poses["poses"] if p[1])
