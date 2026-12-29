@@ -67,7 +67,7 @@ Megaphone.THEMES = {
 	},
 	{
 		nom = "Annonce",
-		aide = "Une grande nouvelle, vraie ou folle.",
+		aide = "Une nouvelle vraie ou folle.",
 		couleur = "violet",
 		idees = {
 			"On a retrouvé une chaussette toute seule. Elle est très triste.",

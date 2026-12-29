@@ -411,4 +411,153 @@ essai("abus de signalements : 3 en 10 minutes au plus, et 2 que personne ne suit
 	return nil
 end)
 
+essai("réactions : regroupées, une par seconde et par joueur, pas de loin ni du parleur ; le parleur lit son total", function()
+	local sim = O.nouveau()
+	local ana, ben = sim.arriver("Ana"), sim.arriver("Ben")
+	sim.arriver("Clo")
+	sim.arriver("Loin")
+	envoyer(sim, "Ben", "MegaphoneReaction", 1)
+	sim.avancer(1.1)
+	assert(etat(sim, "Bravo") == 0 and not O.bouton(ben, "Bravo"), "personne au micro : rien à applaudir")
+	monter(sim, "Ana")
+	placer(sim, "Loin", 0, 62)
+	sim.avancer(0.2)
+	assert(not O.bouton(ana, "Bravo") and not O.bouton(sim.clientDe.Loin, "Bravo"), "ni le parleur, ni ceux qui sont loin")
+
+	local envois, sons = 0, #sim.sons
+	scene(sim.serveur):GetAttributeChangedSignal("Bravo"):Connect(function()
+		envois += 1
+	end)
+	for _ = 1, 20 do -- deux secondes à marteler le bouton
+		toucher(sim, "Ben", "Bravo")
+		envoyer(sim, "Clo", "MegaphoneReaction", 1)
+		envoyer(sim, "Ana", "MegaphoneReaction", 1)
+		envoyer(sim, "Loin", "MegaphoneReaction", 1)
+		sim.avancer(0.1)
+	end
+	sim.avancer(0.5)
+	assert(etat(sim, "Bravo") == 4, `deux joueurs, deux secondes : {etat(sim, "Bravo")}`)
+	assert(envois <= 5 and #sim.sons > sons, `{envois} envois pour 80 messages`)
+	for _, faux in { 0 / 0, 0, 4, 1.5, "1", {} } do
+		envoyer(sim, "Clo", "MegaphoneReaction", faux)
+	end
+	sim.avancer(1)
+	toucher(sim, "Ben", "Confettis")
+	sim.avancer(0.6)
+	assert(etat(sim, "Haha") == 0 and ecran(ben, "Compte") == "4 bravos, 1 confetti", ecran(ben, "Compte"))
+	local grains = 0
+	for _, e in O.emissions(sim, ben) do
+		grains += e.nombre
+	end
+	assert(grains > 0 and grains <= 20, `{grains} grains`)
+	assert(O.donner(sim, "Ben", "Pieces") == O.donner(sim, "Clo", "Pieces"), "réagir ne rapporte rien")
+	toucher(sim, "Ana", "Quitter")
+	sim.avancer(Megaphone.PAUSE + 0.5)
+	assert(dernier(sim, "Ana") == "Le public t'a envoyé 4 bravos, 1 confetti !", dernier(sim, "Ana"))
+	sim.avancer(1)
+	assert(etat(sim, "Bravo") == 0 and not O.bouton(ben, "Bravo"), "tout repart de zéro")
+	return `{envois} envois pour 80 messages`
+end)
+
+essai("anneaux et porte-voix : un par seconde sans voix, davantage quand on parle fort, jamais 3 ; rien en animations réduites", function()
+	local sim = O.nouveau()
+	local ana = sim.arriver("Ana", { micro = true })
+	local ben = sim.arriver("Ben")
+	local calme = sim.arriver("Calme", { mouvementReduit = true })
+	calme.joueur:SetAttribute("AnimReduites", true)
+	-- Compte les départs d'anneaux et la plus grande taille du porte-voix, chez ce joueur.
+	local function regarder(client: any, duree: number): (number, number)
+		local departs, grand, avant = 0, 0, {}
+		local bout = nil
+		for _, p in scene(client).Tete:GetDescendants() do
+			bout = if p:IsA("BasePart") and p.Name ~= "Pivot" then p else bout
+		end
+		sim.avancer(duree, function()
+			grand = math.max(grand, bout.Size.X)
+			for _, onde in scene(client).Ondes:GetChildren() do
+				local t = onde:FindFirstChildWhichIsA("BasePart", true).Transparency
+				departs += if avant[onde] and t < avant[onde] - 0.3 then 1 else 0
+				avant[onde] = t
+			end
+		end)
+		return departs, grand
+	end
+	local rien, repos = regarder(ben, 3)
+	assert(rien == 0, "au repos, pas d'anneau")
+	monter(sim, "Ana")
+	sim.avancer(3)
+	local silence, gonfle = regarder(ben, 5)
+	assert(silence == 5, `silence : rythme fixe, {silence} en 5 s`)
+	assert(gonfle > repos * 1.02 and gonfle < repos * 1.081, `il gonfle : x {gonfle / repos}`)
+	sim.parler("Ana", 0.06)
+	sim.avancer(2)
+	local fort, tresGonfle = regarder(ben, 5)
+	assert(fort >= 12 and fort < 15, `voix forte : {fort} en 5 s`)
+	assert(tresGonfle > gonfle and tresGonfle <= repos * 1.0801, `x {tresGonfle / repos}`)
+	local doux, plat = regarder(calme, 3)
+	assert(doux == 0 and math.abs(plat - repos) < 0.01, "animations réduites : ni anneaux ni gonflement")
+	sim.parler("Ana", 0)
+	toucher(sim, "Ana", "Quitter")
+	sim.avancer(4)
+	local fini, normal = regarder(ben, 3)
+	assert(fini == 0 and math.abs(normal - repos) < 0.01, "il se rendort")
+	assert(ana.camera.CameraType == rbx.Enum.CameraType.Custom)
+	return `{silence} anneaux en silence et {fort} à voix forte en 5 s, taille x {math.round(tresGonfle / repos * 100) / 100}`
+end)
+
+essai("couper pour soi : plus de boutons, plus de sons, plus de texte ; les autres entendent toujours, et c'est gardé", function()
+	local sim = O.nouveau()
+	sim.arriver("Ana")
+	local ben, clo = sim.arriver("Ben"), sim.arriver("Clo")
+	monter(sim, "Ana")
+	assert(sim.clientDe.Ana.joueur.PlayerGui.Fete.Haut:FindFirstChildWhichIsA("TextLabel"), "bandeau")
+	assert(next(O.menu(sim.clientDe.Ana)) and not O.menu(sim.clientDe.Ana)["On t'entend sur toute la place !"], "sans micro, on ne lui fait pas croire qu'on l'entend")
+	-- Ana n'a pas de micro : ce qu'elle écrit, filtré par Roblox, s'affiche sur la scène. Les autres salons et les autres joueurs, non.
+	local function ecrire(client: any, qui: string, salon: string, texte: string)
+		client.tirer(client.jeu:GetService("TextChatService"), "MessageReceived", {
+			TextSource = { UserId = id(sim, qui) },
+			TextChannel = { Name = salon },
+			Text = texte,
+		})
+	end
+	for _, client in { ben, clo } do
+		ecrire(client, "Ana", "RBXGeneral", "Bonsoir la place")
+		ecrire(client, "Ana", "RBXSystem", "système")
+		ecrire(client, "Clo", "RBXGeneral", "moi aussi")
+	end
+	sim.avancer(0.2)
+	assert(ecran(ben, "Milieu") == "Bonsoir la place", ecran(ben, "Milieu"))
+
+	toucher(sim, "Ben", "Options")
+	sim.avancer(0.2)
+	toucher(sim, "Ben", "Couper le mégaphone pour moi")
+	sim.avancer(0.3)
+	assert(O.donner(sim, "Ben", "SansMegaphone") == true and O.donner(sim, "Clo", "SansMegaphone") ~= true, "réglage gardé par le serveur")
+	assert(not O.bouton(ben, "Bravo") and O.bouton(clo, "Bravo") and O.bouton(ben, "Options"), "boutons cachés chez Ben seulement")
+	assert(ecran(ben, "Milieu") == "Blague" and ecran(clo, "Milieu") == "Bonsoir la place", "le texte aussi est coupé")
+	local avant = #sim.sons
+	toucher(sim, "Clo", "Haha")
+	sim.avancer(0.6)
+	local chez = {}
+	for i = avant + 1, #sim.sons do
+		chez[sim.sons[i].monde] = (chez[sim.sons[i].monde] or 0) + 1
+	end
+	assert(not chez[ben] and chez[clo], "les rires se taisent chez Ben")
+	toucher(sim, "Ben", "Remettre le mégaphone")
+	sim.avancer(0.3)
+	assert(O.donner(sim, "Ben", "SansMegaphone") == false and O.bouton(ben, "Bravo") and ecran(ben, "Milieu") == "Bonsoir la place")
+
+	-- À la manette : la croix réagit, et vers le bas elle ouvre les options.
+	sim.materiel("Clo", "Gamepad")
+	sim.avancer(1)
+	local bravos = etat(sim, "Bravo")
+	sim.entree("Clo", { UserInputType = rbx.Enum.UserInputType.Gamepad1, KeyCode = rbx.Enum.KeyCode.DPadLeft })
+	sim.avancer(0.6)
+	assert(etat(sim, "Bravo") == bravos + 1, "croix à gauche : Bravo")
+	sim.entree("Clo", { UserInputType = rbx.Enum.UserInputType.Gamepad1, KeyCode = rbx.Enum.KeyCode.DPadDown })
+	sim.avancer(0.2)
+	assert(O.bouton(clo, "Signaler ce tour"), "croix en bas : Options")
+	return nil
+end)
+
 return essais

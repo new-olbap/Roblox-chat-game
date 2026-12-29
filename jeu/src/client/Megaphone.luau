@@ -208,7 +208,10 @@ Anim.ajouter(centre.Position, function(maintenant)
 	local haut, heure, milieu, compte, teinte = "MÉGAPHONE", "", "Parle à toute la fête !", "", "jaune"
 	if parleur and reste > 0 then
 		haut, heure, compte = `AU MICRO : {parleur.DisplayName}`, temps, Megaphone.bilan(vus)
-		milieu, teinte = if ecrit == "" then theme.nom else ecrit, if ecrit == "" then theme.couleur else "texte"
+		milieu, teinte = theme.nom, theme.couleur
+		if ecrit ~= "" and not player:GetAttribute("SansMegaphone") then
+			milieu, teinte = ecrit, "texte"
+		end
 	elseif parleur then
 		haut, milieu, compte = `MERCI {parleur.DisplayName} !`, "On applaudit !", Megaphone.bilan(vus)
 	elseif appele then
@@ -289,7 +292,8 @@ for i = 1, 8 do
 end
 local confettis: { ParticleEmitter } = {}
 for _, nom in { "rose", "jaune", "cyan", "violet" } do
-	table.insert(confettis, creer("ParticleEmitter", creer("Attachment", centre), {
+	local point = creer("Attachment", centre)
+	table.insert(confettis, creer("ParticleEmitter", point, {
 		Enabled = false,
 		Color = ColorSequence.new(couleur(nom)),
 		LightEmission = 0.6,

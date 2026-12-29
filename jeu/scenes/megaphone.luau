@@ -10,11 +10,12 @@ return {
 	debut = function(sim, O)
 		sim.arriver("Ana", { micro = true })
 		sim.arriver("Ben")
-		O.corps(sim.clientDe.Ben, "Ben").CFrame = O.viser(V(5, 3, 21), V(0, 3, 0))
+		O.corps(sim.clientDe.Ben, "Ben").CFrame = O.viser(V(5.4, 3, 13), V(0, 3, 0))
 		for i, nom in PUBLIC do
 			sim.arriver(nom, { fantome = true })
-			local a = math.rad(-84 + i * 19)
-			local r = if i % 2 == 0 then 12.5 else 15.5
+			-- De chaque côté de l'allée : personne ne cache Ana.
+			local a = math.rad(if i <= 4 then -10 - i * 17 else 22 + (i - 4) * 16)
+			local r = if i % 2 == 0 then 11.5 else 14.5
 			O.corps(sim.serveur, nom).CFrame = O.viser(V(r * math.sin(a), 3, r * math.cos(a)), V(0, 3, 0))
 		end
 		sim.avancer(0.2)
@@ -37,12 +38,15 @@ return {
 			local reaction = if n > 130 then i % 3 + 1 elseif n > 90 then 2 + i % 2 else 2
 			sim.serveur.tirer(reseau, "OnServerEvent", sim.serveur.parCle["joueur:" .. PUBLIC[i % #PUBLIC + 1]], "MegaphoneReaction", reaction)
 		end
-		if n == 110 then
+		if n == 110 or n == 150 then -- la chute de la blague : Ben lance des confettis, et toute la place avec lui
 			sim.toucher("Ben", O.bouton(sim.clientDe.Ben, "Confettis"))
+			for _, nom in PUBLIC do
+				sim.serveur.tirer(reseau, "OnServerEvent", sim.serveur.parCle["joueur:" .. nom], "MegaphoneReaction", 3)
+			end
 		end
 	end,
-	-- Ben a levé un peu sa caméra pour voir le porte-voix.
+	-- La caméra de Roblox derrière Ben, dans l'allée entre deux bancs, un peu levée pour voir le porte-voix.
 	camera = function(_, O, n)
-		return O.viser(V(9, 6, 31) + V(-0.6, 0, 0) * (n / 200), V(0, 9.6, 0)), 60
+		return O.viser(V(4.4, 6.2, 22.5) + V(-0.8, 0, -0.6) * (n / 200), V(0.4, 9.8, 0)), 64
 	end,
 }

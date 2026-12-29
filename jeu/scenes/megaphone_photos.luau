@@ -28,7 +28,7 @@ return {
 			sim.toucher("Ana", O.bouton(ana, "Quitter"))
 			local reseau = sim.serveur.jeu:GetService("ReplicatedStorage").Reseau.Action
 			local ben = sim.serveur.parCle["joueur:Ben"]
-			sim.avancer(5)
+			sim.avancer(9) -- le message « Merci » s'en va
 			sim.serveur.tirer(reseau, "OnServerEvent", ben, "MegaphoneFile", 2)
 			sim.avancer(1)
 			sim.serveur.tirer(reseau, "OnServerEvent", ben, "MegaphoneReponse", true)
