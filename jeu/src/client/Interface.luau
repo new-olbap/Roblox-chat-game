@@ -204,6 +204,19 @@ Interface.menu = zone("Menu", Vector2.new(0, 0), UDim2.new(0, 12, 0.66, -200))
 Interface.haut = zone("Haut", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 12))
 Interface.haut.ZIndex = 6 -- sur téléphone, une fenêtre ouverte couvre cette zone : le message doit passer devant
 Interface.bas = zone("Bas", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), { VerticalAlignment = Enum.VerticalAlignment.Bottom })
+local bandeaux = creer("Frame", Interface.haut, { -- sous le message
+	LayoutOrder = 1,
+	AutomaticSize = Enum.AutomaticSize.XY,
+	Size = UDim2.new(),
+	BackgroundTransparency = 1,
+})
+Interface.liste(bandeaux, false)
+
+-- Sur un petit téléphone, une fenêtre couvre presque tout : on cache ce qui dépasserait. Seul le message reste.
+local function degager(fenetreOuverte: boolean)
+	Interface.menu.Visible = not fenetreOuverte and Players.LocalPlayer:GetAttribute("Activite") == nil
+	Interface.bas.Visible, bandeaux.Visible = not fenetreOuverte, not fenetreOuverte
+end
 
 -- Au doigt, le manche prend 40 % de la largeur à gauche et le saut 95 pixels à droite : la zone du bas se met entre les deux.
 local function placerBas()
@@ -240,7 +253,7 @@ function Interface.bandeau(ordre: number, props: Props?): TextLabel
 	local p = table.clone(props or {})
 	p.LayoutOrder = ordre
 	p.Visible = p.Visible == true
-	return Interface.pancarte(Interface.haut, "", p)
+	return Interface.pancarte(if ordre > 0 then bandeaux else Interface.haut, "", p)
 end
 
 -- Une rangée de boutons, cachée au départ, en bas de l'écran si « parent » est vide.
@@ -367,7 +380,7 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 		end
 		ouverte = nil
 		cadre.Visible = false
-		Interface.menu.Visible = Players.LocalPlayer:GetAttribute("Activite") == nil
+		degager(false)
 		GuiService.SelectedObject = nil
 		toucheB = nil
 		if fermee then
@@ -381,7 +394,7 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 		Interface.fermer()
 		ouverte = fenetre
 		cadre.Visible = true
-		Interface.menu.Visible = false -- sur un petit téléphone, la fenêtre en couvrirait la moitié
+		degager(true)
 		if not sansFermer then
 			toucheB = fenetre.fermer
 		end

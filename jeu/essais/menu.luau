@@ -61,4 +61,30 @@ essai("menu : la boutique ne s'ouvre jamais toute seule", function()
 	return nil
 end)
 
+essai("une fenêtre ouverte cache les bandeaux et les boutons du bas, mais laisse passer un message", function()
+	local sim = O.nouveau()
+	local ana = sim.arriver("Ana")
+	local client = ana.jeu:GetService("StarterPlayer").StarterPlayerScripts.Client
+	local Interface, Demande = ana.require(client.Interface), ana.require(client.Demande)
+	local bandeau, message = Interface.bandeau(10, { Text = "Manche 2", Visible = true }), "Ben t'offre une crêpe"
+	local function vus(): (boolean, boolean, boolean)
+		sim.avancer(0.1)
+		return O.visible(bandeau), O.bouton(ana, "Accepter") ~= nil, O.visible(ana.joueur.PlayerGui.Fete.Menu)
+	end
+	local function toutes(voulu: boolean, quand: string)
+		local haut, bas, menu = vus()
+		assert(haut == voulu and bas == voulu and menu == voulu, `{quand} : bandeau {haut}, bas {bas}, menu {menu}`)
+	end
+	Demande.poser(message, { { texte = "Accepter" } }, 20)
+	toutes(true, "sans fenêtre")
+	sim.toucher("Ana", O.bouton(ana, "Lots et boutique"))
+	toutes(false, "fenêtre ouverte")
+	Demande.poser(message, { { texte = "Accepter" } }, 20)
+	local annonce = Interface.haut:FindFirstChildOfClass("TextLabel")
+	assert(annonce.Text == message and O.visible(annonce), "la question arrive quand même en message")
+	sim.toucher("Ana", O.bouton(ana, "Fermer"))
+	toutes(true, "fenêtre refermée")
+	return nil
+end)
+
 return essais
