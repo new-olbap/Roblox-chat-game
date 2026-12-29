@@ -28,6 +28,9 @@ function Demande.poser(texte: string, choix: { Choix }, duree: number): () -> ()
 		end, { LayoutOrder = i })
 	end
 	rangee.Visible = true
+	if Interface.occupee() then
+		Interface.afficher(texte) -- une fenêtre cache les boutons : on prévient, il répondra en la fermant
+	end
 	task.delay(duree, retirer)
 	return retirer
 end
