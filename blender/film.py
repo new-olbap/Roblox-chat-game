@@ -4,7 +4,8 @@
 
 Lit    ../jeu/sortie/film_<nom>.json, et ../jeu/sortie/surfaces_<nom>/<id>.png pour les écrans du décor.
 Écrit  ../jeu/sortie/film_<nom>/001.png… La première image est la 1. Sans numéro : toutes.
-rapide : décor calculé à 40 % puis agrandi, donc flou, pour vérifier. L'interface posée dessus par ecran.mjs reste nette.
+Le décor est calculé en petit puis agrandi : à 75 %, ou à 40 % avec « rapide », flou mais bon pour vérifier. L'interface
+posée dessus par ecran.mjs reste nette.
 
 Le JSON est dans le repère Roblox. Un cadre = les 12 nombres de CFrame:GetComponents().
 « par image » = une liste d'une valeur par image, ou { "n°": valeur } si l'objet n'est pas toujours là.
@@ -286,11 +287,11 @@ def filmer(nom, images, rapide, poses, modeles):
 
     taille = film["largeur"], film["hauteur"]
     S.render.resolution_x, S.render.resolution_y = taille
-    S.render.resolution_percentage = 40 if rapide else 100
+    S.render.resolution_percentage = 40 if rapide else 75
     S.render.image_settings.file_format = "PNG"
     S.render.image_settings.color_mode = "RGB"
     S.render.use_persistent_data = True
-    S.cycles.samples = 4 if rapide else 8
+    S.cycles.samples = 4
     S.cycles.max_bounces = 3
     CAMERA.data.sensor_fit = "VERTICAL"
     for n in images or range(1, film["images"] + 1):
@@ -301,8 +302,7 @@ def filmer(nom, images, rapide, poses, modeles):
         CAMERA.data.angle = math.radians(vue["f"])
         fichier = f"{SORTIE}/film_{nom}/{n:03d}.png"
         photo(fichier)
-        if rapide:
-            image = bpy.data.images.load(fichier)
-            image.scale(*taille)
-            image.save()
-            bpy.data.images.remove(image)
+        image = bpy.data.images.load(fichier)
+        image.scale(*taille)
+        image.save()
+        bpy.data.images.remove(image)
