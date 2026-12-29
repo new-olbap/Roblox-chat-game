@@ -590,6 +590,36 @@ essai("pas de bonus tout seul, ni pour deux sur cinq, ni pour qui est descendu",
 	return nil
 end)
 
+essai("descendre et remonter dans le même tour ne fait pas gagner deux fois", function()
+	local sim = O.nouveau()
+	for _, nom in { "Ana", "Ben" } do
+		envoyer(sim.arriver(nom), "CarrouselJouer", true)
+	end
+	aller(sim, 0)
+	monter(sim, "Ana", 1)
+	monter(sim, "Ben", 2)
+	local debut = O.donner(sim, "Ana", "Tickets")
+	for n = 1, 4 do
+		reussir(sim, n, { "Ana", "Ben" })
+	end
+	assert(O.donner(sim, "Ana", "Tickets") == debut + 3, "payée une fois")
+	sim.sauter("Ana")
+	sim.avancer(0.2)
+	envoyer(sim.clientDe.Ana, "CarrouselMonter", 5)
+	sim.avancer(0.1)
+	assert(O.donner(sim, "Ana", "CarrouselCheval") == 5, "déjà remontée")
+	for n = 4, 6 do -- une tricheuse répond une seconde fois à l'anneau 4
+		envoyer(sim.clientDe.Ana, "CarrouselAnneau", if n == 4 then sim.heure - Regles.depuis(sim.heure) + 32.3 else sim.heure)
+		sim.avancer(0.05)
+		if n < 6 then
+			viser(sim, n + 1, 0)
+		end
+	end
+	assert(O.donner(sim, "Ana", "CarrouselAnneaux") == 3, "elle a bien ses trois anneaux")
+	assert(O.donner(sim, "Ana", "Tickets") == debut + 3, "mais elle n'est pas payée deux fois")
+	return nil
+end)
+
 essai("lumières : une vague douce autour du toit, puis chaudes et dorées pendant 6 s", function()
 	local sim = O.nouveau()
 	local ana, dan = sim.arriver("Ana"), sim.arriver("Dan", { mouvementReduit = true })

@@ -10,12 +10,12 @@ local carrousel = Workspace.Carte.Attractions.Carrousel
 local quai = carrousel.Quai :: BasePart
 
 -- 1. Les cavaliers. L'attribut « CarrouselCheval » d'un joueur dit à tous quel cheval il monte.
-type Carnet = { reponses: { [number]: boolean }, bons: number, paye: boolean }
+type Carnet = { reponses: { [number]: boolean }, bons: number }
 local carnets: { [Player]: Carnet } = {} -- un par joueur assis : ses anneaux de ce tour
 local chevaux: { Seat } = {}
 
 local function ouvrirCarnet(player: Player)
-	carnets[player] = { reponses = {}, bons = 0, paye = false }
+	carnets[player] = { reponses = {}, bons = 0 }
 	player:SetAttribute("CarrouselAnneaux", 0)
 end
 
@@ -97,6 +97,7 @@ end)
 -- 3. Jeu des anneaux, seulement pour qui le demande. « CarrouselJeu » reste d'un tour à l'autre et si on remonte plus tard.
 local gagnes: { [number]: boolean } = {} -- anneaux de ce tour gagnés ensemble
 local ensemble = 0
+local payes: { [Player]: boolean } = {} -- à part des carnets : descendre et remonter ne fait pas gagner deux fois
 
 Noyau.ecouter("CarrouselJouer", function(player, oui)
 	if type(oui) == "boolean" then
@@ -140,8 +141,8 @@ Noyau.ecouter("CarrouselAnneau", function(player, t)
 	gagnerEnsemble(numero)
 	-- Une fois le carrousel illuminé, chacun touche ses tickets dès son troisième anneau : le dernier arrivé a encore sa chance.
 	for gagnant, c in if ensemble >= Regles.ENSEMBLE then carnets else {} do
-		if c.bons >= Regles.MINIMUM and not c.paye then
-			c.paye = true
+		if c.bons >= Regles.MINIMUM and not payes[gagnant] then
+			payes[gagnant] = true
 			Noyau.gagner(gagnant, 0, Regles.TICKETS)
 			Noyau.notifier(gagnant, `Gagné ensemble ! +{Regles.TICKETS} tickets`)
 		end
@@ -151,7 +152,7 @@ end)
 -- À chaque départ, les compteurs repartent de zéro.
 task.spawn(function()
 	while true do
-		gagnes, ensemble = {}, 0
+		gagnes, ensemble, payes = {}, 0, {}
 		carrousel:SetAttribute("Ensemble", 0)
 		for player in carnets do
 			ouvrirCarnet(player)

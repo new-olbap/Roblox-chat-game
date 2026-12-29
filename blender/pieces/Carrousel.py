@@ -54,12 +54,12 @@ def AmpoulesCarrousel(m):
     """Un seizième des lumières, posé 16 fois : le jeu les allume en vague."""
     for a in (-pi / 32, pi / 32):
         m.boule("VarN", 0.34, RY(a) @ T(0, 18.2, 21.5), 8, 6)  # autour du toit, pour ceux qui regardent
-        m.boule("VarN", 0.24, RY(a) @ T(0, 17.3, 19.9), 6, 5)  # dessous, pour les cavaliers
-    m.tube("VarN", [(0, y + 0.28, r) for r, y in TOIT[:-1]], 0.13, seg=4)
-    m.tube("VarN", [(0, 26.1, 6), (0, 21.5, 12.5), (0, 17.6, 20.4)], 0.13, seg=4)  # la même sous le toit
+        m.boule("VarN", 0.42, RY(a) @ T(0, 17.2, 19.9), 6, 5)  # dessous, pour les cavaliers
+    m.tube("VarN", [(0, y + 0.28, r) for r, y in TOIT[:-1]], 0.18, seg=4)
+    m.tube("VarN", [(0, 26.1, 6), (0, 21.5, 12.5), (0, 17.6, 20.4)], 0.32, seg=4)  # la même sous le toit
     for v in range(6):  # au bord des miroirs
         m.boule("VarN", 0.17, T(0, 6.2 + v * 1.1, 4.78), 5, 4)
-    m.tube("VarN", [(20.75 * sin(a), 2.16, 20.75 * cos(a)) for a in [(k - 2) * pi / 32 for k in range(5)]], 0.1, seg=4)
+    m.tube("VarN", [(20.75 * sin(a), 2.16, 20.75 * cos(a)) for a in [(k - 2) * pi / 32 for k in range(5)]], 0.18, seg=4)
 
 
 @modele
