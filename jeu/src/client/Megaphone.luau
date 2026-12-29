@@ -298,7 +298,7 @@ for _, nom in { "rose", "jaune", "cyan", "violet" } do
 		Enabled = false,
 		Color = ColorSequence.new(couleur(nom)),
 		LightEmission = 0.6,
-		Size = NumberSequence.new(0.9),
+		Size = NumberSequence.new(1.3),
 		Lifetime = NumberRange.new(1.6, 2.4),
 		Speed = NumberRange.new(9, 15),
 		SpreadAngle = Vector2.new(50, 50),
@@ -308,16 +308,19 @@ for _, nom in { "rose", "jaune", "cyan", "violet" } do
 	}))
 end
 
--- Au-dessus d'un spectateur au hasard : la réaction sort de la foule, sans dire de qui.
+-- Au-dessus de chaque autre spectateur à son tour : la réaction sort de la foule, sans dire de qui, et deux mots ne se couvrent pas.
+-- Pas au-dessus de moi : elle me cacherait l'écran de la scène.
+local suivant = 0
 local function dansLaFoule(): Vector3
 	local tetes = {}
 	for _, joueur in Players:GetPlayers() do
 		local corps = joueur.Character and joueur.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if corps and joueur.UserId ~= scene:GetAttribute("Parleur") and (corps.Position - centre.Position).Magnitude < Megaphone.PUBLIC then
+		if corps and joueur ~= player and joueur.UserId ~= scene:GetAttribute("Parleur") and (corps.Position - centre.Position).Magnitude < Megaphone.PUBLIC then
 			table.insert(tetes, corps.Position + Vector3.new(0, 4, 0))
 		end
 	end
-	return tetes[math.random(math.max(1, #tetes))] or centre.Position
+	suivant += 1
+	return tetes[suivant % math.max(1, #tetes) + 1] or centre.Position + Vector3.new(0, 6, 0)
 end
 
 -- Le serveur donne des totaux deux fois par seconde : on montre ce qui s'est ajouté. Au plus 40 confettis par seconde.

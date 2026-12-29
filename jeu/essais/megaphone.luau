@@ -116,7 +116,7 @@ essai("trois joueurs dans la file, jusqu'au bout : chacun son tour, 30 secondes 
 			sim.avancer(9)
 			assert(ecran(ana, "Temps") == "0:21", ecran(ana, "Temps"))
 		end
-		while O.donner(sim, nom, "Megaphone") do
+		while O.donner(sim, nom, "Megaphone") and sim.heure < debut + 31 do
 			sim.avancer(sim.pas)
 		end
 		table.insert(durees, sim.heure - debut)
