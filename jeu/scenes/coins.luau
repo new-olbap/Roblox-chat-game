@@ -46,7 +46,7 @@ return {
 		animer(sim.arriver("Ana"))
 		for i, nom in { "Ben", "Clo", "Dan", "Eli" } do
 			sim.arriver(nom)
-			sim.appuyer(nom, O.carte(sim.serveur).Coins.GrandeRonde["Coussin" .. ({ 1, 5, 6, 4 })[i]].Siege.Asseoir)
+			sim.appuyer(nom, O.carte(sim.serveur).Coins.GrandeRonde["Coussin" .. ({ 1, 6, 4, 5 })[i]].Siege.Asseoir)
 		end
 		O.corps(sim.clientDe.Ana, "Ana").CFrame = CFrame.new(1, 3, 68) * CFrame.Angles(0, math.pi, 0)
 		sim.avancer(1)
@@ -72,7 +72,8 @@ return {
 		local t = math.clamp(n / IPS / 4.6, 0, 1)
 		t = t * t * (3 - 2 * t)
 		local derive = V(0.8, 0, -0.4) * (n / IPS / 10)
-		local place = V(30, 13, 128):Lerp(V(10, 14, 117), t):Lerp(V(10, 14, 117):Lerp(V(0, 7.6, 120.3), t), t)
-		return O.viser(place + derive, V(5, 8, 88):Lerp(V(0.4, 2.9, 104), t)), 55
+		-- Passe au-dessus de la guirlande, puis se pose derrière le coussin libre, près de celui d'Ana.
+		local place = V(30, 13, 128):Lerp(V(-6, 20, 132), t):Lerp(V(-6, 20, 132):Lerp(V(-3.5, 6.6, 117.8), t), t)
+		return O.viser(place + derive, V(5, 8, 88):Lerp(V(-0.8, 2.6, 104), t)), 55
 	end,
 }
