@@ -6,16 +6,16 @@ Jeu Roblox français de chat vocal de proximité, dans une fête foraine de nuit
 
 ## Installer dans Roblox Studio
 
-1. Ouvre `jeu/FeteForaine.rbxl`. Le jeu fonctionne déjà, avec des formes simples.
+1. En haut de cette page, clique sur **Code > Download ZIP**, puis décompresse le fichier. Ouvre `jeu/FeteForaine.rbxl` : le jeu fonctionne déjà, avec des formes simples.
 2. **File > Import**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés et importe.
-3. Dans la barre de commande (**Ctrl+9**, ou **Window > Script**), colle cette ligne, puis clique sur **Run** :
+3. Dans la barre de commande (**Ctrl+9**, ou **Window > Script**), colle cette ligne, puis clique sur le **Run** de cette barre :
 
    ```lua
    require(game.ServerStorage.InstallerModeles)()
    ```
 
-4. Les modèles Blender prennent leur place. Supprime le modèle importé s'il reste, puis enregistre.
-5. Pour mettre le jeu en ligne : **File > Publish**. Il reste privé tant que tu ne l'ouvres pas aux joueurs.
+4. Les modèles Blender prennent leur place. Enregistre.
+5. Pour mettre le jeu en ligne : **File > Publish**. Il reste privé tant que tu ne l'ouvres pas aux joueurs. **Attends avant de l'ouvrir** : la sauvegarde, le stand de tir et le comptoir des lots ont encore des défauts à corriger.
 
 ### Mettre à jour
 
@@ -63,7 +63,7 @@ Aperçu animé (après les commandes ci-dessus, dans `jeu`) :
 
 ```sh
 lune run filmer.luau
-cd ../blender                                  # environ 5 secondes par image
+cd ../blender                                  # environ 8 secondes par image
 python3 modeles.py film roue; python3 modeles.py film vague $(seq 0 59); python3 modeles.py film cabine $(seq 0 109)
 cat /tmp/film_{roue,vague,cabine}/*.jpg | ffmpeg -framerate 20 -f image2pipe -c:v mjpeg -i - -c:v libx264 -crf 24 -pix_fmt yuv420p ../apercus/roue.mp4
 ffmpeg -i ../apercus/roue.mp4 -vf "fps=10,scale=400:-1,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer" ../apercus/roue.gif

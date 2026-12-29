@@ -156,8 +156,13 @@ essai("un tour complet : cabines droites, sièges stables, vague douce, feu d'ar
 
 	for _, client in { ana, ben, clo } do
 		local vues = emissions(sim, client)
-		assert(#vues == 3, "un seul feu d'artifice par tour : " .. #vues)
-		assert(vues[2].heure - vues[1].heure > 0.5 and vues[3].heure - vues[2].heure > 0.5, "gerbes espacées")
+		assert(#vues == 5, "un seul feu d'artifice par tour : " .. #vues)
+		local cotes = {}
+		for i, vue in vues do
+			assert(i == 1 or vue.heure - vues[i - 1].heure > 0.5, "gerbes espacées")
+			cotes[vue.gerbe.Parent.Position.Z > 0] = true
+		end
+		assert(cotes[true] and cotes[false], "des gerbes des deux côtés : les passagers regardent où ils veulent")
 		local angle = (centre:Inverse() * roueServeur.Cabines[cabine.Name].Pivot.Position)
 		local alors = math.atan2(angle.Y, angle.X) + vues[1].heure % 70 / 70 * TOUR
 		assert(math.abs(math.cos(alors)) < 0.02 and math.sin(alors) > 0, "au moment où la cabine est en haut")
@@ -167,7 +172,7 @@ essai("un tour complet : cabines droites, sièges stables, vague douce, feu d'ar
 	-- Ben descend : seule, Ana n'a pas de feu d'artifice.
 	sim.sauter("Ben")
 	sim.avancer(70)
-	assert(cabine:GetAttribute("Passagers") == 1 and #emissions(sim, clo) == 3, "pas de feu d'artifice tout seul")
+	assert(cabine:GetAttribute("Passagers") == 1 and #emissions(sim, clo) == 5, "pas de feu d'artifice tout seul")
 	return `balancement {string.format("%.1f", math.deg(pirePenche))}°, {#ampoules} ampoules`
 end)
 

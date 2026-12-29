@@ -119,12 +119,15 @@ task.spawn(function()
 	end
 end)
 
--- 3. Grande roue : petit feu d'artifice au sommet, un peu derrière la roue. Trois gerbes, une toutes les 0,6 s.
+-- 3. Grande roue : petit feu d'artifice au sommet, une gerbe toutes les 0,6 s. Trois derrière la roue,
+-- puis deux côté fête : sinon, les passagers qui regardent la fête ne verraient pas leur feu d'artifice.
 local gerbes: { ParticleEmitter } = {}
 for _, g in {
 	{ Vector3.new(-26, 39, -12), Color3.fromRGB(255, 47, 146) },
 	{ Vector3.new(26, 39, -12), Color3.fromRGB(33, 212, 253) },
 	{ Vector3.new(0, 56, -12), Color3.fromRGB(255, 225, 77) },
+	{ Vector3.new(-36, 26, 22), Color3.fromRGB(33, 212, 253) },
+	{ Vector3.new(36, 26, 22), Color3.fromRGB(255, 47, 146) },
 } do
 	local point = Instance.new("Attachment")
 	point.Position = g[1]
