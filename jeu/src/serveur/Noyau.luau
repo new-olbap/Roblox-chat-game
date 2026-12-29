@@ -128,6 +128,7 @@ end
 function Noyau.payer(player: Player, prix: number): boolean
 	local d = Noyau.donnees[player]
 	if not d then
+		Noyau.notifier(player, "Ta partie se charge encore, réessaie dans un instant.")
 		return false
 	end
 	if d.pieces < prix then

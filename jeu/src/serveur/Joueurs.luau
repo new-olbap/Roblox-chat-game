@@ -23,6 +23,7 @@ end)
 -- Verrou : un seul serveur à la fois écrit la partie d'un joueur. Sans lui, changer vite de serveur peut effacer des gains.
 -- Il vit à côté de la sauvegarde (métadonnées), donc une ancienne sauvegarde sans verrou est simplement libre.
 local EXPIRATION = 150 -- on sauve au plus toutes les 110 s : un verrou plus vieux vient d'un serveur mort
+local ESSAIS = if RunService:IsStudio() then 1 else 3 -- dans Studio, l'accès est souvent coupé : ne pas faire attendre
 local jetons: { [Player]: string } = {}
 local departs = 0 -- départs pas encore enregistrés
 
@@ -84,7 +85,7 @@ end
 local function prendre(player: Player): (boolean, any)
 	jetons[player] = HttpService:GenerateGUID(false)
 	local erreurs, attente = 0, 1
-	while okStore and player.Parent and erreurs < 3 do
+	while okStore and player.Parent and erreurs < ESSAIS do
 		local etat, valeur = acces(player, "prendre")
 		if etat == "ok" then
 			return true, valeur
