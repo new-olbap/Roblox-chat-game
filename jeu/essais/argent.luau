@@ -1,5 +1,7 @@
 local rbx = require("@lune/roblox")
 local O = require("./outils")
+local Tir = require("../src/commun/Tir") :: any
+local tireur = (require("../scenes/tir") :: any).tireur
 local CFrame, V, TOUR = rbx.CFrame, rbx.Vector3.new, 2 * math.pi
 
 O.attendre("Sauvegarde ratée") -- les pannes de ce fichier sont voulues
@@ -23,15 +25,16 @@ essai("pièces, stand de tir, tickets, lots et sauvegarde", function()
 	sim.avancer(0.1)
 	sim.appuyer("Ana", ligne.Sol:FindFirstChildOfClass("ProximityPrompt"))
 	assert(O.donner(sim, "Ana", "Pieces") == 35, "20 pièces la partie")
+	sim.avancer(0.1)
 	assert(ana.camera.CameraType == rbx.Enum.CameraType.Scriptable, "caméra du stand")
-	local joueurAna, joueurBen = sim.serveur.parCle["joueur:Ana"], sim.serveur.parCle["joueur:Ben"]
-	local touches = 0
-	sim.avancer(27, function()
-		for _, cible in ligne.Cibles:GetChildren() do
-			local neon = cible.Disque.Material == rbx.Enum.Material.Neon
-			sim.serveur.tirer(cible:FindFirstChildOfClass("ClickDetector"), "MouseClick", if neon and touches < 12 then joueurAna else joueurBen)
-			touches += if neon and touches < 12 then 1 else 0
+	assert(O.donner(sim, "Ana", "Pieces") == 35, "payée une seule fois")
+	local tirer, levers = tireur(sim, "Ana", 0.6)
+	local triche = ben.jeu:GetService("ReplicatedStorage").Reseau.Action
+	sim.avancer(ligne:GetAttribute("Depart") + Tir.DUREE + Tir.GARDE + 1 - sim.heure, function()
+		if #levers > 0 then -- Ben tire sur les cibles d'Ana : il n'y gagne rien, et ne lui enlève rien
+			triche:FireServer("TirTirer", levers[#levers].cible, sim.heure, 0, 7)
 		end
+		tirer()
 	end)
 	local tickets = O.donner(sim, "Ana", "Tickets")
 	assert(tickets >= 12 and tickets <= 25 and O.donner(sim, "Ben", "Tickets") == 0, "tickets selon l'adresse : " .. tickets)

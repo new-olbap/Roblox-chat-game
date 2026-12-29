@@ -390,10 +390,12 @@ local sticks: { [Enum.KeyCode]: Vector2 } = {}
 
 UserInputService.InputBegan:Connect(function(entree, prise)
 	local l, t = moi, Workspace:GetServerTimeNow()
-	if not l or prise or not enJeu(t) then
+	local place, touche = Vector2.new(entree.Position.X, entree.Position.Y), entree.KeyCode
+	-- A et Espace sont toujours « prises » : ce sont aussi les touches du saut. On ne les refuse qu'à celui qui écrit.
+	local saut = touche == Enum.KeyCode.ButtonA or touche == Enum.KeyCode.Space
+	if not l or (prise and not saut) or UserInputService:GetFocusedTextBox() or not enJeu(t) then
 		return
 	end
-	local place, touche = Vector2.new(entree.Position.X, entree.Position.Y), entree.KeyCode
 	if entree.UserInputType == Enum.UserInputType.MouseButton1 then
 		deplacer(place)
 		appuyer(1)
