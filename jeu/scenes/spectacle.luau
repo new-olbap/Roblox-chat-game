@@ -27,7 +27,7 @@ return {
 	end,
 	camera = function(_, O, n)
 		if n <= 60 then -- de l'entrée, entre les ballons
-			return O.viser(V(17, 4.5, 58), V(-4, 21 + n / 20, 0)), 62
+			return O.viser(V(0, 7, 53 - n / 20), V(0, 17 + n / 20, 0)), 64
 		elseif n <= 105 then
 			return O.viser(V(0, 5, 36), V(0, 40, -60)), 64
 		end
