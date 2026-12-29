@@ -351,7 +351,7 @@ essai("peu de choses à la fois : pièces en mouvement et sources d'étincelles"
 		if objet:IsA("BasePart") and (objet:IsDescendantOf(O.carte(ana).Place) or objet:IsDescendantOf(O.carte(ana).Ambiance)) then
 			avant[objet] = objet.CFrame
 		end
-		sources += if objet:IsA("ParticleEmitter") then 1 else 0
+		sources += if objet:IsA("ParticleEmitter") and objet.Enabled then 1 else 0 -- les autres partent par gerbes
 	end
 	sim.avancer(2 / 15)
 	local n = 0
@@ -360,8 +360,8 @@ essai("peu de choses à la fois : pièces en mouvement et sources d'étincelles"
 	end
 	local limite = if O.fichier:find("modeles") then 60 else 100 -- les formes simples ont une pièce par ampoule
 	assert(n > 20 and n <= limite, "pièces en mouvement : " .. n)
-	assert(sources <= 8, "sources d'étincelles : " .. sources)
-	return `{n} pièces, {sources} sources`
+	assert(sources <= 8, "sources d'étincelles allumées : " .. sources)
+	return `{n} pièces, {sources} sources allumées`
 end)
 
 return essais
