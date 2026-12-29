@@ -66,16 +66,18 @@ O.auvent(lots, cadre * CFrame.new(0, 0, 4), 26, 16, 16.5, O.CYAN)
 O.enseigne(P(lots, V(20, 5, 1), cadre * CFrame.new(0, 21, -4), O.SOMBRE), "LOTS À GAGNER", O.JAUNE)
 P(lots, V(21, 0.6, 1.4), cadre * CFrame.new(0, 23.8, -4), O.ROSE, { neon = true })
 
--- 3. Vitrine : les accessoires en grand, chacun sur son socle
+-- 3. Vitrine : les accessoires en grand, chacun sur son socle. Chacun son modèle : src/client/Lots.luau les fait sautiller.
 local ECHELLE = 1.9
+local vitrines = O.modele("Vitrine", lots)
 for i, lot in { { "Oreilles", oreilles, 6.4 }, { "Couronne", couronne, 6.4 }, { "Halo", halo, 6.4 }, { "Ailes", ailes, 7.4 } } do
 	local socle = cadre * CFrame.new(-8 + (i - 1) * 5.3, 0, 3.4)
 	local vitrine = socle * CFrame.new(0, lot[3], 0)
-	pose(lot[1], "Lots", vitrine, nil, ECHELLE)
+	local modele = O.modele(lot[1], vitrines)
+	pose(lot[1], "Lots/Vitrine/" .. lot[1], vitrine, nil, ECHELLE)
 	cyl(lots, 3.4, 5, socle * CFrame.new(0, 2.5, 0), O.BLANC)
 	for _, bloc in lot[2] do
 		local place, rotation = bloc[2].Position, bloc[2] - bloc[2].Position
-		P(lots, bloc[1] * ECHELLE, vitrine * CFrame.new(place * ECHELLE) * rotation, bloc[3], { neon = bloc[4], fantome = true })
+		P(modele, bloc[1] * ECHELLE, vitrine * CFrame.new(place * ECHELLE) * rotation, bloc[3], { neon = bloc[4], fantome = true })
 	end
 end
 O.lumiere(O.ampoule(lots, 0.8, cadre * CFrame.new(0, 13, 3), O.BLANC), O.BLANC, 30, 1.5)

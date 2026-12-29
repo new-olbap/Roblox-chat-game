@@ -14,7 +14,7 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 		{ nom = "appareil muet", options = { sansAnimations = true } },
 		{ nom = "SeatPart bloqué", bloque = true },
 	} do
-		for _, manege in { "GrandeRoue", "Carrousel" } do
+		for _, manege in { "GrandeRoue" } do -- pour le carrousel : essais/carrousel.luau
 			local sim = O.nouveau()
 			sim.pas = 1 / 20
 			sim.seatPartBloque = cas.bloque == true
@@ -30,8 +30,7 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 			sim.avancer(1.3)
 			for _, monde in { sim.serveur, ana, ben } do
 				local loin = (O.corps(monde, "Ana").Position - quai.Position).Magnitude
-				-- Le quai du carrousel est à côté : sans script, on descend juste là où on était assis.
-				assert(loin < (if manege == "Carrousel" and cas.options then 50 else 9), `{cas.nom}, {manege} : à {loin} du quai`)
+				assert(loin < 9, `{cas.nom}, {manege} : à {loin} du quai`)
 				assert(not O.siegeDe(monde, "Ana"), "le siège est libre")
 			end
 			assert((siege.CFrame.Position - place.Position).Magnitude < 1e-3, `{cas.nom} : siège à sa place`)
