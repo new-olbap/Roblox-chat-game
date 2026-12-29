@@ -1,110 +1,272 @@
--- Stand de tir : une partie payante par ligne, gagnée à l'adresse.
+-- Stand de tir : une manche part avec ceux qui sont installés, et montre à tous les mêmes cibles au même moment.
+-- Le serveur tire les cibles au sort, juge chaque tir et compte les points ; les appareils ne font que montrer.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
-local Config = require(ReplicatedStorage.Commun.Config)
+local Tir = require(ReplicatedStorage.Commun.Tir)
 local Noyau = require(script.Parent.Noyau)
-local racine = Noyau.racine
+local Poses = require(script.Parent.Poses)
+local stand = Workspace.Carte.StandTir
 
-local ETEINTE = Color3.fromRGB(70, 60, 110)
-local ALLUMEE = Color3.fromRGB(255, 47, 146)
-local DOREE = Color3.fromRGB(255, 225, 77)
+local ANNONCE = 0.4 -- s : une cible est annoncée avant de se lever, le temps que le message arrive partout
+local CADENCE = 0.2 -- s entre deux tirs
+local REACTION = 0.1 -- s : personne ne tire plus vite que ça après un lever
+local TOLERANCE = 0.1 -- s : les horloges ne sont jamais tout à fait d'accord
+local RETARD = 0.7 -- s : à la fin, on attend les derniers tirs encore en route
 
-local function laser(player: Player, cible: BasePart)
-	local depart = racine(player)
-	if not depart then
-		return
-	end
-	local a, b = depart.Position + Vector3.new(0, 1, 0), cible.Position
-	local trait = Instance.new("Part")
-	trait.Anchored = true
-	trait.CanCollide = false
-	trait.CanQuery = false
-	trait.CanTouch = false
-	trait.Material = Enum.Material.Neon
-	trait.Color = Color3.fromRGB(33, 212, 253)
-	trait.Size = Vector3.new(0.15, 0.15, (b - a).Magnitude)
-	trait.CFrame = CFrame.lookAt(a:Lerp(b, 0.5), b)
-	trait.Parent = Workspace
-	task.delay(0.1, trait.Destroy, trait)
+type Manche = { depart: number, lignes: { Ligne }, levers: { Tir.Lever } }
+type Ligne = {
+	modele: any,
+	invite: ProximityPrompt,
+	etat: string, -- « libre », « attente » (payée, pas encore partie), « jeu » ou « finie »
+	joueur: Player?,
+	poste: Noyau.Poste?,
+	donnees: Noyau.Donnees?, -- gardées ici : à la déconnexion, Joueurs peut les lâcher avant nous
+	manche: Manche?,
+	score: number,
+	serie: number,
+	dernier: number, -- l'heure de son dernier tir
+	touchees: { [Tir.Lever]: boolean },
+	relacher: (() -> ())?,
+}
+local parJoueur: { [Player]: Ligne } = {}
+local ouverte: Manche? = nil -- la manche où l'on peut encore entrer
+
+local function maintenant(): number
+	return Workspace:GetServerTimeNow()
+end
+local function attendre(heure: number)
+	task.wait(math.max(0, heure - maintenant()))
 end
 
-for _, ligne in Workspace.Carte.StandTir.Lignes:GetChildren() do
-	local sol = ligne.Sol :: BasePart
-	local invite = sol:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
-	local cibles = ligne.Cibles:GetChildren()
-	local tireur: Player? = nil
-	local active: Instance? = nil
-	local touchee = false
+local panneau = stand.Ecran.Gui.Texte :: TextLabel
+local REPOS = panneau.Text
 
-	for _, cible in cibles do
-		local detecteur = cible:FindFirstChildOfClass("ClickDetector") :: ClickDetector
-		detecteur.MouseClick:Connect(function(player)
-			if player == tireur and cible == active and not touchee then
-				touchee = true
-				laser(player, cible.Disque)
+-- L'écran de la ligne, et les mêmes nombres en attributs pour l'écran du tireur.
+local function afficher(l: Ligne)
+	local gui, joueur = l.modele.Ecran.Gui, l.joueur
+	gui.Nom.Text = if joueur then joueur.DisplayName else "Place libre"
+	gui.Score.Text = if joueur then `{l.score} pts` else `{Tir.PRIX} pièces`
+	gui.Serie.Text = if joueur then `x{Tir.multiplicateur(l.serie)}` else ""
+	l.modele:SetAttribute("Score", l.score)
+	l.modele:SetAttribute("Serie", l.serie)
+end
+
+local function mot(tickets: number): string
+	return `+{tickets} ticket{if tickets > 1 then "s" else ""}`
+end
+
+-- Donne les tickets du score et garde le record. Vaut aussi pour une partie coupée au milieu.
+local function encaisser(l: Ligne): number
+	local d, tickets = l.donnees :: Noyau.Donnees, Tir.tickets(l.score)
+	d.tickets += tickets
+	d.records.Tir = math.max(d.records.Tir or 0, l.score)
+	Noyau.publier(l.joueur :: Player)
+	return tickets
+end
+
+local function terminer(m: Manche, duel: boolean)
+	local meilleur, gagnants = 1, {} -- à 0 point, personne ne gagne
+	for _, l in if duel then m.lignes else {} do
+		if l.score > meilleur then
+			meilleur, gagnants = l.score, { l }
+		elseif l.score == meilleur then
+			table.insert(gagnants, l)
+		end
+	end
+	local seul = if #gagnants == 1 then (gagnants[1].joueur :: Player).DisplayName else nil
+	if duel then
+		local texte = if seul then `{seul} gagne !` elseif #gagnants > 1 then "Égalité !" else REPOS
+		panneau.Text = texte
+		task.delay(10, function()
+			if panneau.Text == texte then
+				panneau.Text = REPOS
 			end
 		end)
 	end
-
-	local function present(player: Player): boolean
-		local corps = racine(player)
-		return player.Parent ~= nil and corps ~= nil and (corps.Position - sol.Position).Magnitude < 10
+	for _, l in m.lignes do
+		local joueur, poste = l.joueur :: Player, l.poste :: Noyau.Poste
+		local ancien = (l.donnees :: Noyau.Donnees).records.Tir or 0
+		local tickets = encaisser(l)
+		local gagne = table.find(gagnants, l) ~= nil
+		l.etat = "finie"
+		local duelFini = if gagne and seul
+			then "Tu gagnes le duel !"
+			elseif seul then `{seul} gagne le duel.`
+			elseif gagne then "Égalité : beau duel !"
+			else nil
+		Noyau.dire(joueur, "TirFin", l.score, tickets, ancien, duelFini)
+		if gagne or l.score > ancien or tickets >= Tir.TICKETS_FETE then
+			Noyau.dire(nil, "TirFete", l.modele.Name)
+		end
+		task.delay(Tir.GARDE, function()
+			if l.poste == poste and l.manche == m then -- toujours là, et n'a pas rejoué
+				poste.quitter()
+			end
+		end)
 	end
+	table.clear(m.lignes)
+end
 
+local function derouler(m: Manche)
+	while ouverte == m and maintenant() < m.depart - Tir.REBOURS do
+		task.wait()
+	end
+	if ouverte == m then
+		ouverte = nil
+	end
+	attendre(m.depart)
+	for _, l in m.lignes do
+		l.etat = "jeu"
+	end
+	local duel = #m.lignes > 1
+	if duel then
+		panneau.Text = "DUEL"
+	end
+	for _, lever in Tir.programme(Random.new()) do
+		attendre(m.depart + lever.heure - ANNONCE)
+		if #m.lignes == 0 then
+			break
+		end
+		table.insert(m.levers, lever)
+		local noms = {}
+		for i, l in m.lignes do
+			noms[i] = l.modele.Name
+		end
+		Noyau.dire(nil, "TirLever", noms, lever.cible, lever.place, m.depart + lever.heure, lever.duree, lever.glisse)
+	end
+	if #m.lignes > 0 then
+		attendre(m.depart + Tir.DUREE + RETARD)
+	end
+	terminer(m, duel)
+end
+
+-- La ligne a payé : elle entre dans la manche ouverte, ou en ouvre une.
+local function entrer(l: Ligne)
+	local m = ouverte
+	if not m then
+		m = { depart = maintenant() + Tir.ATTENTE + Tir.REBOURS, lignes = {}, levers = {} }
+		ouverte = m
+		task.defer(derouler, m)
+	end
+	table.insert((m :: Manche).lignes, l)
+	l.etat, l.manche, l.score, l.serie, l.dernier, l.touchees = "attente", m, 0, 0, 0, {}
+	afficher(l)
+	l.modele:SetAttribute("Depart", (m :: Manche).depart)
+end
+
+local function sortir(l: Ligne)
+	local joueur, m = l.joueur :: Player, l.manche
+	if l.etat == "attente" then
+		(l.donnees :: Noyau.Donnees).pieces += Tir.PRIX
+		Noyau.publier(joueur)
+		Noyau.notifier(joueur, `Partie annulée : tes {Tir.PRIX} pièces sont rendues.`)
+	elseif l.etat == "jeu" then
+		Noyau.notifier(joueur, `Partie arrêtée : {mot(encaisser(l))}.`)
+	end
+	local rang = m and table.find(m.lignes, l)
+	if m and rang then
+		table.remove(m.lignes, rang)
+		if m == ouverte and #m.lignes == 0 then
+			ouverte = nil
+		end
+	end
+	if l.relacher then
+		l.relacher()
+	end
+	parJoueur[joueur] = nil
+	l.etat, l.joueur, l.poste, l.donnees, l.manche, l.relacher, l.score, l.serie = "libre", nil, nil, nil, nil, nil, 0, 0
+	afficher(l)
+	l.modele:SetAttribute("Tireur", nil)
+	l.modele:SetAttribute("Depart", nil)
+	l.invite.Enabled = true
+end
+
+for _, modele in stand.Lignes:GetChildren() do
+	local sol = modele.Sol :: BasePart
+	local invite = sol:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
+	local l: Ligne = { modele = modele, invite = invite, etat = "libre", score = 0, serie = 0, dernier = 0, touchees = {} }
 	invite.Triggered:Connect(function(player)
-		if tireur or not Noyau.pret(player) or not Noyau.payer(player, Config.PRIX_TIR) then
+		if l.joueur then
+			Noyau.notifier(player, "Cette place vient d'être prise. Essaie à côté !")
+			return
+		elseif not Noyau.pres(player, sol.Position, 16) or not Noyau.pret(player) then
 			return
 		end
-		tireur = player
-		invite.Enabled = false
-		local score, numero, precedente = 0, 0, 0
-		player:SetAttribute("Score", 0)
-		player:SetAttribute("FinTir", Workspace:GetServerTimeNow() + Config.DUREE_TIR)
-		player:SetAttribute("Ligne", ligne.Name)
-		local enCours = true
-		local poste = Noyau.installer(player, "Tir", nil, function()
-			enCours = false
+		l.joueur = player
+		local poste = Noyau.installer(player, "Tir", Noyau.debout(player, modele.Centre.Place.WorldCFrame), function()
+			sortir(l)
 		end)
-		task.wait(0.6)
-
-		local fin = os.clock() + Config.DUREE_TIR - 0.6
-		while enCours and os.clock() < fin and present(player) do
-			numero += 1
-			local choix = math.random(#cibles)
-			if choix == precedente then
-				choix = choix % #cibles + 1
-			end
-			precedente = choix
-			local cible = cibles[choix]
-			local doree = numero % 5 == 0
-			cible.Disque.Color = if doree then DOREE else ALLUMEE
-			cible.Disque.Material = Enum.Material.Neon
-			touchee, active = false, cible
-			local limite = math.min(fin, os.clock() + math.max(0.9, 1.8 - numero * 0.04))
-			while not touchee and os.clock() < limite do
-				task.wait()
-			end
-			active = nil
-			cible.Disque.Color = ETEINTE
-			cible.Disque.Material = Enum.Material.SmoothPlastic
-			if touchee then
-				score += if doree then 2 else 1
-				player:SetAttribute("Score", score)
-			end
-			task.wait(0.12)
+		if not poste then
+			l.joueur = nil
+			return
 		end
-
-		tireur = nil
-		if poste then
+		parJoueur[player], l.poste, l.donnees = l, poste, Noyau.donnees[player]
+		if not Noyau.payer(player, Tir.PRIX) then
 			poste.quitter()
+			return
 		end
-		local tickets = Config.tickets(score)
-		Noyau.gagner(player, 0, tickets)
-		Noyau.notifier(player, `Bien joué ! +{tickets} tickets.`)
-		task.wait(1)
-		invite.Enabled = true
+		invite.Enabled = false
+		modele:SetAttribute("Tireur", player.UserId)
+		local pivot = modele.Carabine.Pivot
+		l.relacher = Poses.prendre(player, { RightHand = pivot.PriseDroite, LeftHand = pivot.PriseGauche })
+		entrer(l)
 	end)
 end
+
+Noyau.ecouter("TirCommencer", function(player)
+	local l = parJoueur[player]
+	local m = l and l.manche
+	if m and m == ouverte then
+		ouverte = nil
+		m.depart = maintenant() + Tir.REBOURS
+		for _, autre in m.lignes do
+			autre.modele:SetAttribute("Depart", m.depart)
+		end
+	end
+end)
+
+Noyau.ecouter("TirRejouer", function(player)
+	local l = parJoueur[player]
+	if l and l.etat == "finie" and Noyau.payer(player, Tir.PRIX) then
+		entrer(l) -- l'état change tout de suite : un deuxième appui ne paie pas
+	end
+end)
+
+-- « cible » : celle que le joueur dit avoir touchée, 0 pour un tir dans le vide. « x, y » : où va le bouchon, pour le montrer aux autres.
+-- shortcut: on croit le joueur quand il dit « touché », la visée n'est pas rejugée ; à revoir si des tricheurs raflent les lots.
+Noyau.ecouter("TirTirer", function(player, cible, t, x, y)
+	local l = parJoueur[player]
+	local heure = Noyau.heure(t)
+	local m = l and l.manche
+	if not l or not m or l.etat ~= "jeu" or not heure or type(x) ~= "number" or type(y) ~= "number" or x ~= x or y ~= y then
+		return
+	elseif heure < m.depart or heure > m.depart + Tir.DUREE or heure < l.dernier + CADENCE then
+		return
+	end
+	local points = 0
+	if cible ~= 0 then
+		local touchee: Tir.Lever? = nil
+		for _, lever in m.levers do
+			local debut = m.depart + lever.heure
+			if lever.cible == cible and heure >= debut + REACTION and heure <= debut + lever.duree + TOLERANCE then
+				touchee = lever
+			end
+		end
+		if not touchee or l.touchees[touchee] then
+			return -- couchée, inconnue ou déjà tombée
+		end
+		l.touchees[touchee] = true
+		local base = Tir.CIBLES[touchee.cible].points
+		l.serie = if base > 0 then l.serie + 1 else 0
+		points = Tir.points(base, heure - m.depart - touchee.heure, l.serie)
+	else
+		l.serie = 0
+	end
+	l.dernier = heure
+	l.score = math.max(0, l.score + points)
+	afficher(l)
+	Noyau.dire(nil, "TirCoup", l.modele.Name, cible, math.clamp(x, -6, 6), math.clamp(y, 0, 14), points)
+end)
 
 return nil

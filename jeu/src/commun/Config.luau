@@ -8,11 +8,6 @@ Config.BONUS_ENSEMBLE = 1.5 -- quand un autre joueur est à côté
 Config.DISTANCE_ENSEMBLE = 20
 Config.BONUS_VIP = 5
 
--- Stand de tir
-Config.PRIX_TIR = 20 -- 2 minutes de jeu
-Config.DUREE_TIR = 25
-Config.TICKETS_MAX = 25
-
 -- Animations : plus loin que cette distance, on ne garde que la rotation des manèges.
 Config.DISTANCE_ANIMATIONS = 150
 
@@ -76,10 +71,6 @@ function Config.gainMinute(ensemble: boolean, vip: boolean, double: boolean): nu
 		gain *= 2
 	end
 	return math.floor(gain)
-end
-
-function Config.tickets(score: number): number
-	return math.clamp(math.floor(score), 0, Config.TICKETS_MAX)
 end
 
 return Config
