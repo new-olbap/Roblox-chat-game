@@ -241,13 +241,14 @@ table.insert(src,"},\n}")
 local inst=I("ModuleScript",ss,{Name="InstallerModeles",Source=fs.readFile("src/InstallerModeles.luau")})
 I("ModuleScript",inst,{Name="Poses",Source=table.concat(src,"\n")})
 
--- Scripts
+-- Scripts : chaque fichier de src/commun, src/serveur et src/client devient un module.
 local rs=game:GetService("ReplicatedStorage")
-I("ModuleScript",rs,{Name="Config",Source=fs.readFile("src/Config.luau")})
-local re=I("Folder",rs,{Name="Reseau"});I("RemoteEvent",re,{Name="Notif"});I("RemoteFunction",re,{Name="Echange"});I("RemoteEvent",re,{Name="Reglage"})
-I("Script",game:GetService("ServerScriptService"),{Name="Serveur",Source=fs.readFile("src/Serveur.server.luau")})
+local function modules(dossier,parent) local l=fs.readDir("src/"..dossier);table.sort(l);for _,f in l do I("ModuleScript",parent,{Name=f:match("^(%w+)%.luau$"),Source=fs.readFile(`src/{dossier}/{f}`)}) end end
+modules("commun",I("Folder",rs,{Name="Commun"}))
+local re=I("Folder",rs,{Name="Reseau"});for _,n in {"Notif","Action","Evenement"} do I("RemoteEvent",re,{Name=n}) end;I("RemoteFunction",re,{Name="Echange"})
+modules("serveur",I("Script",game:GetService("ServerScriptService"),{Name="Serveur",Source=fs.readFile("src/Serveur.server.luau")}))
 local sp=I("StarterPlayerScripts",game:GetService("StarterPlayer"),{Name="StarterPlayerScripts"})
-for _,n in {"Client","Animations"} do I("LocalScript",sp,{Name=n,Source=fs.readFile("src/"..n..".client.luau")}) end
+modules("client",I("LocalScript",sp,{Name="Client",Source=fs.readFile("src/Client.client.luau")}))
 fs.writeFile("FeteForaine.rbxl",rbx.serializePlace(game))
 
 -- Les orientations doivent survivre à l'enregistrement.
@@ -259,7 +260,7 @@ for _,a in c.Attractions:GetChildren() do assert(a.Centre and a.Tourne and a.Qua
 assert(c.Debat.Ecran.Gui.Question and c.Debat.Ecran.Gui.ChoixA and c.Debat.DalleA and c.Debat.DalleB and c.Lots.Comptoir.Ouvrir)
 local av,ap=ws.Carte.Attractions.GrandeRoue.Tourne:GetChildren(),c.Attractions.GrandeRoue.Tourne:GetChildren()
 for i,p in av do local x,y={p.CFrame:GetComponents()},{ap[i].CFrame:GetComponents()};for k=1,12 do assert(math.abs(x[k]-y[k])<1e-3) end end
-local Config=require("./src/Config")
+local Config=require("./src/commun/Config")
 for _,l in Config.LOTS do if l.genre=="accessoire" then assert(relu:GetService("ServerStorage").Accessoires[l.cle]) end end
 assert(Config.gainMinute(false,false,false)*2==Config.PRIX_TIR,"2 minutes par partie")
 assert(Config.gainMinute(true,true,true)==40 and Config.tickets(99)==25 and Config.tickets(-1)==0)

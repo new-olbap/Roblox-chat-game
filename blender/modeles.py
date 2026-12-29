@@ -1,13 +1,13 @@
 """Modélise tous les éléments de la fête foraine dans Blender.
 Usage : python3 modeles.py            -> FeteForaine.blend + FeteForaine_modeles.fbx
         python3 modeles.py apercus    -> ajoute les images dans ../apercus
-        python3 modeles.py film roue  -> images de l'aperçu animé dans /tmp/film_roue (après lune run ../jeu/filmer.luau)
+        python3 modeles.py film roue  -> images de l'aperçu animé dans ../jeu/sortie/film_roue (après lune run ../jeu/filmer.luau)
 Repère : celui de Roblox (Y en haut, -Z devant), en studs. Un objet par couleur : <Modele>__<Couleur>,
 suffixe N = néon, Var = couleur choisie à la pose."""
 import bpy, bmesh, json, math, os, random, sys
 from math import pi, sin, cos, tan
 from mathutils import Matrix, Vector as V
-ICI = os.path.dirname(os.path.abspath(__file__))
+ICI = os.path.dirname(os.path.abspath(__file__)); SORTIE = f"{ICI}/../jeu/sortie"
 POSES = json.load(open(f"{ICI}/poses.json"))
 CC = Matrix(((1,0,0,0),(0,0,-1,0),(0,1,0,0),(0,0,0,1)))  # Roblox -> Blender
 COUL = dict(Rose="FF2F92",Jaune="FFE14D",Cyan="21D4FD",Violet="8B5CFF",Blanc="FFFFFF",Sombre="241C50",Nuit="3A3370",Chemin="544A96",
@@ -422,7 +422,7 @@ boites={}
 for ob in bpy.data.objects:
     if ob.type=='MESH' and "__" in ob.name:
         c=[CC.inverted()@(ob.matrix_world@v.co) for v in ob.data.vertices]; lo=[min(v[i] for v in c) for i in range(3)]; hi=[max(v[i] for v in c) for i in range(3)]; boites[ob.name]=[lo,hi]
-if not FILM: json.dump(boites,open("/tmp/boites.json","w"))
+if not FILM: json.dump(boites,open(f"{SORTIE}/boites.json","w"))
 
 if FILM or "apercus" in sys.argv:
     bpy.context.scene.render.use_stamp_filename=False  # sinon le chemin du dossier est écrit dans chaque image
@@ -456,7 +456,7 @@ if FILM or "apercus" in sys.argv:
     if not FILM: [photo(*vues[v],f"{ICI}/../apercus/{v}.jpg") for v in choix]
 
 if FILM:  # film <vue> [image image ...] : le mouvement vient des vrais scripts, enregistré par jeu/filmer.luau
-    film=json.load(open("/tmp/film.json")); INV=CC.inverted(); par_nom={}
+    film=json.load(open(f"{SORTIE}/film.json")); INV=CC.inverted(); par_nom={}
     for o in carte.objects: par_nom.setdefault(o.data.name.split(".")[0],[]).append(o)
     def milieu(o):
         v=[INV@x.co for x in o.data.vertices]; return INV@o.matrix_world@CC@V([(min(c[i] for c in v)+max(c[i] for c in v))/2 for i in range(3)])
@@ -489,4 +489,4 @@ if FILM:  # film <vue> [image image ...] : le mouvement vient des vrais scripts,
             if not o.hide_render:
                 k=g["trainee"]; p=V(g["position"])+v*(1-2**(-k*a))/(k*math.log(2))+V(g["chute"])*a*a/4  # le frein ralentit aussi la chute
                 o.matrix_world=CC@T(*p)@E(.4*g["taille"]*(1-a/vie))
-        s=V(film["suivi"][i]); photo(*{"roue":((26,24,8),(0,50,-86),19),"vague":((27,60,-38),(17,63,-86),24),"cabine":(s+V((12.6,-3,3.4)),s+V((0,-2.4,-.7)),28)}[vue],f"/tmp/film_{vue}/{i:03d}.jpg")
+        s=V(film["suivi"][i]); photo(*{"roue":((26,24,8),(0,50,-86),19),"vague":((27,60,-38),(17,63,-86),24),"cabine":(s+V((12.6,-3,3.4)),s+V((0,-2.4,-.7)),28)}[vue],f"{SORTIE}/film_{vue}/{i:03d}.jpg")

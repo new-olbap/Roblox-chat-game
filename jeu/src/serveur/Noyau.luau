@@ -1,0 +1,204 @@
+-- Ce que toutes les attractions partagent côté serveur : messages, argent, et « postes » qui retiennent un joueur.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Commun.Config)
+local Reseau = ReplicatedStorage.Reseau
+
+export type Donnees = {
+	pieces: number,
+	tickets: number,
+	lots: { [string]: boolean },
+	porte: string,
+	recus: { string },
+	records: { [string]: number },
+	reglages: { [string]: boolean }, -- vide tant que le joueur n'a rien choisi
+}
+-- Un poste retient le joueur : stand de tir, cuisine, scène… Un seul à la fois.
+export type Poste = { joueur: Player, nom: string, quitter: () -> () }
+
+local Noyau = {}
+Noyau.donnees = {} :: { [Player]: Donnees }
+
+-- 1. Messages. Une seule porte dans chaque sens : le premier mot dit quelle attraction est concernée.
+local ecoutes: { [string]: (Player, ...any) -> () } = {}
+local derniers: { [Player]: { [string]: number } } = {}
+local seaux: { [Player]: { reste: number, vu: number } } = {}
+
+-- Vrai si le joueur redemande la même chose trop vite : on ignore alors sa demande.
+function Noyau.tropVite(player: Player, quoi: string, delai: number): boolean
+	local t = derniers[player] or {}
+	derniers[player] = t
+	local maintenant = os.clock()
+	if maintenant - (t[quoi] or -math.huge) < delai then
+		return true
+	end
+	t[quoi] = maintenant
+	return false
+end
+
+-- Ce que les joueurs envoient avec Reseau.Action:FireServer(nom, …). Tout peut être faux : chaque attraction vérifie.
+function Noyau.ecouter(nom: string, f: (Player, ...any) -> ())
+	assert(not ecoutes[nom], nom)
+	ecoutes[nom] = f
+end
+-- 30 messages d'un coup, puis 30 par seconde : personne n'appuie aussi vite, au-delà c'est un tricheur.
+local function deborde(player: Player): boolean
+	local seau = seaux[player] or { reste = 30, vu = os.clock() }
+	seaux[player] = seau
+	seau.reste = math.min(30, seau.reste + (os.clock() - seau.vu) * 30)
+	seau.vu = os.clock()
+	if seau.reste < 1 then
+		return true
+	end
+	seau.reste -= 1
+	return false
+end
+(Reseau.Action :: RemoteEvent).OnServerEvent:Connect(function(player, nom, ...)
+	local f = type(nom) == "string" and ecoutes[nom]
+	if f and not deborde(player) then
+		f(player, ...)
+	end
+end)
+
+-- Vers un joueur (ou tous si « player » est vide) : reçu par Interface.ecouter(nom, …) sur l'appareil.
+function Noyau.dire(player: Player?, nom: string, ...: any)
+	local evenement = Reseau.Evenement :: RemoteEvent
+	if player then
+		evenement:FireClient(player, nom, ...)
+	else
+		evenement:FireAllClients(nom, ...)
+	end
+end
+
+function Noyau.notifier(player: Player, texte: string)
+	(Reseau.Notif :: RemoteEvent):FireClient(player, texte)
+end
+
+-- 2. Personnages
+function Noyau.racine(player: Player): BasePart?
+	local perso = player.Character
+	return perso and perso:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+function Noyau.pres(player: Player, point: Vector3, distance: number): boolean
+	local corps = Noyau.racine(player)
+	return corps ~= nil and (corps.Position - point).Magnitude <= distance
+end
+
+-- SeatPart peut rester rempli après un départ (bug de Roblox) : seul l'occupant du siège fait foi.
+function Noyau.assis(humanoid: Humanoid): boolean
+	local siege = humanoid.SeatPart :: Seat?
+	return siege ~= nil and siege.Occupant == humanoid
+end
+
+-- 3. Argent
+function Noyau.possede(player: Player, cle: string): boolean
+	local d = Noyau.donnees[player]
+	return (d ~= nil and d.lots[cle] == true) or player:GetAttribute("Pass_" .. cle) == true
+end
+
+function Noyau.publier(player: Player)
+	local d = Noyau.donnees[player]
+	if not d then
+		return
+	end
+	player:SetAttribute("Pieces", d.pieces)
+	player:SetAttribute("Tickets", d.tickets)
+	player:SetAttribute("Porte", d.porte)
+	for cle, valeur in d.reglages do
+		player:SetAttribute(cle, valeur)
+	end
+	for _, lot in Config.LOTS do
+		if lot.genre ~= "pieces" then
+			player:SetAttribute("Lot_" .. lot.cle, Noyau.possede(player, lot.cle))
+		end
+	end
+end
+
+-- Retire le prix, ou explique ce qui manque.
+function Noyau.payer(player: Player, prix: number): boolean
+	local d = Noyau.donnees[player]
+	if not d then
+		return false
+	end
+	if d.pieces < prix then
+		Noyau.notifier(player, `Il te faut {prix} pièces. Tu en gagnes chaque minute !`)
+		return false
+	end
+	d.pieces -= prix
+	Noyau.publier(player)
+	return true
+end
+
+function Noyau.gagner(player: Player, pieces: number, tickets: number)
+	local d = Noyau.donnees[player]
+	if d then
+		d.pieces += pieces
+		d.tickets += tickets
+		Noyau.publier(player)
+	end
+end
+
+-- 4. Postes
+local postes: { [Player]: Poste } = {}
+
+-- Vrai si le joueur est vivant, debout et sans activité.
+function Noyau.libre(player: Player): boolean
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return not postes[player] and humanoid ~= nil and humanoid.Health > 0 and not Noyau.assis(humanoid)
+end
+
+-- Installe le joueur à un poste, ou rend « nil » s'il n'est pas libre. Avec un cadre, il y est posé et ne peut plus marcher.
+-- « fin » est appelée une seule fois, quelle que soit la façon de partir : bouton Quitter, mort, réapparition, déconnexion.
+function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () -> ()): Poste?
+	local perso = player.Character
+	local corps = Noyau.racine(player)
+	local humanoid = perso and perso:FindFirstChildOfClass("Humanoid")
+	if not perso or not corps or not humanoid or not Noyau.libre(player) then
+		return nil
+	end
+	local retour = corps.CFrame
+	local liens: { RBXScriptConnection } = {}
+	local poste = { joueur = player, nom = nom } :: Poste
+	function poste.quitter()
+		if postes[player] ~= poste then
+			return
+		end
+		postes[player] = nil
+		for _, lien in liens do
+			lien:Disconnect()
+		end
+		if cadre and corps.Parent and humanoid.Health > 0 then
+			perso:PivotTo(retour)
+			corps.Anchored = false
+		end
+		player:SetAttribute("Activite", nil)
+		fin()
+	end
+	postes[player] = poste
+	table.insert(liens, humanoid.Died:Connect(poste.quitter))
+	table.insert(liens, player.CharacterRemoving:Connect(poste.quitter))
+	if cadre then
+		corps.Anchored = true
+		perso:PivotTo(cadre)
+	end
+	player:SetAttribute("Activite", nom)
+	return poste
+end
+
+local function quitter(player: Player)
+	local poste = postes[player]
+	if poste then
+		poste.quitter()
+	end
+end
+Noyau.ecouter("Quitter", quitter)
+
+Players.PlayerRemoving:Connect(function(player)
+	quitter(player)
+	derniers[player] = nil
+	seaux[player] = nil
+end)
+
+return Noyau

@@ -1,8 +1,8 @@
 -- Simule l'import Studio (échelle et rotation quelconques) puis lance l'installateur.
--- Usage : lune run tester_installateur.luau   (après python3 ../blender/modeles.py, qui écrit /tmp/boites.json)
+-- Usage : lune run tester_installateur.luau   (après python3 ../blender/modeles.py, qui écrit sortie/boites.json)
 local fs, serde, luau, rbx = require("@lune/fs"), require("@lune/serde"), require("@lune/luau"), require("@lune/roblox")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
-local boites = serde.decode("json", fs.readFile("/tmp/boites.json"))
+local boites = serde.decode("json", fs.readFile("sortie/boites.json"))
 local function lancer(source, env)
 	return luau.load(source, { environment = env, injectGlobals = true })()
 end
@@ -69,6 +69,6 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	assert(pire < 0.05, "pièce mal placée de " .. pire)
 	assert(ws.Carte.StandTir.Lignes.Ligne1.Cibles.Cible1.Disque and ws.Carte.Attractions.GrandeRoue.Cabines.Cabine1.Pivot)
 	for _, acc in jeu:GetService("ServerStorage").Accessoires:GetChildren() do assert(#acc:GetChildren() >= 3 or acc.Name == "Halo") end
-	fs.writeFile("/tmp/FeteForaine_modeles.rbxl", rbx.serializePlace(jeu)) -- pour tester_jeu.luau
+	fs.writeFile("sortie/FeteForaine_modeles.rbxl", rbx.serializePlace(jeu)) -- pour tester_jeu.luau
 	print(`échelle {ech} : {total} pièces, écart max {string.format("%.4f", pire)}, formes simples encore visibles : {restes}`)
 end

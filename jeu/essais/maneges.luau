@@ -1,0 +1,78 @@
+local rbx = require("@lune/roblox")
+local O = require("./outils")
+local CFrame, V, TOUR = rbx.CFrame, rbx.Vector3.new, 2 * math.pi
+
+local essais = {}
+local function essai(nom: string, f: () -> string?)
+	table.insert(essais, { nom, f })
+end
+
+essai("descente : posé sur le quai, siège remis à sa place, on peut remonter", function()
+	for _, cas in {
+		{ nom = "normale" },
+		{ nom = "soudure lente", soudure = 0.3 },
+		{ nom = "appareil muet", options = { sansAnimations = true } },
+		{ nom = "SeatPart bloqué", bloque = true },
+	} do
+		for _, manege in { "GrandeRoue", "Carrousel" } do
+			local sim = O.nouveau()
+			sim.pas = 1 / 20
+			sim.seatPartBloque = cas.bloque == true
+			local ana, ben = sim.arriver("Ana", cas.options), sim.arriver("Ben")
+			local quai = O.carte(sim.serveur).Attractions[manege].Quai
+			sim.appuyer("Ana", O.invite(sim, manege))
+			sim.avancer(12) -- en l'air
+			local siege = O.siegeDe(sim.serveur, "Ana")
+			local place = siege.CFrame
+			sim.sauter("Ana", 0.1, cas.soudure)
+			sim.avancer(0.2)
+			siege.CFrame = siege.CFrame + V(0, -30, 0) -- bug connu de Roblox : le joueur entraîne son siège en partant
+			sim.avancer(1.3)
+			for _, monde in { sim.serveur, ana, ben } do
+				local loin = (O.corps(monde, "Ana").Position - quai.Position).Magnitude
+				-- Le quai du carrousel est à côté : sans script, on descend juste là où on était assis.
+				assert(loin < (if manege == "Carrousel" and cas.options then 50 else 9), `{cas.nom}, {manege} : à {loin} du quai`)
+				assert(not O.siegeDe(monde, "Ana"), "le siège est libre")
+			end
+			assert((siege.CFrame.Position - place.Position).Magnitude < 1e-3, `{cas.nom} : siège à sa place`)
+			sim.appuyer("Ana", O.invite(sim, manege))
+			assert(O.siegeDe(sim.serveur, "Ana"), `{cas.nom} : on peut remonter`)
+			sim.avancer(1)
+			assert(O.siegeDe(ana, "Ana"), `{cas.nom} : on reste assis`)
+		end
+	end
+	return nil
+end)
+
+essai("mort, départ et arrivée tardive : les places restent justes", function()
+	local sim = O.nouveau()
+	sim.arriver("Ana")
+	sim.arriver("Ben")
+	sim.appuyer("Ana", O.invite(sim, "GrandeRoue"))
+	sim.appuyer("Ben", O.invite(sim, "GrandeRoue"))
+	sim.avancer(1)
+	local cabine = O.siegeDe(sim.serveur, "Ana").Parent
+	local clo = sim.arriver("Clo")
+	assert(sim.serveur.double(cabine, clo):GetAttribute("Passagers") == 2, "Clo arrive après et le sait")
+	sim.reapparaitre("Ana")
+	sim.avancer(1)
+	assert(cabine:GetAttribute("Passagers") == 1, "Ana a réapparu")
+	assert((O.corps(sim.serveur, "Ana").Position - V(0, 3, 36)).Magnitude < 1, "Ana est à l'arrivée, pas au quai")
+	sim.partir("Ben")
+	sim.avancer(1)
+	assert(cabine:GetAttribute("Passagers") == 0, "Ben est parti")
+	sim.appuyer("Clo", O.invite(sim, "GrandeRoue"))
+	sim.avancer(1)
+	assert(O.siegeDe(clo, "Clo").Parent.Name == cabine.Name, "la cabine ressert")
+
+	-- Dan arrive pile quand un siège a été entraîné par son joueur : il doit le voir dans sa cabine, comme Clo.
+	local siege = cabine:FindFirstChildOfClass("Seat")
+	siege.CFrame = siege.CFrame + V(0, -40, 0)
+	local dan = sim.arriver("Dan")
+	sim.avancer(0.1)
+	local ecart = (sim.serveur.double(siege, dan).CFrame.Position - sim.serveur.double(siege, clo).CFrame.Position).Magnitude
+	assert(ecart < 1e-3, "siège bien placé pour celui qui arrive : " .. ecart)
+	return nil
+end)
+
+return essais

@@ -21,12 +21,15 @@ local EVENEMENTS = {
 	PlayerAdded = "Players",
 	PlayerRemoving = "Players",
 	CharacterAdded = "Player",
+	CharacterRemoving = "Player",
+	Died = "Humanoid",
 	Seated = "Humanoid",
 	PromptGamePassPurchaseFinished = "MarketplaceService",
 	PreRender = "RunService",
 }
 local SIMULEES = ensemble(
-	"Occupant SeatPart Part1 Character LocalPlayer CurrentCamera OnServerInvoke ProcessReceipt ReducedMotionEnabled UserId"
+	"Occupant SeatPart Part1 Character LocalPlayer CurrentCamera OnServerInvoke ProcessReceipt ReducedMotionEnabled UserId "
+		.. "AbsoluteSize SelectedObject GamepadEnabled"
 )
 
 local function copie(v: any): any
@@ -51,6 +54,7 @@ return function(fichier: string)
 		seatPartBloque = false, -- bug connu de Roblox : SeatPart reste rempli après un départ
 		emissions = {},
 		messages = {},
+		avertissements = {}, -- ce que les scripts écrivent avec warn
 	} :: any
 
 	-- Horloge et tâches
@@ -114,6 +118,15 @@ return function(fichier: string)
 				s = { liens = {} }
 				function s:Connect(f)
 					table.insert(s.liens, f)
+					local lien = { Connected = true }
+					function lien:Disconnect()
+						lien.Connected = false
+						local i = table.find(s.liens, f)
+						if i then
+							table.remove(s.liens, i)
+						end
+					end
+					return lien
 				end
 				signaux[p][nom] = s
 			end
@@ -239,9 +252,27 @@ return function(fichier: string)
 			BindToClose = function(_, f)
 				sim.fermer = f
 			end,
+			BindAction = function() end,
+			UnbindAction = function() end,
 			-- Joueurs et personnages
 			GetPlayers = function(p)
 				return p:GetChildren()
+			end,
+			GetPlayerFromCharacter = function(p, perso)
+				for _, joueur in p:GetChildren() do
+					if joueur.Character == perso then
+						return joueur
+					end
+				end
+				return nil
+			end,
+			GetPlayerByUserId = function(p, id)
+				for _, joueur in p:GetChildren() do
+					if joueur.UserId == id then
+						return joueur
+					end
+				end
+				return nil
 			end,
 			HasAppearanceLoaded = function()
 				return true
@@ -356,7 +387,7 @@ return function(fichier: string)
 		-- Lancer un script du jeu
 		local env, modules = {} :: any, {}
 		monde.jeu = emballer(natif)
-		for _, nom in { "CFrame", "Color3", "Enum", "NumberRange", "UDim", "UDim2", "Vector2", "Vector3" } do
+		for _, nom in { "CFrame", "Color3", "Enum", "Font", "NumberRange", "UDim", "UDim2", "Vector2", "Vector3" } do
 			env[nom] = (rbx :: any)[nom]
 		end
 		-- Lune oublie la deuxième valeur de ces deux-là : on passe par les points.
@@ -368,7 +399,14 @@ return function(fichier: string)
 				end,
 			}
 		end
-		env.game, env.task, env.warn = monde.jeu, task, function() end
+		env.game, env.task = monde.jeu, task
+		env.warn = function(...)
+			local mots = table.pack(...)
+			for i = 1, mots.n do
+				mots[i] = tostring(mots[i])
+			end
+			table.insert(sim.avertissements, table.concat(mots, " "))
+		end
 		env.Instance = {
 			new = function(classe)
 				return emballer(rbx.Instance.new(classe))
@@ -385,7 +423,9 @@ return function(fichier: string)
 			end,
 		}
 		function monde.lancer(script: any): any
-			local f = luau.load(script.Source, { debugName = script.Name, environment = env, injectGlobals = true })
+			local sien = table.clone(env)
+			sien.script = script
+			local f = luau.load(script.Source, { debugName = `{script.Parent.Name}/{script.Name}`, environment = sien, injectGlobals = true })
 			local resultat
 			lancer(function()
 				resultat = f()
@@ -408,10 +448,12 @@ return function(fichier: string)
 	sim.serveur = creerMonde()
 
 	-- Le fichier doit contenir les scripts d'aujourd'hui, sinon on essaie une vieille version sans le savoir.
+	local dossiers = { Commun = "src/commun/", Serveur = "src/serveur/", Client = "src/client/" }
 	for _, objet in sim.serveur.jeu:GetDescendants() do
-		for _, genre in if objet:IsA("LuaSourceContainer") then { "", ".server", ".client" } else {} do
-			local source = `src/{objet.Name}{genre}.luau`
-			assert(not fs.isFile(source) or fs.readFile(source) == objet.Source, `{fichier} est plus vieux que {source} : relance construire.luau, puis tester_installateur.luau`)
+		if objet:IsA("LuaSourceContainer") and objet.Name ~= "Poses" then
+			local genre = if objet.ClassName == "Script" then ".server" elseif objet.ClassName == "LocalScript" then ".client" else ""
+			local source = `{dossiers[objet.Parent.Name] or "src/"}{objet.Name}{genre}.luau`
+			assert(fs.isFile(source) and fs.readFile(source) == objet.Source, `{fichier} est plus vieux que {source} : relance construire.luau, puis tester_installateur.luau`)
 		end
 	end
 
@@ -451,12 +493,14 @@ return function(fichier: string)
 		local perso = monde.parCle["perso:" .. nom]
 		if perso then
 			perso.Humanoid.Health = 0
+			monde.tirer(perso.Humanoid, "Died")
+			monde.tirer(monde.parCle["joueur:" .. nom], "CharacterRemoving", perso)
 			monde.lever(perso.Humanoid)
 			perso:Destroy()
 		end
 	end
 
-	-- options : mouvementReduit (réglage de Roblox), sansAnimations (script en panne), fantome (sans appareil simulé), id
+	-- options : mouvementReduit (réglage de Roblox), sansAnimations (aucun script côté joueur), fantome (sans appareil simulé), id
 	function sim.arriver(nom: string, options: any): any
 		options = options or {}
 		numeroJoueur += 1
@@ -497,7 +541,7 @@ return function(fichier: string)
 		serveur.tirer(serveur.jeu:GetService("Players"), "PlayerAdded", serveur.parCle["joueur:" .. nom])
 		local client = sim.clientDe[nom]
 		for _, script in if client then client.jeu:GetService("StarterPlayer").StarterPlayerScripts:GetChildren() else {} do
-			if not (options.sansAnimations and script.Name == "Animations") then
+			if not options.sansAnimations then
 				client.lancer(script)
 			end
 		end

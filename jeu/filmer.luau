@@ -16,7 +16,7 @@ local function point(v: any): { number }
 end
 
 math.randomseed(1)
-local sim = creerSim("/tmp/FeteForaine_modeles.rbxl")
+local sim = creerSim("sortie/FeteForaine_modeles.rbxl")
 sim.heure = math.floor(sim.heure / 70) * 70 + 11 -- la première cabine passe en haut au bout de 3 s
 sim.demarrer()
 for _, nom in { "Ana", "Ben", "Clo" } do
@@ -78,5 +78,5 @@ for _, e in sim.emissions do
 		})
 	end
 end
-fs.writeFile("/tmp/film.json", serde.encode("json", film))
+fs.writeFile("sortie/film.json", serde.encode("json", film))
 print(`{#film.pieces} pièces en mouvement, {#film.gerbes} gerbes, {IMAGES} images`)

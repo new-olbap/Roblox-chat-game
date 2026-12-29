@@ -16,6 +16,9 @@ Config.TICKETS_MAX = 25
 -- Animations : plus loin que cette distance, on ne garde que la rotation des manèges.
 Config.DISTANCE_ANIMATIONS = 150
 
+-- Réglages oui ou non que chaque joueur peut changer, et que le serveur garde.
+Config.REGLAGES = { "AnimReduites", "SansMusique", "SansSons", "SansMegaphone" }
+
 -- Avantages
 Config.VITESSE = { normale = 16, rapide = 28 }
 Config.SAUT = { normal = 50, haut = 90 }

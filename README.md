@@ -65,7 +65,7 @@ Aperçu animé (après les commandes ci-dessus, dans `jeu`) :
 lune run filmer.luau
 cd ../blender                                  # environ 8 secondes par image
 python3 modeles.py film roue; python3 modeles.py film vague $(seq 0 59); python3 modeles.py film cabine $(seq 0 109)
-cat /tmp/film_{roue,vague,cabine}/*.jpg | ffmpeg -framerate 20 -f image2pipe -c:v mjpeg -i - -c:v libx264 -crf 24 -pix_fmt yuv420p ../apercus/roue.mp4
+cat ../jeu/sortie/film_{roue,vague,cabine}/*.jpg | ffmpeg -framerate 20 -f image2pipe -c:v mjpeg -i - -c:v libx264 -crf 24 -pix_fmt yuv420p ../apercus/roue.mp4
 ffmpeg -i ../apercus/roue.mp4 -vf "fps=10,scale=400:-1,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer" ../apercus/roue.gif
 ```
 
