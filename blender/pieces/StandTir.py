@@ -1,6 +1,18 @@
-"""Stand de tir : le bâtiment, une cible, un pistolet, une peluche."""
+"""Stand de tir : le bâtiment, son enseigne, les cibles, une carabine à bouchon, une cloche, une peluche."""
 
 from outils import *
+
+
+def vagues(w, h, n):
+    """Planche de w sur h, au bord du haut festonné : elle cache les cibles couchées."""
+    haut = [(-w / 2 + (i + k / 6) * w / n, h - 0.32 + 0.32 * sin(k * pi / 6)) for i in range(n) for k in range(6)]
+    return [(-w / 2, 0), *haut, (w / 2, h - 0.32), (w / 2, 0)][::-1]
+
+
+def tour_neon(m, k, w, h, M, r=0.1):
+    """Tube autour d'un panneau de w sur h."""
+    pts = [(sx * (w / 2 - a), sy * (h / 2 - b), 0) for sx, sy, a, b in ((1, 1, 0, 0.4), (1, 1, 0.4, 0), (-1, 1, 0.4, 0), (-1, 1, 0, 0.4), (-1, -1, 0, 0.4), (-1, -1, 0.4, 0), (1, -1, 0.4, 0), (1, -1, 0, 0.4))]
+    m.tube(k, pts, r, M, 5, True)
 
 
 @modele
@@ -20,17 +32,31 @@ def StandTir(m):
         m.boule("JauneN", 0.8, T(s * w / 2, 17.3, -5))
     comptoir(m, w, "Cyan")
     m.auvent(w + 3, 20.6, -7.4, 18, "Rose", chute=3.6)
-    m.enseigne("STAND DE TIR", 30, 6.4, "CyanN", "JauneN", T(0, 24.6, -6))
     for x in (-11, 11):
         m.tube("Dore", [(x, 18, -4.8), (x, 22, -5.6)], 0.3)
+        m.tube("Dore", [(x * 0.55, 20.4, -5.8), (x * 0.55, 19.6, -8)], 0.16)
     for s in (-1, 1):
-        m.etoile("RoseN", 2.6, 0.7, T(s * 18.4, 24.4, -6))
         m.tube("Dore", [(s * 18.4, 18.4, -5), (s * 18.4, 22.3, -5.9)], 0.24)
+    # Le grand écran, devant l'auvent
+    m.boite("Nuit", 15.8, 3.4, 0.5, T(0, 18.9, -8), 0.3)
+    tour_neon(m, "JauneN", 15.9, 3.5, T(0, 18.9, -8.25), 0.14)
     for i in range(4):
         x = (i - 1.5) * 11
-        for y in (5.6, 9.8):
-            m.boite("Bois", 9.8, 0.4, 1.6, T(x, y - 1.85, 16.2), 0.15)
-            m.boite("JauneN", 9.6, 0.14, 0.14, T(x, y - 1.75, 15.35), 0.05, 1)
+        k = ("Rose", "Jaune", "Cyan", "Violet")[i]
+        # L'écran de la ligne, pendu sous l'auvent
+        E0 = T(x, 14.9, -5.6) @ RX(-0.12)
+        m.boite("Nuit", 8.7, 3, 0.5, E0 @ T(0, 0, 0.32), 0.3)
+        tour_neon(m, k + "N", 8.8, 3.1, E0 @ T(0, 0, 0.05))
+        for s in (-1, 1):
+            m.tube("Dore", [(x + s * 3.4, 16.3, -5.2), (x + s * 3.4, 18.2, -4.6)], 0.12, seg=6)
+        # Les étagères : la planche du devant cache les cibles couchées
+        for y in (4.9, 8.7):
+            m.boite("Bois", 9.8, 0.4, 3.9, T(x, y - 0.2, 15.6), 0.12)
+            m.extr(k, vagues(9.8, 1.15, 5), 0.3, T(x, y - 0.4, 13.3))
+            m.boite(k + "N", 9.8, 0.16, 0.16, T(x, y - 0.42, 13.1), 0.05, 1)
+        # Le mât de la cloche
+        m.tour("Dore", [(0.5, 0), (0.5, 0.15), (0.2, 0.4)], T(x - 4.4, 3.72, 0.5), 12)
+        m.tube("Dore", [(x - 4.4, 3.8, 0.5), (x - 4.4, 7.7, 0.5), (x - 4.4, 8.15, 0.3), (x - 4.4, 8.2, -0.1), (x - 4.4, 7.9, -0.4)], 0.14)
         if i < 3:
             cloison = [(-3, 0.9), (11, 0.9), (11, 7.6), (4, 6.4), (-1, 4.2), (-3, 3.6)]  # (z, y)
             m.extr("Nuit", cloison, 0.5, T(x + 5.5, 0, 0) @ Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1))))
@@ -39,22 +65,84 @@ def StandTir(m):
 
 
 @modele
-def Cible(m):
-    M = RX(-pi / 2)
-    m.tour("Disque", [(0, -0.3), (1.3, -0.3), (1.45, -0.15), (1.45, 0.12), (1.3, 0.3), (1.16, 0.3), (1.08, 0.18), (0.8, 0.18), (0.72, 0.3), (0, 0.3)], M, 28)
-    m.tour("Coeur", [(0.55, 0.28), (0.5, 0.42), (0, 0.48)], M, 20)
+def EnseigneTir(m):
+    """À part : ses néons battent quand quelqu'un gagne."""
+    m.enseigne("STAND DE TIR", 30, 6.4, "CyanN", "JauneN")
+    for s in (-1, 1):
+        m.etoile("RoseN", 2.6, 0.7, T(s * 18.4, -0.2, 0))
+
+
+# Les cibles : le pied est en 0, leur milieu à 1,9 (Tir.CENTRE), et elles regardent le tireur. Une forme par genre.
+FACE = T(0, 1.9, 0) @ RX(-pi / 2)
+
+
+def pied(m, k):
+    m.boite(k, 0.9, 0.25, 0.6, T(0, 0.12, 0.1), 0.08, 1)
+    m.boite(k, 0.3, 1.7, 0.24, T(0, 0.95, 0.2), 0.08, 1)
+
+
+def ronde(m, k, dos, r):
+    pied(m, dos)
+    m.tour(dos, [(0, -0.28), (r * 0.9, -0.28), (r, -0.16), (r, 0.04), (0, 0.04)], FACE, 24)
+    m.tour(k, [(0.66 * r, 0.05), (0.7 * r, 0.16), (0.9 * r, 0.16), (0.96 * r, 0.05)], FACE, 24)
+    m.tour("Blanc", [(0.36 * r, 0.05), (0.36 * r, 0.12), (0.68 * r, 0.12)], FACE, 24)
+    m.tour(k, [(0.38 * r, 0.05), (0.34 * r, 0.2), (0, 0.28)], FACE, 18)
 
 
 @modele
-def Pistolet(m):
-    m.boite("Blanc", 0.85, 0.8, 2, T(0, 0.1, 0.6), 0.25, 3)
-    m.cyl("Var", 0.42, 2, T(0, 0.25, -1.1) @ RX(pi / 2), 14, 0.36)
-    m.tour("VarN", [(0.3, 0), (0.62, 0.1), (0.62, 0.4), (0.3, 0.5)], T(0, 0.25, -2.1) @ RX(-pi / 2), 16)
-    m.boule("CyanN", 0.44, T(0, 0.72, 0.5) @ E(0.8, 0.8, 1.3))
-    for z in (-1.5, -1, -0.5):
-        m.anneau("VarN", 0.44, 0.08, T(0, 0.25, z), 16, 5)
-    m.boite("Var", 0.6, 1.5, 0.75, T(0, -0.75, 1.15) @ RX(-0.3), 0.22, 3)
-    m.anneau("Dore", 0.36, 0.08, T(0, -0.42, 0.3) @ RY(pi / 2), 14, 5)
+def Cible(m):
+    ronde(m, "RoseN", "Disque", 1.45)
+
+
+@modele
+def CiblePetite(m):
+    ronde(m, "CyanN", "Nuit", 0.95)
+
+
+@modele
+def CibleDoree(m):
+    pied(m, "Nuit")
+    m.etoile("Dore", 1.62, 0.3, T(0, 1.86, 0.1), q=0.56)
+    m.etoile("JauneN", 1.36, 0.42, T(0, 1.88, -0.02), q=0.56)
+
+
+@modele
+def CiblePiege(m):
+    pied(m, "Nuit")
+    m.etoile("VioletN", 1.5, 0.2, T(0, 1.9, 0.1), n=9, q=0.66)
+    m.tour("Sombre", [(1, 0), (0.98, 0.16), (0.8, 0.3), (0, 0.36)], FACE, 20)
+    for s in (-1, 1):
+        m.boite("BlancN", 0.26, 1.3, 0.2, T(0, 1.9, -0.36) @ RZ(s * pi / 4), 0.08, 1)
+
+
+@modele
+def Carabine(m):
+    """Un jouet tout rond : crosse en bois, tromblon de couleur, gros bouchon."""
+    m.boite("Bois", 0.5, 0.95, 1, T(0, -0.22, 1) @ RX(0.2), 0.24, 3)
+    m.boite("Rose", 0.54, 1, 0.24, T(0, -0.32, 1.5) @ RX(0.2), 0.12, 2)
+    m.boite("Blanc", 0.72, 0.78, 1.6, T(0, 0.08, 0.05), 0.3, 3)
+    m.boite("Bois", 0.4, 0.85, 0.46, T(0, -0.55, 0.42) @ RX(-0.4), 0.18, 2)
+    m.boite("Bois", 0.58, 0.42, 1.2, T(0, -0.14, -1.35), 0.2, 2)
+    m.cyl("Var", 0.32, 2, T(0, 0.14, -1.5) @ RX(pi / 2), 14)
+    m.tour("Var", [(0.3, 0), (0.42, 0.25), (0.64, 0.5), (0.62, 0.6), (0.36, 0.5)], T(0, 0.14, -2.3) @ RX(-pi / 2), 16)
+    m.cyl("Creme", 0.3, 0.6, T(0, 0.14, -2.82) @ RX(-pi / 2), 12, 0.36)
+    for z in (-0.82, -2.2):
+        m.anneau("VarN", 0.37, 0.09, T(0, 0.14, z), 16, 5)
+    m.anneau("Dore", 0.26, 0.06, T(0, -0.4, 0) @ RY(pi / 2), 12, 5)
+    m.boule("JauneN", 0.12, T(0, 0.6, -2.2), 8, 6)
+    for s in (-1, 1):
+        m.etoile("JauneN", 0.3, 0.08, T(s * 0.36, 0.1, 0.05) @ RY(pi / 2))
+    for b in m.b.values():
+        bmesh.ops.scale(b, vec=(0.82, 0.82, 0.82), verts=b.verts)
+
+
+@modele
+def Cloche(m):
+    """Accrochée par le haut, en 0."""
+    m.anneau("Dore", 0.16, 0.05, T(0, -0.12, 0), 10, 5)
+    m.tour("Dore", [(0, -0.24), (0.22, -0.26), (0.4, -0.46), (0.48, -0.95), (0.66, -1.3), (0.7, -1.44), (0.6, -1.46), (0.4, -1.1), (0, -0.9)], seg=18)
+    m.anneau("JauneN", 0.62, 0.05, T(0, -1.22, 0) @ RX(pi / 2), 18, 4)
+    m.boule("Rose", 0.2, T(0, -1.5, 0), 8, 6)
 
 
 @modele
@@ -87,5 +175,5 @@ def Peluche(m):
 
 
 vue("stand", (31, 11, -22), (90, 14.5, -20), 22)
-lampe(74, 16, -20, (1, 0.8, 0.95), 16000, 16)
-lampe(84, 16, -20, (1, 0.85, 0.95), 12000, 12)
+lampe(74, 16, -20, (1, 0.8, 0.95), 6000, 16)
+lampe(84, 16, -20, (1, 0.85, 0.95), 5000, 12)

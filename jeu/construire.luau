@@ -92,13 +92,7 @@ for i, p in O.carte:GetDescendants() do
 	end
 end
 local Config = require("./src/commun/Config")
-assert(Config.gainMinute(false, false, false) * 2 == Config.PRIX_TIR, "2 minutes par partie")
-assert(Config.gainMinute(true, true, true) == 40 and Config.tickets(99) == 25 and Config.tickets(-1) == 0)
-for _, lot in Config.LOTS do
-	if lot.genre == "pieces" then
-		assert(Config.TICKETS_MAX / lot.prix * lot.pieces < Config.PRIX_TIR, "pas d'argent infini")
-	end
-end
+assert(Config.gainMinute(true, true, true) == 40) -- le reste de l'argent est contrôlé dans carte/StandTir.luau
 
 -- 5. Les formes simples visibles, pour un aperçu sans Studio
 local formes, sieges = {}, 0
