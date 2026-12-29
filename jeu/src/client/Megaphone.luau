@@ -152,7 +152,7 @@ local boutonOptions = Interface.bouton(Interface.gui, "Options", false, options.
 	Visible = false,
 })
 UserInputService.InputBegan:Connect(function(entree)
-	local croix = entree.KeyCode == Enum.KeyCode.DPadDown and not Interface.occupee() and not GuiService.SelectedObject
+	local croix = entree.KeyCode == Enum.KeyCode.DPadDown and not GuiService.SelectedObject
 	if croix and boutonOptions.Visible then
 		options.ouvrir()
 	end
@@ -249,14 +249,15 @@ Anim.ajouter(centre.Position, function(maintenant)
 
 	-- Dans le public
 	local public = parleur ~= nil and parleur ~= player and not occupe() and not Anim.loin(centre.Position, Megaphone.PUBLIC)
-	if public ~= boutonOptions.Visible then
-		boutonOptions.Visible = public
+	local boutons = public and not Interface.occupee() -- une fenêtre ouverte les couvrirait à moitié
+	if boutons ~= boutonOptions.Visible then
+		boutonOptions.Visible = boutons
 		Interface.touche(boutonOptions, if Interface.manette() then "DPadDown" else nil)
 	end
 	if not public then
 		options.fermer()
 	end
-	rangee.Visible = public and not player:GetAttribute("SansMegaphone")
+	rangee.Visible = boutons and not player:GetAttribute("SansMegaphone")
 	couper.Text = if player:GetAttribute("SansMegaphone") then "Remettre le mégaphone" else "Couper le mégaphone pour moi"
 
 	-- Le néon du porte-voix respire en 4 secondes ; quand on parle, il s'éclaire avec la voix.
@@ -297,7 +298,7 @@ for _, nom in { "rose", "jaune", "cyan", "violet" } do
 		Enabled = false,
 		Color = ColorSequence.new(couleur(nom)),
 		LightEmission = 0.6,
-		Size = NumberSequence.new(0.55),
+		Size = NumberSequence.new(0.9),
 		Lifetime = NumberRange.new(1.6, 2.4),
 		Speed = NumberRange.new(9, 15),
 		SpreadAngle = Vector2.new(50, 50),
@@ -341,8 +342,9 @@ for i, r in Megaphone.REACTIONS do
 				mot.depart = Workspace:GetServerTimeNow()
 			end
 		elseif not Anim.reduites() then
+			local ici = dansLaFoule() -- les quatre couleurs partent ensemble
 			for _, gerbe in confettis do
-				(gerbe.Parent :: Attachment).WorldPosition = dansLaFoule()
+				(gerbe.Parent :: Attachment).WorldPosition = ici
 				gerbe:Emit(math.min(nouveaux * 3, 5))
 			end
 		end

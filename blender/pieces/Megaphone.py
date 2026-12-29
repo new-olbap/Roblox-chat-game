@@ -53,6 +53,8 @@ def MegaphoneEcrans(m):
     m.boite("Sombre", 11.9, 0.4, 11.9, T(0, 13.5, 0), 0.1, 1)
     m.tube("RoseN", carre(COTE + 0.1, 8.5), 0.17, seg=6, ferme=True)
     m.tube("CyanN", carre(COTE + 0.1, 13.5), 0.17, seg=6, ferme=True)
+    for i in range(4):  # un fond derrière chaque écran, sinon on lit celui d'en face au travers
+        m.boite("Sombre", 11.4, 4.8, 0.2, RY(i * pi / 2) @ T(0, 11, -5.8), 0.02, 1)
     for x in (-COTE + 0.15, COTE - 0.15):
         for z in (-COTE + 0.15, COTE - 0.15):
             m.tour("Dore", [(0.3, 8.3), (0.34, 8.8), (0.22, 9), (0.22, 13), (0.34, 13.2), (0.3, 13.8)], T(x, 0, z), 10)

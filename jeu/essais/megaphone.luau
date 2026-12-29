@@ -533,7 +533,7 @@ essai("couper pour soi : plus de boutons, plus de sons, plus de texte ; les autr
 	toucher(sim, "Ben", "Couper le mégaphone pour moi")
 	sim.avancer(0.3)
 	assert(O.donner(sim, "Ben", "SansMegaphone") == true and O.donner(sim, "Clo", "SansMegaphone") ~= true, "réglage gardé par le serveur")
-	assert(not O.bouton(ben, "Bravo") and O.bouton(clo, "Bravo") and O.bouton(ben, "Options"), "boutons cachés chez Ben seulement")
+	assert(not O.bouton(ben, "Bravo") and O.bouton(clo, "Bravo"), "boutons cachés chez Ben seulement")
 	assert(ecran(ben, "Milieu") == "Blague" and ecran(clo, "Milieu") == "Bonsoir la place", "le texte aussi est coupé")
 	local avant = #sim.sons
 	toucher(sim, "Clo", "Haha")
@@ -543,7 +543,12 @@ essai("couper pour soi : plus de boutons, plus de sons, plus de texte ; les autr
 		chez[sim.sons[i].monde] = (chez[sim.sons[i].monde] or 0) + 1
 	end
 	assert(not chez[ben] and chez[clo], "les rires se taisent chez Ben")
+	toucher(sim, "Ben", "Fermer")
+	sim.avancer(0.2)
+	assert(not O.bouton(ben, "Bravo"))
+	toucher(sim, "Ben", "Options")
 	toucher(sim, "Ben", "Remettre le mégaphone")
+	toucher(sim, "Ben", "Fermer")
 	sim.avancer(0.3)
 	assert(O.donner(sim, "Ben", "SansMegaphone") == false and O.bouton(ben, "Bravo") and ecran(ben, "Milieu") == "Bonsoir la place")
 
