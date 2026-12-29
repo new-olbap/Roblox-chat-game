@@ -22,7 +22,7 @@ def Buvette(m):
     for x in (-4.5, 4.5):
         m.tube("Dore", [(x, 11.4, -1.6), (x, 13.4, -2.8)], 0.18)
     for i in range(6):
-        m.tour("VarN" if i % 2 else "JauneN", [(0.4, 6.55), (0.42, 7.7), (0.18, 8.1), (0.18, 8.5)], T(-4.4 + i * 1.75, 0, 7), 10)
+        m.tour("VarN" if i % 2 else "JauneN", [(0.44, 6.55), (0.44, 7.5), (0.54, 7.5), (0.5, 7.8)], T(-4.4 + i * 1.75, 0, 7), 10)  # des bocaux de bonbons, pas des bouteilles
     for x in (-6.1, 0, 6.1):  # les présentoirs de la vitrine
         m.tour("Dore", [(0.6, 3.94), (0.6, 4.02), (0.26, 4.1), (0.3, 4.34), (0.4, 4.38), (0.3, 4.4), (0.2, 4.12), (0, 4.1)], T(x, 0, 0), 12)
 

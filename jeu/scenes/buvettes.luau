@@ -6,7 +6,7 @@ local CFrame, V = rbx.CFrame, rbx.Vector3.new
 local POPCORN, CREPES = 2, 3
 local GESTE = 22 -- images par geste : on appuie à la 11e
 -- La première image de chaque plan
-local PREPARE, MAISON, TRINQUE, OFFRE = 46, 46 + 3 * GESTE, 46 + 3 * GESTE + 27, 46 + 3 * GESTE + 27 + 30
+local PREPARE, MAISON, TRINQUE, OFFRE = 46, 46 + 3 * GESTE, 46 + 3 * GESTE + 36, 46 + 3 * GESTE + 36 + 30
 local buvette: any, debut: number
 
 local function placer(sim: any, O: any, nom: string, x: number, z: number, tour: number)
