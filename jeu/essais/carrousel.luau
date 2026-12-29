@@ -670,9 +670,18 @@ essai("lumières : une vague douce autour du toit, puis chaudes et dorées penda
 			assert(c.R > c.B + 0.1, "chaude : " .. tostring(c))
 		end
 	end
+	local function anneaux(monde: any): number
+		local n = 0
+		for _, objet in manege(monde):GetChildren() do
+			n += if objet.Name == "AnneauCarrousel" then 1 else 0
+		end
+		return n
+	end
+	assert(anneaux(ana) == N and anneaux(dan) == N, "un anneau de lumière sur chaque cheval, même sans cavalier")
 	assert(#O.emissions(sim, ana) == N and #O.emissions(sim, dan) == 0, "des étincelles sur chaque cheval, sauf animations réduites")
 	sim.avancer(4)
 	assert(math.abs(lampe.Brightness - force) < 1e-6, "puis tout redevient comme avant")
+	assert(anneaux(ana) == 0, "les anneaux s'en vont")
 	return `saut le plus grand {string.format("%.3f", saut)}`
 end)
 

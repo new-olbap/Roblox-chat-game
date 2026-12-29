@@ -33,6 +33,11 @@ local function relire()
 	end
 end
 
+-- Force de l'illumination, de 0 à 1.
+local function chaleur(maintenant: number): number
+	return Regles.eclat(maintenant - (carrousel:GetAttribute("Lumiere") or 0) :: number)
+end
+
 -- 2. Un anneau par cheval : il arrive de loin, se resserre, et le museau passe dedans juste au bon moment.
 local MUSEAU = Vector3.new(0, 1.9, -4.6) -- vu du siège
 type Anneau = {
@@ -93,11 +98,16 @@ local function placerAnneau(i: number, assise: CFrame, maintenant: number, simpl
 	local vu = cavalier ~= nil
 		and cavalier:GetAttribute("CarrouselJeu") == true
 		and (pris < 0.25 or a.fini ~= numero and ecart >= -Regles.APPROCHE and ecart <= Regles.REUSSI)
-	a.modele.Parent = if vu then carrousel else nil
+	local chaud = chaleur(maintenant)
+	a.modele.Parent = if vu or chaud > 0 then carrousel else nil
 	if vu then
 		local loin = math.clamp(-ecart / Regles.APPROCHE, 0, 1)
 		local avant = Vector3.new(0, 0, if simple then 0 else -8 * loin)
 		Anim.placer(a.groupe, assise * CFrame.new(MUSEAU + avant), if pris < 0.25 then 1 + pris * 4 else 1 + 0.8 * loin)
+	elseif chaud > 0 then -- tout s'illumine : chaque cheval, même sans cavalier, traverse des anneaux de lumière
+		local part = if simple then 0.5 else Anim.cycle(maintenant + i / 6, 2)
+		local avant = Vector3.new(0, 0, 8 * part)
+		Anim.placer(a.groupe, assise * CFrame.new(MUSEAU + avant), math.max(1.4 * chaud * math.sin(part * math.pi), 0.05))
 	end
 end
 
@@ -128,10 +138,6 @@ for _, objet in carrousel.Tourne:GetDescendants() do
 end
 local lampe = carrousel:FindFirstChildWhichIsA("PointLight", true) :: PointLight
 local couleurLampe, forceLampe = lampe.Color, lampe.Brightness
-
-local function chaleur(maintenant: number): number
-	return Regles.eclat(maintenant - (carrousel:GetAttribute("Lumiere") or 0) :: number)
-end
 
 -- Chaque ampoule monte et descend en douceur en 3 s : bien moins d'un éclat par seconde.
 Anim.ajouter(centre.Position, function(maintenant, simple)

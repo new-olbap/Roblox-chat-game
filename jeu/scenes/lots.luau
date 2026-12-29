@@ -15,6 +15,6 @@ return {
 		return "Ana"
 	end,
 	camera = function(_, O)
-		return O.viser(V(42, 9, 19), V(65, 8, 34)), 38
+		return O.viser(V(39, 8, 18), V(66, 12.3, 35)), 52
 	end,
 }
