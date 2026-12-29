@@ -101,7 +101,7 @@ function APPAREILS.Crepe(place, bouge)
 			u = 1
 		end
 		local v = u :: number
-		local saut = 4 * v * (1 - v) * (if reussi then 1.9 else 0.5)
+		local saut = 4 * v * (1 - v) * (if reussi then 1.5 else 0.5)
 		local angle = if reussi then (faces - 1 + v) * math.pi else faces * math.pi + 0.5 * math.sin(v * math.pi)
 		Anim.placer(galette, galette.pivot * CFrame.new(0, saut, 0) * CFrame.Angles(angle, 0, 0))
 		Anim.placer(bouge, bouge.pivot * CFrame.Angles(0.16 * math.sin(math.min(1, v * 3) * math.pi), 0, 0)) -- le coup de poignet
@@ -132,7 +132,7 @@ function APPAREILS.Gaufre(place, bouge)
 			local v = Anim.cycle(heure / 2.6 + i / 3, 1)
 			nuage.Transparency = if simple then 1 else 0.5 + 0.5 * v
 			nuage.Size = Vector3.one * (0.3 + 0.6 * v)
-			Anim.poser(nuage, bouge.pivot * CFrame.new(1.05 + 0.3 * math.sin(v * 5 + i * 2), 0.4 + 2.2 * v, 0))
+			Anim.poser(nuage, bouge.pivot * CFrame.new(1.05 + 0.3 * math.sin(v * 5 + i * 2), 0.4 + 1.5 * v, 0))
 		end
 	end
 end

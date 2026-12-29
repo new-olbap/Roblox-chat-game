@@ -1,5 +1,5 @@
 -- Les buvettes en cinq plans, sur un téléphone : Ana achète du pop-corn, prépare une crêpe en trois gestes, reçoit la version maison,
--- trinque avec Ben, puis offre sa crêpe à Clo.
+-- trinque avec Ben, puis offre sa crêpe à Clo, qui croque dedans.
 local rbx = require("@lune/roblox")
 local Buvettes = require("../src/commun/Buvettes")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
@@ -36,7 +36,7 @@ local PLANS: { [number]: (any, any) -> () } = {
 		sim.avancer(0.5)
 		touche(sim, O, "Ben", "Accepter")
 		aller(sim, O, CREPES)
-		placer(sim, O, "Ana", -3, -5, 0)
+		placer(sim, O, "Ana", -0.4, -5, 0)
 		sim.avancer(6)
 		sim.appuyer("Ana", buvette.Comptoir.Commander)
 		touche(sim, O, "Ana", "Préparer")
@@ -57,11 +57,15 @@ local PLANS: { [number]: (any, any) -> () } = {
 	end,
 	[OFFRE] = function(sim, O)
 		placer(sim, O, "Ana", -1.7, -6, math.pi / 2)
+		placer(sim, O, "Ben", 2.4, -4.6, math.pi / 4)
 		sim.avancer(1)
 		touche(sim, O, "Ana", "Offrir")
 	end,
 	[OFFRE + 15] = function(sim, O)
 		touche(sim, O, "Clo", "Accepter")
+	end,
+	[OFFRE + 26] = function(sim, O)
+		touche(sim, O, "Clo", "Manger")
 	end,
 }
 for n = 1, 3 do
@@ -79,7 +83,7 @@ for n = 1, 3 do
 end
 
 return {
-	images = OFFRE + 34,
+	images = OFFRE + 38,
 	ips = 15,
 	largeur = 844,
 	hauteur = 390,
@@ -87,7 +91,7 @@ return {
 		aller(sim, O, POPCORN)
 		for i, nom in { "Ana", "Ben", "Clo" } do
 			sim.arriver(nom)
-			placer(sim, O, nom, i * 12 - 12, -4, math.pi)
+			placer(sim, O, nom, i * 12 - 13.6, -4, math.pi)
 		end
 		sim.avancer(1)
 		sim.appuyer("Ana", buvette.Comptoir.Commander)
@@ -105,14 +109,14 @@ return {
 			return O.viser((cadre * CFrame.new(d_ou)).Position, (cadre * CFrame.new(vers)).Position)
 		end
 		if n < PREPARE then
-			return vue(V(7, 3.6, -7), V(0, 2.2, -2)), 50
+			return vue(V(4.2, 3.7, -6.5), V(-1.2, 3.5, -2)), 48
 		elseif n < MAISON then
 			return buvette.Place1.Vue.CFrame, 55 -- la caméra du jeu
 		elseif n < TRINQUE then
-			return vue(V(-1, 2.6, -14), V(-3, 2.2, -4)), 45
+			return vue(V(-1.4, 3, -14), V(-0.7, 4.6, -4)), 45
 		elseif n < OFFRE then
-			return vue(V(0, 2.8, -15), V(0, 2, -6)), 42
+			return vue(V(0, 2.8, -15.5), V(0, 3, -6)), 42
 		end
-		return vue(V(-3.8, 2.8, -15), V(-3.8, 2, -6)), 42
+		return vue(V(-3.4, 2.8, -15.5), V(-3.4, 4, -6)), 42
 	end,
 }
