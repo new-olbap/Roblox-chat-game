@@ -26,7 +26,7 @@
 --                                              au prochain achat, au retour du joueur, ou à sim.relancerAchats("Ana")
 -- PANNES
 --   sim.magasinEnPanne = true                  ou "apres" : c'est écrit, mais l'appel échoue. sim.magasinLatence = 0.3 : secondes d'attente
---   sim.amisEnPanne = true   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.motsFiltres = { "mot à cacher" }
+--   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.motsFiltres = { "mot à cacher" }
 --
 -- CE QUI S'EST PASSÉ
 --   sim.magasin.NomDuMagasin[cle]              les valeurs gardées, à lire ou à écrire (avec une portée : sim.magasin["nom/portée"])
@@ -3612,7 +3612,14 @@ do
 		return (deA ~= nil and table.find(deA, b) ~= nil) or (deB ~= nil and table.find(deB, a) ~= nil)
 	end
 	local function estAmi(p: any, id: number): boolean
-		return sontAmis(p[1].monde.sim, p.UserId, verifierNombre(id, { nom = "IsFriendsWithAsync", type = "nombre" }))
+		local sim = p[1].monde.sim
+		verifierNombre(id, { nom = "IsFriendsWithAsync", type = "nombre" })
+		return attendreIci(sim, function()
+			if sim.amisLatence > 0 then
+				patienter(p[1].monde, sim.amisLatence)
+			end
+			return sontAmis(sim, p.UserId, id)
+		end)
 	end
 	METHODES.Player = {
 		IsFriendsWithAsync = estAmi,
@@ -4866,6 +4873,7 @@ return function(fichier: string, options: { magasin: any }?): any
 		magasinEnPanne = false,
 		magasinLatence = 0,
 		amisEnPanne = false,
+		amisLatence = 0,
 		seatPartBloque = false,
 		emissions = {},
 		sons = {},

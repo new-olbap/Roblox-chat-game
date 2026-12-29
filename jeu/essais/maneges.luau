@@ -20,7 +20,14 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 			sim.seatPartBloque = cas.bloque == true
 			local ana, ben = sim.arriver("Ana", cas.options), sim.arriver("Ben")
 			local quai = O.carte(sim.serveur).Attractions[manege].Quai
-			sim.appuyer("Ana", O.invite(sim, manege))
+			local function monter()
+				if manege == "GrandeRoue" then
+					O.monterRoue(sim, "Ana")
+				else
+					sim.appuyer("Ana", O.invite(sim, manege))
+				end
+			end
+			monter()
 			sim.avancer(12) -- en l'air
 			local siege = O.siegeDe(sim.serveur, "Ana")
 			local place = siege.CFrame
@@ -35,7 +42,7 @@ essai("descente : posé sur le quai, siège remis à sa place, on peut remonter"
 				assert(not O.siegeDe(monde, "Ana"), "le siège est libre")
 			end
 			assert((siege.CFrame.Position - place.Position).Magnitude < 1e-3, `{cas.nom} : siège à sa place`)
-			sim.appuyer("Ana", O.invite(sim, manege))
+			monter()
 			assert(O.siegeDe(sim.serveur, "Ana"), `{cas.nom} : on peut remonter`)
 			sim.avancer(1)
 			assert(O.siegeDe(ana, "Ana"), `{cas.nom} : on reste assis`)
@@ -48,8 +55,8 @@ essai("mort, départ et arrivée tardive : les places restent justes", function(
 	local sim = O.nouveau()
 	sim.arriver("Ana")
 	sim.arriver("Ben")
-	sim.appuyer("Ana", O.invite(sim, "GrandeRoue"))
-	sim.appuyer("Ben", O.invite(sim, "GrandeRoue"))
+	O.monterRoue(sim, "Ana")
+	O.monterRoue(sim, "Ben")
 	sim.avancer(1)
 	local cabine = O.siegeDe(sim.serveur, "Ana").Parent
 	local clo = sim.arriver("Clo")
@@ -61,9 +68,9 @@ essai("mort, départ et arrivée tardive : les places restent justes", function(
 	sim.partir("Ben")
 	sim.avancer(1)
 	assert(cabine:GetAttribute("Passagers") == 0, "Ben est parti")
-	sim.appuyer("Clo", O.invite(sim, "GrandeRoue"))
+	O.monterRoue(sim, "Clo")
 	sim.avancer(1)
-	assert(O.siegeDe(clo, "Clo").Parent.Name == cabine.Name, "la cabine ressert")
+	assert(O.siegeDe(clo, "Clo"), "Clo monte à son tour")
 	sim.appuyer("Clo", O.invite(sim, "Carrousel"))
 	assert(sim.messages[#sim.messages].texte == "Lève-toi d'abord.", "un joueur assis lit pourquoi rien ne se passe")
 

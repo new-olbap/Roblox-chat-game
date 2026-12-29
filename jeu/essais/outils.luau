@@ -23,6 +23,37 @@ end
 function O.invite(sim: any, manege: string): any
 	return O.carte(sim.serveur).Attractions[manege].Quai:FindFirstChildOfClass("ProximityPrompt")
 end
+-- Monte dans la grande roue : va au quai, appuie sur l'invite et choisit « rencontre » (par défaut) ou « amis ».
+-- Sans appareil (fantome, sansAnimations), il n'y a pas de fenêtre : le choix part directement au serveur.
+function O.monterRoue(sim: any, nom: string, choix: string?)
+	local client, quai = sim.clientDe[nom], O.carte(sim.serveur).Attractions.GrandeRoue.Quai
+	O.corps(client or sim.serveur, nom).CFrame = quai.CFrame + V(0, 4, 0)
+	if client then
+		sim.avancer(0.2)
+	end
+	sim.appuyer(nom, O.invite(sim, "GrandeRoue"))
+	sim.avancer(0.15)
+	local bouton = client and O.bouton(client, if choix == "amis" then "Avec mes amis" else "Rencontrer quelqu'un")
+	if bouton then
+		sim.toucher(nom, bouton)
+	else
+		O.envoyer(sim, nom, "RoueChoix", choix or "rencontre")
+	end
+	sim.avancer(0.4)
+end
+-- Un message envoyé au serveur sans passer par l'écran : un joueur sans appareil, ou un tricheur.
+function O.envoyer(sim: any, nom: string, ...: any)
+	sim.serveur.tirer(sim.serveur.jeu.ReplicatedStorage.Reseau.Action, "OnServerEvent", sim.serveur.parCle["joueur:" .. nom], ...)
+end
+-- Le dernier message reçu par ce joueur.
+function O.dernierMessage(sim: any, nom: string): string
+	for i = #sim.messages, 1, -1 do
+		if sim.messages[i].joueur == nom then
+			return sim.messages[i].texte
+		end
+	end
+	return ""
+end
 function O.corps(monde: any, nom: string): any
 	return monde.parCle["perso:" .. nom].HumanoidRootPart
 end

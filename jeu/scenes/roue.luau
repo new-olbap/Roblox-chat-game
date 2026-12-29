@@ -1,39 +1,46 @@
--- La grande roue vue de trois endroits, sans menus : depuis la place, tout près des ampoules, puis devant la cabine d'Ana et Ben.
--- Les trois plans montrent le même moment : le feu d'artifice part quand la cabine arrive en haut, au bout de 3 s.
-local V = require("@lune/roblox").Vector3.new
-local PAREIL = 840 -- s : un nombre entier de tours de roue (70 s), de vagues de lumière (3 s) et de balancements (8 s)
-local depart: number, cabine: any
+-- 10 secondes à bord, sur le téléphone d'Ana, avec Ben en face : une nouvelle question, l'arrivée en haut, l'arrêt et le feu d'artifice.
+local rbx = require("@lune/roblox")
+local Roue = require("../src/commun/Roue")
+local V = rbx.Vector3.new
+local AVANT = 4.5 -- secondes avant l'arrêt en haut, à la première image
+
+local function monter(sim, O, nom)
+	O.corps(sim.clientDe[nom], nom).CFrame = O.carte(sim.serveur).Attractions.GrandeRoue.Quai.CFrame + V(0, 4, 0)
+	sim.avancer(0.2)
+	sim.appuyer(nom, O.invite(sim, "GrandeRoue"))
+	sim.avancer(0.2)
+	sim.toucher(nom, O.bouton(sim.clientDe[nom], "Rencontrer quelqu'un"))
+	sim.avancer(0.5)
+end
 
 return {
-	images = 320,
+	images = 200,
 	ips = 20,
-	largeur = 960,
-	hauteur = 540,
-	sansInterface = true,
+	largeur = 844,
+	hauteur = 390,
 	debut = function(sim, O)
-		sim.heure = math.floor(sim.heure / 70) * 70 + PAREIL + 11 -- la première cabine sera en haut au bout de 3 s
-		for _, nom in { "Ana", "Ben", "Clo" } do
-			sim.arriver(nom)
-		end
-		sim.appuyer("Ana", O.invite(sim, "GrandeRoue"))
-		sim.appuyer("Ben", O.invite(sim, "GrandeRoue"))
-		sim.avancer(0.5)
-		depart = sim.heure
-		cabine = sim.serveur.double(O.siegeDe(sim.serveur, "Ana").Parent, sim.clientDe.Clo)
-		return "Clo" -- debout sur la place
+		sim.arriver("Ana")
+		sim.arriver("Ben")
+		monter(sim, O, "Ana")
+		monter(sim, O, "Ben")
+		sim.avancer(4) -- les messages d'accueil s'en vont
+		local roue = O.carte(sim.serveur).Attractions.GrandeRoue
+		O.siegeDe(sim.serveur, "Ana").Parent:SetAttribute("Question", 1)
+		sim.heure = Roue.arrive(Roue.lire(roue:GetAttribute("Horaire"))) - AVANT
+		return "Ana"
 	end,
-	chaque = function(sim, _, n)
-		if n == 151 or n == 211 then
-			sim.heure = depart + (if n == 151 then PAREIL else 2 * PAREIL)
+	chaque = function(sim, O, n)
+		if n == 40 then
+			sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Autre question"))
 		end
 	end,
-	camera = function(_, O, n)
-		if n <= 150 then
-			return O.viser(V(26, 24, 8), V(0, 50, -86)), 56.1 -- objectif de 19 mm
-		elseif n <= 210 then
-			return O.viser(V(27, 60, -38), V(17, 63, -86)), 45.7 -- 24 mm
+	-- On s'approche de la cabine qui monte, puis on entre : Ben et Ana face à face, et le feu d'artifice au-dessus de la fête.
+	camera = function(sim, O, n)
+		local function tete(nom)
+			return sim.clientDe.Ana.parCle["perso:" .. nom].Head.Position
 		end
-		local p = cabine.Pivot.Position
-		return O.viser(p + V(12.6, -3, 3.4), p + V(0, -2.4, -0.7)), 39.8 -- 28 mm
+		local milieu = tete("Ana"):Lerp(tete("Ben"), 0.5)
+		local t = math.min(n / 20 / 5.5, 1)
+		return O.viser(milieu + V(-3, 1.2, -13):Lerp(V(0, 0.2, -4.4), t * t * (3 - 2 * t)), milieu + V(0, 0.2, 0)), 70
 	end,
 }

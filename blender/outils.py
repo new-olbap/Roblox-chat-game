@@ -338,6 +338,7 @@ def vue(nom, oeil, cible, focale=24):
 
 
 def lampe(x, y, z, couleur, puissance, taille=6):
+    """Éclaire vers le bas, pour les aperçus. taille = 0 : de tous les côtés, comme un PointLight."""
     LAMPES.append((x, y, z, couleur, puissance, taille))
 
 

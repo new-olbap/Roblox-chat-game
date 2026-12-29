@@ -9,13 +9,13 @@ def RoueTourne(m):
         m.anneau("Rose", 34, 0.55, T(0, 0, d), 72)
         m.anneau("RoseN", 34.7, 0.24, T(0, 0, d * 1.06), 72, 6)
         m.anneau("VioletN", 24, 0.34, T(0, 0, d), 60, 6)
-        m.anneau("Blanc", 32, 0.24, T(0, 0, d), 60, 6)
-        for i in range(24):
-            a = i * pi / 12
+        m.anneau("Blanc", 36, 0.24, T(0, 0, d), 60, 6)
+        for i in range(24):  # aucun rayon ni croisillon à hauteur des yeux d'une cabine arrêtée en haut : la vue reste libre
+            a = (i + 0.5) * pi / 12
             u = lambda r, b=a: (r * cos(b), r * sin(b), d)
             m.tube("Blanc" if i % 2 else "Cyan", [u(2.4), u(34)], 0.26, seg=6)
-            m.tube("Blanc", [u(32), u(34, a + pi / 24)], 0.16, seg=5)
-            m.tube("Blanc", [u(34, a + pi / 24), u(32, a + pi / 12)], 0.16, seg=5)
+            m.tube("Blanc", [u(34), u(36, a + pi / 24)], 0.16, seg=5)
+            m.tube("Blanc", [u(36, a + pi / 24), u(34, a + pi / 12)], 0.16, seg=5)
         s = 1 if d > 0 else -1
         M = T(0, 0, d) @ RX(s * pi / 2)
         m.tour(["Rose", "Blanc"], [(6.4, -0.1), (6.2, 0.5), (3.2, 1.1)], M, 24)
@@ -67,19 +67,21 @@ def RoueSupport(m):
 def Cabine(m):
     m.tube("Dore", [(0, 0, -5.4), (0, 0, 5.4)], 0.34, seg=10)
     for z in (-3.7, 3.7):
-        m.tube("Blanc", courbe((0, 0, z), (4.4, -0.6, z * 0.9), (3.7, -5, z * 0.72), 8), 0.18, seg=6)
-        m.tube("Blanc", courbe((0, 0, z), (-4.4, -0.6, z * 0.9), (-3.7, -5, z * 0.72), 8), 0.18, seg=6)
+        m.tube("Dore", [(0, 0, z), (0, 1.5, z * 0.95)], 0.24, seg=8)
+        for s in (-1, 1):
+            m.tube("Blanc", courbe((s * 3.5, 0.75, z * 0.8), (s * 4.7, -2, z * 0.86), (s * 3.7, -5, z * 0.72), 8), 0.18, seg=6)
     m.tour(["Var", "Var", "Blanc"], [(3.2, -7), (4, -6.4), (4.55, -5.2), (4.75, -4), (4.8, -3.4)], seg=24)
     m.tour("Var", [(4.5, -3.5), (4.2, -5), (3.7, -6.1), (0, -6.15)][::-1], E(1, 1, 1), 24)
     m.tour("Dore", [(4.55, -3.6), (4.95, -3.55), (5, -3.3), (4.8, -3.15), (4.5, -3.2)], seg=28)
     m.tour("VarN", [(4.62, -5.1), (4.76, -4.95), (4.72, -4.75)], seg=28)
     m.tour("Dore", [(0, -7.8), (0.5, -7.5), (0.8, -7.1), (3.25, -6.95)], seg=20)
-    m.tour(["Var", "Blanc"], [(5.3, -0.9), (4.6, -0.1), (3, 0.7), (1.2, 1.25), (0, 1.45)], seg=24)
-    m.tour(["Var", "Blanc"], [(0, 1.2), (3, 0.45), (5.2, -1.05), (5.3, -0.9)], seg=24)
-    m.tour("Dore", [(5.25, -1.1), (5.45, -0.95), (5.25, -0.75)], seg=24)
-    m.boule("JauneN", 0.5, T(0, 1.85, 0))
+    toit = T(0, 1.4, 0)  # assis, on a les yeux à -1,5 : le bord du toit et ses ampoules restent au-dessus de l'horizon
+    m.tour(["Var", "Blanc"], [(5.3, -0.9), (4.6, -0.1), (3, 0.7), (1.2, 1.25), (0, 1.45)], toit, 24)
+    m.tour(["Var", "Blanc"], [(0, 1.2), (3, 0.45), (5.2, -1.05), (5.3, -0.9)], toit, 24)
+    m.tour("Dore", [(5.25, -1.1), (5.45, -0.95), (5.25, -0.75)], toit, 24)
+    m.boule("JauneN", 0.5, toit @ T(0, 1.85, 0))
     for a, x, z in cercle(12, 5.3):
-        m.boule("JauneN", 0.24, T(x, -1.3, z), 8, 6)
+        m.boule("JauneN", 0.24, toit @ T(x, -1.3, z), 8, 6)
     for s in (-1, 1):
         m.boite("Creme", 1.9, 0.55, 5.4, T(s * 2.55, -5.25, 0), 0.22, 3)
         m.boite("Creme", 0.5, 1.7, 5.2, T(s * 3.6, -4.2, 0) @ RZ(-s * 0.12), 0.2, 3)
@@ -87,3 +89,4 @@ def Cabine(m):
 
 vue("roue", (26, 14, -34), (0, 34, -86), 22)
 lampe(0, 30, -66, (1, 0.5, 0.8), 22000, 20)
+lampe(0, 75, -86, (1, 0.88, 0.7), 420, 0)  # la cabine du haut : dans le jeu, chaque passager a sa lumière

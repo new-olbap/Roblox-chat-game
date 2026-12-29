@@ -84,8 +84,9 @@ def monter(poses, modeles):
     lune.data.angle = 0.1
     lune.rotation_euler = (0.7, 0.25, 0.5)
     for x, y, z, couleur, puissance, taille in LAMPES:
-        o = eclairer("AREA", puissance, couleur)
-        o.data.size = taille
+        o = eclairer("AREA" if taille else "POINT", puissance, couleur)
+        if taille:
+            o.data.size = taille
         o.location = CC @ V((x, y, z))
 
     S.collection.objects.link(CAMERA)

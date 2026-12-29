@@ -25,7 +25,7 @@ function Demande.poser(texte: string, choix: { Choix }, duree: number): () -> ()
 			if c.action then
 				c.action()
 			end
-		end, { LayoutOrder = i, Size = UDim2.fromOffset(145, 48) }) -- à deux, ils ne touchent pas le bouton de saut du plus petit téléphone
+		end, { LayoutOrder = i, Size = UDim2.fromOffset(140, 48) }) -- plus larges, deux boutons toucheraient le saut sur un petit téléphone
 	end
 	rangee.Visible = true
 	if Interface.occupee() then
