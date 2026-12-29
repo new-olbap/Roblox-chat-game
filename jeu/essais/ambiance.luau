@@ -284,7 +284,7 @@ essai("annonces : 20 secondes avant et au début, jamais pendant une activité o
 	local sim = O.nouveau()
 	sim.pas = 1 / 30
 	local ana, ben, clo = sim.arriver("Ana"), sim.arriver("Ben"), sim.arriver("Clo")
-	sim.appuyer("Ben", O.invite(sim, "GrandeRoue"))
+	O.monterRoue(sim, "Ben")
 	local fiche = sim.serveur.parCle["joueur:Clo"]
 	fiche:SetAttribute("Activite", "Essai")
 	sim.avancer(6) -- les messages de la roue s'effacent
