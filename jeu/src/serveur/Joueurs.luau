@@ -65,7 +65,7 @@ end
 
 -- Enregistre une dernière fois et rend le verrou. PlayerRemoving et la fermeture du serveur se croisent : une seule passe.
 local function partir(player: Player)
-	Noyau.quitter(player) -- d'abord : une partie de tir en cours rend ses pièces ou donne ses tickets
+	task.spawn(Noyau.quitter, player) -- d'abord : une partie de tir en cours rend ses pièces ou donne ses tickets. À part : une erreur là-bas n'empêche pas de sauver
 	local d = donnees[player]
 	if not d then
 		return
@@ -176,19 +176,24 @@ function Joueurs.appliquer(player: Player)
 	end
 end
 
--- Demande à Roblox quels pass il possède : à chaque apparition et après un achat, car un essai gratuit finit, et Roblox peut ne pas répondre une fois.
-function Joueurs.verifierPass(player: Player)
-	for _, pass in Config.PASS do
-		if pass.id ~= 0 then
-			local ok, a = pcall(function()
-				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
-			end)
-			if ok then
+-- Demande à Roblox s'il a ce pass : à chaque apparition, car un essai gratuit finit, et après un achat.
+-- Pas de réponse : on redemande, sinon il perdrait ce qu'il a payé pendant toute sa visite.
+function Joueurs.verifierPass(player: Player, pass: { id: number, cle: string }): boolean
+	while player.Parent do
+		local ok, a = pcall(function()
+			return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
+		end)
+		if ok then
+			if (player:GetAttribute("Pass_" .. pass.cle) == true) ~= a then
 				player:SetAttribute("Pass_" .. pass.cle, a)
+				publier(player)
+				Joueurs.appliquer(player)
 			end
+			return a
 		end
+		task.wait(30)
 	end
-	publier(player)
+	return false
 end
 
 local function surPersonnage(player: Player, perso: Model)
@@ -200,8 +205,12 @@ local function surPersonnage(player: Player, perso: Model)
 		task.wait(0.2)
 	end
 	if player.Character == perso then
-		Joueurs.verifierPass(player)
 		Joueurs.appliquer(player)
+		for _, pass in Config.PASS do
+			if pass.id ~= 0 then
+				task.spawn(Joueurs.verifierPass, player, pass)
+			end
+		end
 	end
 end
 

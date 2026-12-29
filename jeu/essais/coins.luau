@@ -297,6 +297,11 @@ essai("le vent et les lucioles : doux, près du joueur seulement, coupés en ré
 			bouge[luciole] = true
 		end
 	end)
+	for _, coin in coins:GetChildren() do
+		for _, piece in coin.Flore:GetChildren() do
+			assert(not piece.CastShadow, "pas d'ombre sur ce qui bouge au vent")
+		end
+	end
 	local n = 0
 	for piece, oui in bouge do
 		assert(oui, piece.Name .. " ne bouge jamais")

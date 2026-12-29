@@ -315,7 +315,7 @@ bouton.InputBegan:Connect(function(entree)
 	end
 end)
 Interface.ecouter(function(entree, prise)
-	-- A et Espace sont toujours « prises » : ce sont aussi les touches du saut. On ne les refuse qu'à celui qui écrit.
+	-- A est toujours « prise » : c'est aussi la touche du saut. On ne refuse ces touches qu'à celui qui écrit.
 	if UserInputService:GetFocusedTextBox() then
 		return
 	elseif TOUCHES[entree.KeyCode] or (DOIGTS[entree.UserInputType] and not prise) then

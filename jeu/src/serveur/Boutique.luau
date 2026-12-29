@@ -54,12 +54,9 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 		return
 	end
 	for _, pass in Config.PASS do
-		if pass.id == passId and passId ~= 0 then
-			Joueurs.verifierPass(player) -- on redemande à Roblox : un tricheur pourrait inventer ce message-ci
-			if player:GetAttribute("Pass_" .. pass.cle) then
-				Joueurs.appliquer(player)
-				Noyau.notifier(player, `Merci ! {pass.nom} est activé.`)
-			end
+		-- On redemande à Roblox : un tricheur pourrait inventer ce message-ci.
+		if pass.id == passId and passId ~= 0 and Joueurs.verifierPass(player, pass) then
+			Noyau.notifier(player, `Merci ! {pass.nom} est activé.`)
 		end
 	end
 end)

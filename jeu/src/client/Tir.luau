@@ -394,7 +394,7 @@ local sticks: { [Enum.KeyCode]: Vector2 } = {}
 Interface.ecouter(function(entree, prise)
 	local l, t = moi, Workspace:GetServerTimeNow()
 	local place, touche = Vector2.new(entree.Position.X, entree.Position.Y), entree.KeyCode
-	-- A et Espace sont toujours « prises » : ce sont aussi les touches du saut. On ne les refuse qu'à celui qui écrit.
+	-- A est toujours « prise » : c'est aussi la touche du saut. On ne refuse ces touches qu'à celui qui écrit.
 	local saut = touche == Enum.KeyCode.ButtonA or touche == Enum.KeyCode.Space
 	if not l or (prise and not saut) or UserInputService:GetFocusedTextBox() or not enJeu(t) then
 		return

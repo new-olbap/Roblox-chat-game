@@ -82,7 +82,7 @@ return function()
 		copie.CanCollide = false
 		copie.CanTouch = false
 		copie.CanQuery = base == "Disque" or base == "Coeur"
-		copie.CastShadow = not (neon or copie.Name:match("^Immeuble") or copie.Name:match("^Touffe")) -- ni au loin, ni sur l'herbe qui bouge
+		copie.CastShadow = not (neon or copie.Name:match("^Immeuble"))
 		copie.Color = Color3.fromHex(if base == "Var" then couleur else COULEURS[base])
 		copie.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		copie.Size = gabarit.taille * ech

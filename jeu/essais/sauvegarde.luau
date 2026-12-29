@@ -94,7 +94,7 @@ essai("panne à l'arrivée : la vraie partie revient dès que Roblox répond, et
 	return nil
 end)
 
-essai("Game Pass : une panne se répare à la réapparition, et un achat inventé ne donne rien", function()
+essai("Game Pass : redemandé tant que Roblox ne répond pas, retiré quand l'essai gratuit finit, et un achat inventé ne donne rien", function()
 	local sim = O.nouveau()
 	sim.pas = 0.1
 	local Config = sim.serveur.require(sim.serveur.jeu:GetService("ReplicatedStorage").Commun.Config)
@@ -112,17 +112,18 @@ essai("Game Pass : une panne se répare à la réapparition, et un achat invent�
 	sim.avancer(2)
 	assert(vitesse() == Config.VITESSE.normale, "Roblox ne répond pas : pas d'avantage")
 	sim.passEnPanne = false
-	sim.reapparaitre("Ana")
-	sim.avancer(2)
-	assert(vitesse() == Config.VITESSE.rapide, "redemandé à la réapparition")
+	sim.avancer(30)
+	assert(vitesse() == Config.VITESSE.rapide, "redemandé tout seul")
 	sim.passEnPanne = true
 	sim.reapparaitre("Ana")
 	sim.avancer(2)
 	assert(vitesse() == Config.VITESSE.rapide, "une panne ne retire pas ce qui est déjà vérifié")
 
 	sim.passEnPanne, sim.passDe[11] = false, {}
+	sim.avancer(30) -- le temps que la demande en panne finisse
 	sim.reapparaitre("Ana")
 	sim.avancer(2)
+	assert(vitesse() == Config.VITESSE.normale, "essai gratuit fini")
 	achat(201)
 	assert(vitesse() == Config.VITESSE.normale and not O.dernierMessage(sim, "Ana"):match("Merci"), "un achat inventé ne donne rien")
 	sim.passDe[11] = { 201 }

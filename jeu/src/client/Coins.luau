@@ -65,6 +65,7 @@ end
 local function animer(coin: Instance)
 	local plantes: { { part: BasePart, pied: CFrame, reste: CFrame, rang: number } } = {}
 	for _, part in coin.Flore:GetChildren() do
+		part.CastShadow = false -- une ombre qui bouge coûte cher sur un téléphone
 		local pied = CFrame.new(part.Position * Vector3.new(1, 0, 1))
 		table.insert(plantes, { part = part, pied = pied, reste = pied:ToObjectSpace(part.CFrame), rang = pied.Position:Dot(VENT) / VAGUE })
 	end
