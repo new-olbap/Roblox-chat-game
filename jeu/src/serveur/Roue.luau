@@ -80,24 +80,32 @@ local function peutMonter(player: Player): boolean
 end
 
 -- Ses amis parmi ceux qui ont choisi « Avec mes amis », et vrai si Roblox n'a pas su répondre pour l'un d'eux.
--- Toutes les questions partent en même temps : l'une après l'autre, ce serait long. Roblox garde lui-même les réponses.
+-- Les questions partent toutes en même temps : l'une après l'autre, ce serait long. Roblox garde lui-même les réponses.
 local function sesAmis(player: Player): ({ [Player]: boolean }, boolean)
 	local amis: { [Player]: boolean }, attendues, panne = {}, 0, false
-	for _, cabine in cabines do
-		for _, autre in if cabine.mode == "amis" then passagers(cabine) else {} do
-			attendues += 1
-			task.spawn(function()
-				local ok, reponse = pcall(player.IsFriendsWithAsync, player, autre.UserId)
-				amis[autre] = ok and reponse
-				panne = panne or not ok
-				attendues -= 1
-			end)
-		end
-	end
 	local limite = os.clock() + 3
-	while attendues > 0 and os.clock() < limite do
-		task.wait()
-	end
+	repeat -- un ami a pu s'asseoir pendant l'attente : on redemande pour les nouveaux
+		local nouveaux = false
+		for _, cabine in cabines do
+			for _, autre in if cabine.mode == "amis" then passagers(cabine) else {} do
+				if amis[autre] ~= nil then
+					continue
+				end
+				amis[autre] = false
+				nouveaux = true
+				attendues += 1
+				task.spawn(function()
+					local ok, reponse = pcall(player.IsFriendsWithAsync, player, autre.UserId)
+					amis[autre] = ok and reponse
+					panne = panne or not ok
+					attendues -= 1
+				end)
+			end
+		end
+		while attendues > 0 and os.clock() < limite do
+			task.wait()
+		end
+	until not nouveaux or attendues > 0
 	return amis, panne or attendues > 0
 end
 
@@ -156,10 +164,11 @@ Noyau.ecouter("RoueChoix", function(player, mode)
 			Noyau.notifier(autre, `{player.DisplayName} monte avec toi. Dis-lui bonjour !`)
 		end
 	end
+	local dernier = table.remove(noms)
 	Noyau.notifier(
 		player,
-		if #noms > 0
-			then `Tu montes avec {table.concat(noms, " et ")}. Dis bonjour !`
+		if dernier
+			then `Tu montes avec {if #noms > 0 then table.concat(noms, ", ") .. " et " else ""}{dernier}. Dis bonjour !`
 			elseif panne then "Roblox ne trouve pas tes amis pour l'instant. Bon voyage quand même !"
 			elseif mode == "amis" then "Cabine réservée : dis à tes amis de choisir « Avec mes amis » !"
 			else "Personne pour l'instant, mais on peut te rejoindre à tout moment !",

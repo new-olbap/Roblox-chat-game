@@ -130,8 +130,10 @@ local cabine: Instance? = nil -- celle où l'on est assis
 local suivi: RBXScriptConnection? = nil
 local vuEnHaut = false
 local function ranger() end -- retire « Encore un tour ? »
--- Pour se parler, il faut voir les visages. Une seule lumière, dans sa cabine à soi : douze qui bougent coûteraient cher.
-local lampe = Interface.creer("PointLight", nil, { Color = Color3.fromRGB(255, 224, 178), Range = 10, Brightness = 1.2 })
+-- Pour se parler, il faut voir les visages : une lumière entre les passagers, à hauteur des yeux.
+-- Seulement dans sa cabine à soi : douze qui bougent coûteraient cher.
+local lampe = Interface.creer("Attachment", nil, { Position = Vector3.new(0, -2, 0) })
+Interface.creer("PointLight", lampe, { Color = Color3.fromRGB(255, 224, 178), Range = 10, Brightness = 1.5 })
 
 local bandeau = Interface.bandeau(10)
 local loupe = Interface.creer("UIScale", bandeau)
