@@ -2,6 +2,7 @@ local rbx = require("@lune/roblox")
 local O = require("./outils")
 local CFrame, V, TOUR = rbx.CFrame, rbx.Vector3.new, 2 * math.pi
 
+O.attendre("Sauvegarde ratée") -- les pannes de ce fichier sont voulues
 local essais = {}
 local function essai(nom: string, f: () -> string?)
 	table.insert(essais, { nom, f })

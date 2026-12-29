@@ -3,6 +3,7 @@ local rbx = require("@lune/roblox")
 local O = require("./outils")
 local Enum = rbx.Enum
 
+O.attendre("Sauvegarde ratée") -- les pannes de ce fichier sont voulues
 local essais = {}
 local function essai(nom: string, f: () -> string?)
 	table.insert(essais, { nom, f })

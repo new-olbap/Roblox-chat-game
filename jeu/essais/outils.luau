@@ -4,8 +4,16 @@ local creerSim = require("../simulateur")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
 
 local O = { fichier = "FeteForaine.rbxl" } :: any
+local attendus = { "panne simulée" } -- une panne demandée par l'essai n'est pas une surprise
+-- Un avertissement du jeu (warn, attente sans fin…) fait échouer l'essai en cours, sauf s'il contient un texte annoncé ici.
+-- L'annonce vaut pour tout le fichier d'essais.
+function O.attendre(texte: string)
+	table.insert(attendus, texte)
+end
+-- options : { magasin = autre.magasin } pour un deuxième serveur qui lit les mêmes sauvegardes.
 function O.nouveau(options: any): any
 	local sim = creerSim(O.fichier, options)
+	sim.attendus = attendus
 	sim.demarrer()
 	return sim
 end
@@ -21,6 +29,24 @@ end
 function O.siegeDe(monde: any, nom: string): any
 	return monde.assisSur[monde.parCle["humanoid:" .. nom]]
 end
+-- Fait marcher le joueur tout droit jusqu'à ce point, à la vitesse de son personnage. Faux s'il reste bloqué (assis, ancré, mort).
+function O.marcher(sim: any, nom: string, position: any): boolean
+	local monde = sim.clientDe[nom] or sim.serveur
+	local humanoid, arrive = monde.parCle["humanoid:" .. nom], nil
+	local lien = humanoid.MoveToFinished:Connect(function(ok)
+		arrive = ok
+	end)
+	repeat -- Roblox abandonne au bout de 8 s : on relance tant que le joueur avance
+		local depuis, limite = O.corps(monde, nom).Position, sim.heure + 9
+		arrive = nil
+		humanoid:MoveTo(position)
+		while arrive == nil and sim.heure < limite do
+			sim.avancer(sim.pas)
+		end
+	until arrive or humanoid.Parent == nil or (O.corps(monde, nom).Position - depuis).Magnitude < 1
+	lien:Disconnect()
+	return arrive == true
+end
 function O.donner(sim: any, nom: string, attribut: string): any
 	return sim.serveur.parCle["joueur:" .. nom]:GetAttribute(attribut)
 end
@@ -32,6 +58,37 @@ function O.menu(client: any): { [string]: any }
 		end
 	end
 	return t
+end
+function O.visible(objet: any): boolean -- lui et tous ses parents, sur l'écran du joueur
+	return objet[1].monde.cachePar(objet) == nil
+end
+-- La fenêtre ouverte et ses textes visibles : local cadre, textes = O.fenetre(ana). nil si aucune n'est ouverte.
+function O.fenetre(client: any): (any, { [string]: any }?)
+	for _, cadre in client.joueur.PlayerGui.Fete:GetChildren() do
+		if cadre:FindFirstChildOfClass("ScrollingFrame") and O.visible(cadre) then
+			local textes = {}
+			for _, objet in cadre:GetDescendants() do
+				if (objet:IsA("TextButton") or objet:IsA("TextLabel") or objet:IsA("TextBox")) and O.visible(objet) then
+					textes[objet.Text] = objet
+				end
+			end
+			return cadre, textes
+		end
+	end
+	return nil
+end
+-- Le bouton visible qui porte ce texte, ou à défaut qui le contient : sim.toucher("Ana", O.bouton(ana, "Réglages")). nil s'il n'y en a pas.
+function O.bouton(client: any, texte: string): any
+	local contient = nil
+	for _, objet in client.joueur.PlayerGui:GetDescendants() do
+		if objet:IsA("TextButton") and O.visible(objet) then
+			if objet.Text == texte then
+				return objet
+			end
+			contient = contient or (objet.Text:find(texte, 1, true) and objet)
+		end
+	end
+	return contient or nil
 end
 function O.emissions(sim: any, client: any): { any }
 	local t = {}
