@@ -222,7 +222,7 @@ function Interface.pancarte(parent: Instance, contenu: string, props: Props?): T
 		BackgroundTransparency = 0,
 	})
 	Interface.entourer(pancarte)
-	creer("UISizeConstraint", pancarte, { MaxSize = Vector2.new(440, 90) })
+	creer("UISizeConstraint", pancarte, { MaxSize = Vector2.new(340, 90) }) -- plus large, elle toucherait le menu sur un petit téléphone
 	creer("UIPadding", pancarte, {
 		PaddingTop = UDim.new(0, 10),
 		PaddingBottom = UDim.new(0, 10),
