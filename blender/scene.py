@@ -1,0 +1,106 @@
+"""La fête de nuit, modèles posés et éclairés. Sert aux aperçus (modeles.py) et aux films (film.py)."""
+
+from outils import *
+
+INV = CC.inverted()  # Blender -> Roblox
+S = bpy.context.scene
+CAMERA = bpy.data.objects.new("c", bpy.data.cameras.new("c"))
+CAMERA.data.clip_end = 2000
+decor = bpy.data.collections.new("Carte")
+gabarits = {}  # { modèle: [(couleur, maillage)…] }
+teintes = {}
+
+
+def cadre(c):
+    """12 nombres de CFrame:GetComponents() -> matrice."""
+    return Matrix(((c[3], c[4], c[5], c[0]), (c[6], c[7], c[8], c[1]), (c[9], c[10], c[11], c[2]), (0, 0, 0, 1)))
+
+
+def ajouter(maillage, M=I):
+    """Un objet de plus dans le décor. M : sa place, dans le repère Roblox."""
+    o = bpy.data.objects.new(maillage.name, maillage)
+    o.matrix_world = CC @ M @ INV
+    decor.objects.link(o)
+    return o
+
+
+def poser(nom, M, couleur):
+    """Pose un modèle entier et rend ses objets. couleur : celle des pièces « Var »."""
+    objets = []
+    for k, me in gabarits[nom]:
+        cle = nom, k, couleur if k.startswith("Var") else ""
+        if cle not in teintes:
+            teintes[cle] = me
+            if cle[2]:
+                teintes[cle] = me.copy()
+                teintes[cle].materials[0] = style(k, couleur)
+        objets.append(ajouter(teintes[cle], M))
+    return objets
+
+
+def monter(poses, modeles):
+    """Installe toute la carte, le ciel et les lumières."""
+    gabarits.update(modeles)
+    for c in S.collection.children:  # les modèles rangés dans leurs cases ne se voient pas
+        c.hide_render = True
+    for o in S.collection.objects:
+        o.hide_render = True
+    S.collection.children.link(decor)
+    for nom, chemin, c, couleur, echelle in poses["poses"]:
+        if chemin:
+            poser(nom, cadre(c) @ E(echelle), couleur.upper() or "FFFFFF")
+    b = bmesh.new()
+    bmesh.ops.create_cube(b, size=1)
+    sol = bpy.data.meshes.new("Sol")
+    b.to_mesh(sol)
+    b.free()
+    sol.transform(CC @ T(0, -0.06, 0) @ E(900, 0.1, 900))
+    sol.materials.append(materiau("2C2760", False))
+    ajouter(sol)
+
+    # Ciel : violet à l'horizon, presque noir au-dessus
+    S.world = bpy.data.worlds.new("Nuit")
+    S.world.use_nodes = True
+    noeuds, liens = S.world.node_tree.nodes, S.world.node_tree.links
+    direction, hauteur, degrade = noeuds.new("ShaderNodeTexCoord"), noeuds.new("ShaderNodeSeparateXYZ"), noeuds.new("ShaderNodeValToRGB")
+    fond = noeuds["Background"]
+    liens.new(direction.outputs["Generated"], hauteur.inputs[0])
+    liens.new(hauteur.outputs[2], degrade.inputs[0])
+    liens.new(degrade.outputs[0], fond.inputs[0])
+    fond.inputs[1].default_value = 0.85
+    bas, haut = degrade.color_ramp.elements
+    bas.color = (0.33, 0.06, 0.36, 1)
+    haut.color = (0.01, 0.01, 0.06, 1)
+    haut.position = 0.55
+
+    def eclairer(genre, puissance, couleur):
+        o = bpy.data.objects.new(genre, bpy.data.lights.new(genre, genre))
+        o.data.energy = puissance
+        o.data.color = couleur
+        S.collection.objects.link(o)
+        return o
+
+    lune = eclairer("SUN", 1.1, (0.7, 0.75, 1))
+    lune.data.angle = 0.1
+    lune.rotation_euler = (0.7, 0.25, 0.5)
+    for x, y, z, couleur, puissance, taille in LAMPES:
+        o = eclairer("AREA", puissance, couleur)
+        o.data.size = taille
+        o.location = CC @ V((x, y, z))
+
+    S.collection.objects.link(CAMERA)
+    S.camera = CAMERA
+    bpy.ops.preferences.addon_enable(module="cycles")
+    S.render.engine = "CYCLES"
+    S.cycles.samples = 40
+    S.cycles.use_denoising = True
+    S.cycles.max_bounces = 4
+    S.view_settings.view_transform = "AgX"
+    S.view_settings.look = "AgX - Punchy"
+    S.view_settings.exposure = 0.55
+    S.render.use_stamp_filename = False  # sinon le chemin du dossier est écrit dans chaque image
+
+
+def photo(fichier):
+    S.render.filepath = fichier
+    bpy.ops.render.render(write_still=True)
