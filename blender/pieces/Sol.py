@@ -39,13 +39,13 @@ def Place(m):
 
 @modele
 def Cloture(m):
-    m.tour("Violet", [(0.75, 0), (0.75, 0.4), (0.4, 0.7), (0.34, 5.4), (0.6, 5.7), (0.3, 6.1)], seg=8)
-    m.boule("VarN", 0.55, T(0, 6.6, 0), 8, 6)
+    m.tour("Violet", [(0.75, 0), (0.75, 0.4), (0.4, 0.7), (0.34, 5.4), (0.6, 5.7), (0.3, 6.1)], seg=7)
+    m.boule("VarN", 0.55, T(0, 6.6, 0), 7, 5)
     m.tube("RoseN", [(i * 1.3, 4.9 - sin(i * pi / 8) * 0.7, 0) for i in range(9)], 0.13, seg=4)
     m.tube("Blanc", [(0, 1.6, 0), (10.4, 1.6, 0)], 0.13, seg=4)
     for i in range(1, 8):
         m.tube("Blanc", [(i * 1.3, 0.2, 0), (i * 1.3, 3.4 - sin(i * pi / 8) * 0.8, 0)], [0.1, 0.13], seg=4)
-        m.boule("Dore", 0.2, T(i * 1.3, 3.5 - sin(i * pi / 8) * 0.8, 0), 5, 4)
+        m.boule("Dore", 0.2, T(i * 1.3, 3.5 - sin(i * pi / 8) * 0.8, 0), 4, 3)  # 96 panneaux : chaque triangle compte
 
 
 def immeuble(m, h, w, d, genre):
