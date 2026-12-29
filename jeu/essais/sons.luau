@@ -13,6 +13,8 @@ local function verifier(client: any, musique: number, sons: number, quoi: string
 	local m, s = service.Musique.Volume, service.Sons.Volume
 	assert(math.abs(m - musique) < 0.001 and math.abs(s - sons) < 0.001, `{quoi} : musique {m}, sons {s}`)
 end
+-- Le volume met 0,2 s à baisser et 1 s à remonter.
+local BAISSE, REMONTE = 0.4, 1.2
 local function placer(sim: any, nom: string, x: number)
 	O.corps(sim.clientDe[nom], nom).CFrame = CFrame.new(x, 3, 36)
 end
@@ -42,33 +44,33 @@ essai("la musique et les sons baissent quand un voisin parle, et remontent 1,5 s
 	sim.arriver("Ben", { micro = true })
 	placer(sim, "Ana", 0)
 	placer(sim, "Ben", 19)
-	sim.avancer(1)
+	sim.avancer(REMONTE)
 	verifier(ana, 1, 1, "silence")
 	sim.parler("Ben", 0.004)
-	sim.avancer(1)
+	sim.avancer(BAISSE)
 	verifier(ana, 1, 1, "un souffle dans le micro ne suffit pas")
 	sim.parler("Ben", 0.04)
-	sim.avancer(0.3)
+	sim.avancer(BAISSE)
 	verifier(ana, 0.3, 0.3, "Ben parle à 19 studs")
 	sim.parler("Ben", 0)
 	sim.avancer(1.2)
 	verifier(ana, 0.3, 0.3, "il reprend son souffle")
-	sim.avancer(0.5)
+	sim.avancer(0.4 + REMONTE)
 	verifier(ana, 1, 1, "il s'est tu depuis plus de 1,5 s")
 
 	placer(sim, "Ben", 21)
 	sim.parler("Ben", 0.04)
-	sim.avancer(1)
+	sim.avancer(BAISSE)
 	verifier(ana, 1, 1, "Ben parle à 21 studs")
 	sim.parler("Ana", 0.04)
-	sim.avancer(1)
+	sim.avancer(BAISSE)
 	verifier(ana, 1, 1, "sa propre voix")
 
 	placer(sim, "Ben", 5)
-	sim.avancer(0.3)
+	sim.avancer(BAISSE)
 	verifier(ana, 0.3, 0.3, "Ben s'approche en parlant")
 	sim.partir("Ben")
-	sim.avancer(1.7)
+	sim.avancer(1.6 + REMONTE)
 	verifier(ana, 1, 1, "Ben quitte le jeu en pleine phrase")
 	return nil
 end)
@@ -79,18 +81,21 @@ essai("réglages « Musique » et « Sons » : coupés même pendant une voix, e
 	sim.arriver("Ben", { micro = true })
 	local musique, sons = O.menu(ana)["Musique : oui"], O.menu(ana)["Sons : oui"]
 	ana.tirer(musique, "Activated")
+	sim.avancer(REMONTE)
 	verifier(ana, 0, 1, "musique coupée")
 	sim.parler("Ben", 0.04)
-	sim.avancer(0.3)
+	sim.avancer(BAISSE)
 	verifier(ana, 0, 0.3, "musique coupée, un voisin parle")
 	ana.tirer(sons, "Activated")
+	sim.avancer(BAISSE)
 	verifier(ana, 0, 0, "tout est coupé")
 	sim.parler("Ben", 0)
-	sim.avancer(2)
+	sim.avancer(1.6 + REMONTE)
 	verifier(ana, 0, 0, "tout reste coupé après la voix")
 	assert(O.donner(sim, "Ana", "SansMusique") == true and O.donner(sim, "Ana", "SansSons") == true, "le serveur garde le choix")
 	ana.tirer(musique, "Activated")
 	ana.tirer(sons, "Activated")
+	sim.avancer(REMONTE)
 	verifier(ana, 1, 1, "tout est rendu")
 	return nil
 end)
@@ -153,11 +158,12 @@ essai("mégaphone : porte loin, sauf chez ceux qui l'ont coupé ; rendu à la fi
 		end
 	end
 	local ben = sim.serveur.parCle["joueur:Ben"]
+	sim.avancer(REMONTE)
 	portees(62, 62, "avant")
 	ben:SetAttribute("Megaphone", 1)
 	portees(400, 62, "il prend le mégaphone")
 	sim.parler("Ben", 0.04)
-	sim.avancer(0.3)
+	sim.avancer(BAISSE)
 	verifier(ana, 0.3, 0.3, "la voix du mégaphone à 90 studs")
 	verifier(cleo, 1, 1, "mégaphone coupé : une voix lointaine ne compte pas")
 	sim.reapparaitre("Ben")

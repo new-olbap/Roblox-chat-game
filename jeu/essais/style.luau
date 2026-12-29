@@ -65,11 +65,7 @@ end)
 
 -- Interface.luau, vu par ce joueur
 local function interface(client: any): any
-	return client.lancer({
-		Name = "essai",
-		Parent = { Name = "essais" },
-		Source = 'return require(game:GetService("StarterPlayer").StarterPlayerScripts.Client.Interface)',
-	})
+	return client.require(client.jeu:GetService("StarterPlayer").StarterPlayerScripts.Client.Interface)
 end
 
 essai("enseigne : la couleur de l'attraction remplace toutes les étoiles, et ses lettres prennent contours et halo", function()
@@ -84,16 +80,19 @@ essai("enseigne : la couleur de l'attraction remplace toutes les étoiles, et se
 	assert(e.police == Style.policeTitre)
 
 	local ana = O.nouveau().arriver("Ana")
-	local lettres = ana.emballer(rbx.Instance.new("TextLabel"))
-	lettres.TextScaled = true
-	ana.simuler(lettres, "AbsoluteSize", rbx.Vector2.new(900, 100))
-	interface(ana).lettrer(lettres, e)
+	local lettres = ana.jouer(function(env)
+		local lettres = env.Instance.new("TextLabel")
+		lettres.TextScaled, lettres.Size = true, env.UDim2.fromOffset(900, 100)
+		lettres.Parent = ana.joueur.PlayerGui.Fete
+		interface(ana).lettrer(lettres, e)
+		return lettres
+	end)
 	local contours, halos = 0, 0
 	for _, o in lettres:GetChildren() do
 		contours += if o:IsA("UIStroke") then 1 else 0
 		if o:IsA("UIShadow") then
 			halos += 1
-			assert(o.Mode == "Text" and o.BlurRadius.Offset == math.round(100 * e.ombres[-o.ZIndex].flou), "le halo suit la taille des lettres")
+			assert(o.Mode.Name == "Text" and o.BlurRadius.Offset == math.round(100 * e.ombres[-o.ZIndex].flou), "le halo suit la taille des lettres")
 		end
 	end
 	assert(contours == #e.contours and halos == #e.ombres)
@@ -132,7 +131,8 @@ local function boutonDuMenu(client: any, contenu: string): any
 end
 
 essai("bouton : appuyé, sa lumière s'éteint, il se creuse et son texte descend ; relâché, tout revient", function()
-	local ana = O.nouveau().arriver("Ana")
+	local sim = O.nouveau()
+	local ana = sim.arriver("Ana")
 	local bouton = boutonDuMenu(ana, "Lots et boutique")
 	local function etat(): (number, number, number)
 		local dehors, dedans = 0, 0
@@ -145,47 +145,48 @@ essai("bouton : appuyé, sa lumière s'éteint, il se creuse et son texte descen
 		return dehors, dedans, bouton:FindFirstChildOfClass("UIPadding").PaddingTop.Offset
 	end
 	local lumieres = etat()
-	ana.simuler(bouton, "GuiState", rbx.Enum.GuiState.Press)
+	sim.toucher("Ana", bouton, "Begin")
 	local dehors, dedans, descente = etat()
 	assert(dehors == 0 and dedans == 1 and descente > 0, "l'appui se voit")
-	ana.simuler(bouton, "GuiState", rbx.Enum.GuiState.Idle)
+	sim.toucher("Ana", bouton, "End")
 	dehors, dedans, descente = etat()
 	assert(dehors == lumieres and dedans == 0 and descente == 0, "tout revient")
 	return nil
 end)
 
 essai("manette : ouvrir une fenêtre choisit un bouton, B la ferme ; au doigt et à la souris, rien n'est choisi", function()
-	local ana = O.nouveau().arriver("Ana")
-	local function service(nom: string): any
-		return ana.jeu:GetService(nom)
-	end
+	local sim = O.nouveau()
+	local ana = sim.arriver("Ana")
+	local GuiService = ana.jeu:GetService("GuiService")
 	local function appuyerSurB()
-		ana.tirer(service("UserInputService"), "InputBegan", { KeyCode = rbx.Enum.KeyCode.ButtonB }, true)
+		sim.entree("Ana", { KeyCode = rbx.Enum.KeyCode.ButtonB })
 	end
 	local ouvrir = boutonDuMenu(ana, "Lots et boutique")
 	local boutique = O.menu(ana)["Boutique (Robux)"].Parent.Parent
-	appuyerSurB() -- aucune fenêtre ouverte : rien à fermer
-	ana.tirer(ouvrir, "Activated")
-	assert(boutique.Visible and service("GuiService").SelectedObject == nil, "à la souris")
+	sim.toucher("Ana", ouvrir)
+	assert(boutique.Visible and GuiService.SelectedObject == nil, "à la souris")
+	sim.materiel("Ana", "Gamepad")
 	appuyerSurB()
 	assert(not boutique.Visible, "B ferme")
+	appuyerSurB() -- aucune fenêtre ouverte : rien à fermer
 
-	service("UserInputService").PreferredInput = rbx.Enum.PreferredInput.Gamepad
-	ana.tirer(ouvrir, "Activated")
-	local choix = service("GuiService").SelectedObject
+	sim.toucher("Ana", ouvrir)
+	local choix = GuiService.SelectedObject
 	assert(choix and choix:IsA("TextButton") and choix.Text ~= "Fermer" and choix:IsDescendantOf(boutique), "un vrai choix, pas « Fermer »")
 	assert(boutique.SelectionGroup and boutique.SelectionBehaviorLeft.Name == "Stop", "la sélection reste dans la fenêtre")
 	appuyerSurB()
-	assert(not boutique.Visible and service("GuiService").SelectedObject == nil)
+	assert(not boutique.Visible and GuiService.SelectedObject == nil)
 
 	-- Une fenêtre sans bouton « Fermer » attend une réponse : B ne l'enlève pas.
 	local Interface = interface(ana)
 	assert(Interface.manette())
-	local question = Interface.fenetre("Question", nil, true)
-	question.ouvrir()
+	local question = ana.jouer(function()
+		return Interface.fenetre("Question", nil, true)
+	end)
+	ana.jouer(question.ouvrir)
 	appuyerSurB()
 	assert(question.ouverte())
-	question.fermer()
+	ana.jouer(question.fermer)
 	return nil
 end)
 
