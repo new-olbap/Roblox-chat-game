@@ -1,6 +1,8 @@
--- Nuit de fête : ciel, brume violette, lumières qui débordent un peu.
+-- Nuit de fête : ciel, brume violette, lumières qui débordent un peu, ballons. src/client/Ambiance.luau fait flotter les ballons.
 local O = require("./outils")
 local creer, hex = O.creer, O.hex
+local CFrame, V, A = O.CFrame, O.V, O.A
+local pi = math.pi
 
 local lumieres = O.jeu:GetService("Lighting")
 lumieres.ClockTime = 0
@@ -16,4 +18,35 @@ creer("ColorCorrectionEffect", lumieres, { Saturation = 0.12, Contrast = 0.06 })
 creer("Sky", lumieres, { StarCount = 5000, CelestialBodiesShown = true })
 creer("Atmosphere", lumieres, { Density = 0.22, Color = hex("7A4FC0"), Decay = hex("2B1760"), Glare = 0, Haze = 1.2, Offset = 0 })
 
-return nil
+local ambiance = O.lieu("Ambiance")
+-- D'où vient la musique, et d'où partent les feux d'artifice.
+O.P(ambiance, V(1, 1, 1), CFrame.new(0, 12, 0), O.BLANC, { nom = "Centre", trans = 1, fantome = true })
+
+-- Quatre bouquets de trois ballons, chacun tenu par un petit poids : les deux côtés de l'entrée, les lots, le carrousel.
+local ballons = O.modele("Ballons", ambiance)
+local fantome = { fantome = true, ombre = false }
+for b, q in { { -12, 33 }, { 12, 33 }, { 54.7, 46.4 }, { -51, -27 } } do
+	local poids = CFrame.new(q[1], 0, q[2])
+	O.pose("Poids", "Ambiance", poids)
+	O.cyl(ambiance, 1.3, 0.9, poids * CFrame.new(0, 0.45, 0), hex("E9B44C"), fantome)
+	for k = 0, 2 do
+		local nom, couleur = "Ballon" .. 3 * b + k - 2, O.couleur(b + k)
+		local ballon = O.modele(nom, ballons)
+		-- Le bas de la ficelle, dans l'axe du ballon. Chacun penche de son côté, et n'a pas la même longueur de ficelle.
+		local attache = poids * CFrame.new(0, 0.9, 0) * A(0, k / 3 * 2 * pi + b, 0) * A(0.2, 0, 0)
+		ballon:SetAttribute("Attache", attache)
+		O.pose("Ballon", "Ambiance/Ballons/" .. nom, attache, couleur, 1 + k * 0.08)
+		local milieu = attache * CFrame.new(0, 7.2 * (1 + k * 0.08), 0)
+		O.boule(ballon, 2.1, milieu, couleur, fantome)
+		O.barre(ballon, attache.Position, milieu.Position, 0.08, O.BLANC, fantome)
+	end
+end
+
+return function(carte)
+	assert(carte.Ambiance.Centre and #carte.Ambiance.Ballons:GetChildren() == 12)
+	for _, dossier in { carte.Ambiance.Ballons, carte.Place.Guirlandes } do
+		for _, objet in dossier:GetChildren() do
+			assert(objet:GetAttribute("Attache"), objet.Name)
+		end
+	end
+end

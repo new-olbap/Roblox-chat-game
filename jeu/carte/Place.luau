@@ -1,5 +1,6 @@
 -- Autour du porte-voix : bancs en cercle, tables, lampadaires et guirlandes.
 local O = require("./outils")
+local FAISCEAU = require("../src/commun/Ambiance").FAISCEAU
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, cyl, pose, couleur = O.P, O.cyl, O.pose, O.couleur
 local pi = math.pi
@@ -31,19 +32,33 @@ for _, q in { { -31, 31 }, { 31, 31 }, { -31, -29 }, { 31, -29 } } do
 	end
 end
 
+-- Chaque lampadaire et chaque guirlande a son Model : src/client/Ambiance.luau balance les guirlandes,
+-- src/client/Spectacle.luau change les couleurs et sort les faisceaux.
+local lampadaires, guirlandes = O.modele("Lampadaires", place), O.modele("Guirlandes", place)
 local sommets = {}
 for i = 0, 7 do
-	local a = (i + 0.5) / 8 * 2 * pi
-	local sommet = V(math.sin(a) * 40, 17, math.cos(a) * 40)
-	table.insert(sommets, sommet)
-	pose("Lampadaire", "Place", A(0, a, 0) * CFrame.new(0, 0, 40), couleur(i))
-	cyl(place, 0.9, 17, CFrame.new(sommet - V(0, 8.5, 0)), O.VIOLET)
-	O.lumiere(O.ampoule(place, 2.2, CFrame.new(sommet + V(0, 0.8, 0)), couleur(i)), couleur(i), 34, 1.2)
+	local nom = "Lampadaire" .. i + 1
+	local lampadaire = O.modele(nom, lampadaires)
+	local pied = A(0, (i + 0.5) / 8 * 2 * pi, 0) * CFrame.new(0, 0, 40)
+	local sommet = pied * CFrame.new(0, 17, 0)
+	table.insert(sommets, sommet.Position)
+	pose("Lampadaire", "Place/Lampadaires/" .. nom, pied, couleur(i))
+	cyl(lampadaire, 0.9, 17, pied * CFrame.new(0, 8.5, 0), O.VIOLET)
+	O.lumiere(O.ampoule(lampadaire, 2.2, sommet * CFrame.new(0, 0.8, 0), couleur(i)), couleur(i), 34, 1.2)
+	-- Le faisceau attend le spectacle dans le globe, minuscule : personne ne le voit, même dans Studio.
+	local faisceau = O.modele("Faisceau", lampadaire)
+	faisceau:SetAttribute("Attache", sommet)
+	pose("Faisceau", `Place/Lampadaires/{nom}/Faisceau`, sommet, couleur(i), 1 / FAISCEAU)
+	cyl(faisceau, 0.02, 1.3, sommet * CFrame.new(0, 0.65, 0), couleur(i), { neon = true, fantome = true })
 end
 for i, sommet in sommets do
 	local suivant = sommets[i % 8 + 1]
-	pose("Guirlande", "Place", O.viser(sommet, suivant))
-	O.guirlande(place, sommet, suivant, 9, 4)
+	local nom = "Guirlande" .. i
+	local guirlande = O.modele(nom, guirlandes)
+	local milieu = O.viser((sommet + suivant) / 2, suivant) -- son axe Z passe par les deux bouts
+	guirlande:SetAttribute("Attache", milieu)
+	pose("Guirlande", "Place/Guirlandes/" .. nom, milieu)
+	O.guirlande(guirlande, sommet, suivant, 5, 4)
 end
 
 return nil
