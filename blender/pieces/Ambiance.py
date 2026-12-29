@@ -23,4 +23,4 @@ def Faisceau(m):
         m.tour("VarN", [(0.4, 0), (r, 260)], seg=12)
 
 
-vue("ballons", (4, 5.5, 31), (-7, 8, 56), 22)
+vue("ballons", (4, 5.5, 46), (-10, 8, 31), 26)
