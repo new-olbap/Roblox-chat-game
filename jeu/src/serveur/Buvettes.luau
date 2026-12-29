@@ -234,7 +234,7 @@ end)
 -- 5. Trinquer avec le plus proche qui a aussi une gourmandise.
 Noyau.ecouter("BuvetteTrinquer", function(player)
 	local corps = Noyau.racine(player)
-	if not corps or not tenue(player) or Noyau.tropVite(player, "BuvetteTrinquer", 3) then
+	if not corps or not tenue(player) or Noyau.tropVite(player, "BuvetteTrinquer", Buvettes.ENTRE_TCHINS) then
 		return
 	end
 	local ami: Player?, distance = nil, Buvettes.PROCHE
@@ -248,7 +248,7 @@ Noyau.ecouter("BuvetteTrinquer", function(player)
 	if not ami then
 		Noyau.notifier(player, "Approche-toi de quelqu'un qui a aussi une gourmandise.", true)
 		return
-	elseif Noyau.tropVite(ami, "BuvetteTrinquer", 3) then
+	elseif Noyau.tropVite(ami, "BuvetteTrinquer", Buvettes.ENTRE_TCHINS) then
 		return -- il vient de trinquer : on ne lui secoue pas le bras sans arrêt
 	end
 	local milieu = (corps.Position + (Noyau.racine(ami) :: BasePart).Position) / 2

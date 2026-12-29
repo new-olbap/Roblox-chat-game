@@ -17,6 +17,7 @@ Buvettes.DUREE = Buvettes.ENTREE + Buvettes.GESTE * #Buvettes.ZONES -- 10 s
 
 -- Partager
 Buvettes.PROCHE = 10 -- studs, pour trinquer ou offrir
+Buvettes.ENTRE_TCHINS = 1.5 -- s : assez court pour trinquer avec toute une bande, l'un après l'autre
 Buvettes.REPONSE = 10 -- s pour accepter ou refuser
 Buvettes.ENTRE_OFFRES = 5 -- s
 Buvettes.REFUS = 2 -- après tant de refus ou de silences de la même personne…

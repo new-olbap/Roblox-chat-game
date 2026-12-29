@@ -2,10 +2,10 @@
 local rbx = require("@lune/roblox")
 local Buvettes = require("../src/commun/Buvettes")
 local CFrame = rbx.CFrame
-local CREPES = 3
+local GAUFRES = 4 -- le bouton au texte le plus long
 
 local function comptoir(sim: any, O: any): any
-	return O.carte(sim.serveur).Decor["Buvette" .. CREPES].Comptoir
+	return O.carte(sim.serveur).Decor["Buvette" .. GAUFRES].Comptoir
 end
 local function placer(sim: any, O: any, nom: string, x: number, z: number, vers: number)
 	O.corps(sim.clientDe[nom], nom).CFrame = comptoir(sim, O).CFrame * CFrame.new(x, 1.2, z) * CFrame.Angles(0, vers, 0)
@@ -20,7 +20,7 @@ local function geste(sim: any, O: any, n: number, reussir: boolean)
 		assert(t < Buvettes.ENTREE + Buvettes.GESTE * n, "le geste est passé : la scène doit viser plus tôt")
 		local ecart = math.abs(Buvettes.repere(t) - bas - largeur / 2) - largeur / 2
 	until Buvettes.geste(t) == n and (if reussir then ecart < -0.05 else ecart > 0.08)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, Buvettes.PLATS[CREPES].geste))
+	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, Buvettes.PLATS[GAUFRES].geste))
 	sim.avancer(0.3)
 end
 
@@ -31,7 +31,7 @@ local ETAPES: { (any, any) -> () } = {
 	function(sim, O) -- 2. cuisiner, le repère va vers la zone verte
 		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Préparer")) -- la photo est prise une seconde plus tard
 	end,
-	function(sim, O) -- 3. un geste réussi : la crêpe se retourne
+	function(sim, O) -- 3. un geste réussi : le gaufrier s'ouvre
 		geste(sim, O, 1, true)
 	end,
 	function(sim, O) -- 4. un geste raté

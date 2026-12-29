@@ -396,6 +396,11 @@ essai("trinquer : avec le plus proche, les deux bras se tendent, « Tchin ! » s
 	sim.avancer(1.6)
 	assert(tchins(sim.clientDe.Ana) == 0 and not sim.serveur.parCle["humanoid:Ana"]:FindFirstChildOfClass("IKControl"), "tout s'en va")
 	assert(objet(sim.serveur, "Ana") and objet(sim.serveur, "Ben"), "chacun garde la sienne")
+	placer(sim, "Clo", 3, 2)
+	sim.avancer(0.1)
+	sim.toucher("Clo", O.bouton(sim.clientDe.Clo, "Trinquer"))
+	sim.avancer(0.7)
+	assert(tchins(sim.clientDe.Clo) == 1, "deux secondes plus tard, une autre amie trinque à son tour")
 	return nil
 end)
 
