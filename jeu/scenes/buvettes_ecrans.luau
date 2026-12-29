@@ -17,6 +17,7 @@ local function geste(sim: any, O: any, n: number, reussir: boolean)
 	repeat
 		sim.avancer(1 / 60)
 		local t = sim.heure - debut
+		assert(t < Buvettes.ENTREE + Buvettes.GESTE * n, "le geste est passé : la scène doit viser plus tôt")
 		local ecart = math.abs(Buvettes.repere(t) - bas - largeur / 2) - largeur / 2
 	until Buvettes.geste(t) == n and (if reussir then ecart < -0.05 else ecart > 0.08)
 	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, Buvettes.PLATS[CREPES].geste))
@@ -28,8 +29,7 @@ local ETAPES: { (any, any) -> () } = {
 		sim.appuyer("Ana", comptoir(sim, O).Commander)
 	end,
 	function(sim, O) -- 2. cuisiner, le repère va vers la zone verte
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Préparer"))
-		sim.avancer(1.6)
+		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Préparer")) -- la photo est prise une seconde plus tard
 	end,
 	function(sim, O) -- 3. un geste réussi : la crêpe se retourne
 		geste(sim, O, 1, true)

@@ -525,9 +525,9 @@ def croquer():
 
 
 def trinquer():
-    def verre(f):  # les modes d'un verre à pied : 1, 2,32, 4,25
-        return frapper(f, 0.85, ((1, 1, 0.24), (2.32, 0.4, 0.14), (4.25, 0.14, 0.06)), attaque=0.0015, flou=0.004)
-    return poser(0.85, (0, verre(hz("G6")), 0.8, -0.35), (0.018, verre(hz("C7")), 0.6, 0.35), (0, marimba(hz("C6"), 0.2), 0.35, 0))
+    """Deux gourmandises qui se cognent : « toc-toc » de gaufrette, puis deux notes qui sourient. Jamais un bruit de verre."""
+    toc = [(q, marimba(hz(n), 0.18), f, p) for q, n, f, p in ((0, "D5", 1, -0.35), (0.035, "F5", 0.9, 0.35))]
+    return poser(0.7, *toc, (0.1, boite(hz("A5"), 0.5), 0.35, -0.2), (0.18, boite(hz("D6"), 0.5), 0.35, 0.2))
 
 
 def pouf():

@@ -29,7 +29,7 @@ return {
 	-- Buvettes et coussins
 	plop = { id = 0, secours = CLAC, volume = 0.4, vitesse = 1.6 },
 	croquer = { id = 0, secours = CLIC, volume = 0.4, vitesse = 0.7 },
-	trinquer = { id = 0, secours = PING, volume = 0.4, vitesse = 1.8 },
+	trinquer = { id = 0, secours = CLAC, volume = 0.4, vitesse = 1.2 },
 	pouf = { id = 0, secours = CLIC, volume = 0.3, vitesse = 0.5 },
 	-- Musiques. « proche » et « loin », en studs : à plein volume jusqu'à « proche », plus rien après « loin ».
 	musique = { id = 0, volume = 0.35, boucle = true, proche = 50, loin = 150 },
