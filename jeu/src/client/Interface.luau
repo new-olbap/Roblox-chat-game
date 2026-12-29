@@ -199,7 +199,8 @@ local function zone(nom: string, ancre: Vector2, position: UDim2, props: Props?)
 	Interface.liste(cadre, false, props)
 	return cadre
 end
-Interface.menu = zone("Menu", Vector2.new(0, 0.5), UDim2.new(0, 12, 0.5, 0))
+-- Sur un téléphone, le menu est tout en haut : le manche est juste dessous. Sur un grand écran, il est vers le milieu, sous la discussion.
+Interface.menu = zone("Menu", Vector2.new(0, 0), UDim2.new(0, 12, 0.66, -200))
 Interface.haut = zone("Haut", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 12))
 Interface.haut.ZIndex = 6 -- sur téléphone, une fenêtre ouverte couvre cette zone : le message doit passer devant
 Interface.bas = zone("Bas", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), { VerticalAlignment = Enum.VerticalAlignment.Bottom })
@@ -366,6 +367,7 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 		end
 		ouverte = nil
 		cadre.Visible = false
+		Interface.menu.Visible = Players.LocalPlayer:GetAttribute("Activite") == nil
 		GuiService.SelectedObject = nil
 		toucheB = nil
 		if fermee then
@@ -379,6 +381,7 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 		Interface.fermer()
 		ouverte = fenetre
 		cadre.Visible = true
+		Interface.menu.Visible = false -- sur un petit téléphone, la fenêtre en couvrirait la moitié
 		if not sansFermer then
 			toucheB = fenetre.fermer
 		end

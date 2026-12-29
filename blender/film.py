@@ -19,7 +19,7 @@ Le JSON est dans le repère Roblox. Un cadre = les 12 nombres de CFrame:GetCompo
   joueurs   couleur du haut ; images = par image : le cadre de chaque membre R15
   gerbes    particules : quand = secondes après la première image, position, couleur, nombre, vitesse, duree, taille,
             trainee, chute
-  surfaces  écrans : cadre et taille de la pièce, face, id
+  surfaces  écrans : cadre et taille de la pièce, face, id ; ids = par image, si l'écran change pendant le film (0 : éteint)
 """
 
 import json
@@ -220,10 +220,14 @@ def gerbe(rang, g, ips):
 
 def surface(s, dossier):
     """Colle l'image d'un écran devant sa pièce. Elle éclaire toute seule, comme un SurfaceGui."""
-    fichier = f"{dossier}/{s['id']}.png"
-    if not os.path.exists(fichier):
-        print(f"écran {s['id']} sans image : lance d'abord ecran.mjs … surfaces")
-        return
+    ids, vues = s.get("ids"), {}
+    for i in {s["id"], *(ids or [])} - {0}:
+        fichier = f"{dossier}/{i}.png"
+        if os.path.exists(fichier):
+            vues[i] = bpy.data.images.load(os.path.abspath(fichier))
+            vues[i].colorspace_settings.name = "AgX Base sRGB"  # annule le traitement des couleurs du rendu : l'écran garde les siennes
+        else:
+            print(f"écran {i} sans image : lance d'abord ecran.mjs … surfaces")
     demi = V(s["taille"]) / 2
     droite, haut = V(FACES[s["face"]][0]), V(FACES[s["face"]][1])
     devant = droite.cross(haut)
@@ -237,8 +241,6 @@ def surface(s, dossier):
     x.use_nodes = True
     noeuds, liens = x.node_tree.nodes, x.node_tree.links
     image = noeuds.new("ShaderNodeTexImage")
-    image.image = bpy.data.images.load(os.path.abspath(fichier))
-    image.image.colorspace_settings.name = "AgX Base sRGB"  # annule le traitement des couleurs du rendu : l'écran garde les siennes
     p = noeuds["Principled BSDF"].inputs
     p["Base Color"].default_value = (0, 0, 0, 1)
     p["Specular IOR Level"].default_value = 0
@@ -252,6 +254,12 @@ def surface(s, dossier):
     me.materials.append(x)
     o = ajouter(me, cadre(s["cadre"]))
     o.visible_diffuse = o.visible_glossy = False  # un SurfaceGui n'éclaire pas autour de lui
+
+    def bouger(n):
+        image.image = vues.get(en(ids, n) if ids else s["id"])
+        o.hide_render = not image.image
+
+    return bouger
 
 
 def filmer(nom, images, rapide, poses, modeles):
@@ -274,8 +282,7 @@ def filmer(nom, images, rapide, poses, modeles):
     acteurs += [copie(g) for g in liste("copies")]
     acteurs += [joueur(i, j) for i, j in enumerate(liste("joueurs"))]
     acteurs += [gerbe(i, g, film["ips"]) for i, g in enumerate(liste("gerbes"))]
-    for s in liste("surfaces"):
-        surface(s, f"{SORTIE}/surfaces_{nom}")
+    acteurs += [surface(s, f"{SORTIE}/surfaces_{nom}") for s in liste("surfaces")]
 
     taille = film["largeur"], film["hauteur"]
     S.render.resolution_x, S.render.resolution_y = taille

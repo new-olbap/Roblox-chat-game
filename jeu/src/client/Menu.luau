@@ -14,16 +14,19 @@ local rafraichir: { () -> () } = {}
 local ordre = 0
 local function rangee(corps: Instance, contenu: string, fort: boolean, action: () -> ()): TextButton
 	ordre += 1
-	return Interface.bouton(corps, contenu, fort, action, { LayoutOrder = ordre, Size = UDim2.new(1, -10, 0, 46) })
+	return Interface.bouton(corps, contenu, fort, action, { LayoutOrder = ordre, Size = UDim2.new(1, -10, 0, 48) })
 end
-local function sousTitre(corps: Instance, contenu: string)
+local function sousTitre(corps: Instance, contenu: string): TextLabel
 	ordre += 1
-	Interface.titre(corps, contenu, { LayoutOrder = ordre, Size = UDim2.new(1, -10, 0, 40), TextSize = 18 })
+	return Interface.titre(corps, contenu, { LayoutOrder = ordre, Size = UDim2.new(1, -10, 0, 40), TextSize = 18 })
 end
 
 -- 1. Lots et boutique
 local boutique = Interface.fenetre("Lots et boutique")
-sousTitre(boutique.corps, "Lots à échanger contre des tickets")
+local enTete = sousTitre(boutique.corps, "")
+table.insert(rafraichir, function()
+	enTete.Text = `Lots à échanger (tu as {player:GetAttribute("Tickets") or 0} tickets)`
+end)
 for _, lot in Config.LOTS do
 	local ligne = rangee(boutique.corps, "", false, function()
 		local reponse = ReplicatedStorage.Reseau.Echange:InvokeServer(lot.cle)
