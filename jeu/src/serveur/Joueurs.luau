@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Commun.Config)
+local Style = require(ReplicatedStorage.Commun.Style)
 local Noyau = require(script.Parent.Noyau)
 local donnees = Noyau.donnees
 local racine, possede, publier, notifier = Noyau.racine, Noyau.possede, Noyau.publier, Noyau.notifier
@@ -142,7 +143,7 @@ local function badgeVip(perso: Model, actif: boolean)
 	texte.Size = UDim2.fromScale(1, 1)
 	texte.BackgroundColor3 = Color3.fromRGB(255, 205, 60)
 	texte.TextColor3 = Color3.fromRGB(60, 35, 0)
-	texte.Font = Enum.Font.FredokaOne
+	texte.FontFace = Font.new(Style.policeTitre, (Enum.FontWeight :: any)[Style.graisseTitre])
 	texte.TextScaled = true
 	texte.Text = "VIP"
 	Instance.new("UICorner").Parent = texte
@@ -244,7 +245,7 @@ task.spawn(function()
 			local gain = Config.gainMinute(ensemble, possede(player, "VIP"), possede(player, "DoublePieces"))
 			d.pieces += gain
 			publier(player)
-			notifier(player, `+{gain} pièces` .. (if ensemble then " (bonus à plusieurs)" else ""))
+			notifier(player, `+{gain} pièces` .. (if ensemble then " (bonus à plusieurs)" else ""), true)
 			task.delay(math.random() * 50, Joueurs.sauver, player) -- chacun à son instant, et le verrou est renouvelé
 		end
 	end

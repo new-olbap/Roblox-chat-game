@@ -16,6 +16,14 @@ for _, nom in LIEUX do
 end
 workspace.StreamingEnabled = false
 jeu:GetService("StarterPlayer").CharacterUseJumpPower = true
+jeu:GetService("StarterGui").ScreenOrientation = rbx.Enum.ScreenOrientation.LandscapeSensor
+-- Voix : le nouveau système de son de Roblox, le seul qui donne le volume d'une voix et laisse changer sa portée (mégaphone).
+-- « Legacy » : la voix s'entend de 7 à 80 studs, comme dans le vocal habituel.
+local voix = jeu:GetService("VoiceChatService")
+voix.UseAudioApi = rbx.Enum.AudioApiRollout.Enabled
+voix.EnableDefaultVoice = true
+voix.DefaultDistanceAttenuation = rbx.Enum.VoiceChatDistanceAttenuationType.Legacy
+jeu:GetService("SoundService").CharacterSoundsUseNewApi = rbx.Enum.RolloutState.Disabled
 local coffre = jeu:GetService("ServerStorage")
 for _, accessoire in coffre.Accessoires:GetChildren() do
 	O.pose(accessoire.Name, "", rbx.CFrame.new()) -- sans dossier : l'installateur le pose dans l'accessoire

@@ -81,6 +81,7 @@ local function changer()
 	local nom = player:GetAttribute("Activite")
 	Interface.menu.Visible = nom == nil
 	sortie.Visible = nom ~= nil
+	Interface.touche(sortie, if Interface.manette() then "ButtonB" else nil)
 	ProximityPromptService.Enabled = nom == nil
 	GuiService.TouchControlsEnabled = true -- l'attraction peut les cacher ; ils reviennent toujours
 	Interface.fermer()

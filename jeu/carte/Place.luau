@@ -7,7 +7,7 @@ local place = O.lieu("Place")
 
 for i = 0, 7 do
 	local a = i / 8 * 2 * pi + pi / 8
-	local cadre = O.viser(V(math.sin(a) * 17, 0, math.cos(a) * 17), V(0, 0, 0))
+	local cadre = O.viser(V(math.sin(a) * 20.5, 0, math.cos(a) * 20.5), V(0, 0, 0)) -- 6,4 studs entre deux bancs : on passe à deux
 	pose("Banc", "Place", cadre, couleur(i))
 	P(place, V(9, 0.8, 2.6), cadre * CFrame.new(0, 1.6, 0), couleur(i))
 	P(place, V(9, 2.4, 0.6), cadre * CFrame.new(0, 3.4, 1.2), couleur(i))

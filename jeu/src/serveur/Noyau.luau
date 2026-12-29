@@ -79,8 +79,9 @@ function Noyau.dire(player: Player?, nom: string, ...: any)
 	end
 end
 
-function Noyau.notifier(player: Player, texte: string)
-	(Reseau.Notif :: RemoteEvent):FireClient(player, texte)
+-- « discret » : sans son, pour ce qui revient tout le temps.
+function Noyau.notifier(player: Player, texte: string, discret: boolean?)
+	(Reseau.Notif :: RemoteEvent):FireClient(player, texte, discret)
 end
 
 -- 2. Personnages

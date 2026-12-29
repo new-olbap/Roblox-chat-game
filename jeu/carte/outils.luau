@@ -24,6 +24,7 @@
 -- 6. À la fin du fichier : return function(carte) … end, un contrôle rejoué sur la carte fabriquée, ou return nil.
 -- 7. Pour voir : construire.luau, modeles.py apercus borne, tester_installateur.luau, tester_jeu.luau, dans cet ordre.
 local rbx = require("@lune/roblox")
+local Style = require("../src/commun/Style")
 local Instance, CFrame, Color3, Enum, UDim2 = rbx.Instance, rbx.CFrame, rbx.Color3, rbx.Enum, rbx.UDim2
 local V, A = rbx.Vector3.new, CFrame.Angles
 
@@ -184,7 +185,7 @@ function O.ecran(p: any, lignes: { any })
 			BackgroundTransparency = 1,
 			TextColor3 = l.c or O.BLANC,
 			TextScaled = true,
-			FontFace = rbx.Font.fromEnum(Enum.Font.FredokaOne),
+			FontFace = rbx.Font.new(Style.policeTitre, Enum.FontWeight[Style.graisseTitre]),
 		})
 	end
 end

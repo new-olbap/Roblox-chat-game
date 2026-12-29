@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 
 local Style = require(ReplicatedStorage.Commun.Style)
+local Sons = require(script.Parent.Sons)
 
 local Interface = {}
 type Props = { [string]: any }
@@ -126,6 +127,8 @@ function Interface.titre(parent: Instance, contenu: string, props: Props?): Text
 	return titre
 end
 
+local actions: { [TextButton]: () -> () } = {} -- pour la croix de la manette, voir la fin du fichier
+
 -- « fort » : le bouton principal, un seul par endroit.
 function Interface.bouton(parent: Instance, contenu: string, fort: boolean, action: () -> (), props: Props?): TextButton
 	local p = table.clone(props or {})
@@ -157,7 +160,15 @@ function Interface.bouton(parent: Instance, contenu: string, fort: boolean, acti
 			end
 		end
 	end)
-	bouton.Activated:Connect(action)
+	local function appuyer()
+		Sons.jouer("bouton")
+		action()
+	end
+	bouton.Activated:Connect(appuyer)
+	actions[bouton] = appuyer
+	bouton.Destroying:Connect(function()
+		actions[bouton] = nil
+	end)
 	return bouton
 end
 
@@ -193,32 +204,49 @@ Interface.haut = zone("Haut", Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 12))
 Interface.haut.ZIndex = 6 -- sur téléphone, une fenêtre ouverte couvre cette zone : le message doit passer devant
 Interface.bas = zone("Bas", Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -16), { VerticalAlignment = Enum.VerticalAlignment.Bottom })
 
--- Un texte sur fond sombre en haut de l'écran : score, temps restant, question…
-function Interface.bandeau(ordre: number, props: Props?): TextLabel
-	local bandeau = Interface.texte(Interface.haut, "", {
-		LayoutOrder = ordre,
+-- Au doigt, le manche prend 40 % de la largeur à gauche et le saut 95 pixels à droite : la zone du bas se met entre les deux.
+local function placerBas()
+	local pouces = UserInputService.PreferredInput == Enum.PreferredInput.Touch and GuiService.TouchControlsEnabled
+	Interface.bas.Position = if pouces then UDim2.new(0.7, -48, 1, -16) else UDim2.new(0.5, 0, 1, -16)
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placerBas)
+GuiService:GetPropertyChangedSignal("TouchControlsEnabled"):Connect(placerBas)
+placerBas()
+
+-- Un texte sur fond sombre, n'importe où.
+function Interface.pancarte(parent: Instance, contenu: string, props: Props?): TextLabel
+	local pancarte = Interface.texte(parent, contenu, {
 		AutomaticSize = Enum.AutomaticSize.XY,
 		BackgroundColor3 = Interface.couleur("nuit"),
 		BackgroundTransparency = 0,
-		Visible = false,
 	})
-	Interface.entourer(bandeau)
-	creer("UISizeConstraint", bandeau, { MaxSize = Vector2.new(440, 90) })
-	creer("UIPadding", bandeau, {
+	Interface.entourer(pancarte)
+	creer("UISizeConstraint", pancarte, { MaxSize = Vector2.new(440, 90) })
+	creer("UIPadding", pancarte, {
 		PaddingTop = UDim.new(0, 10),
 		PaddingBottom = UDim.new(0, 10),
 		PaddingLeft = UDim.new(0, 16),
 		PaddingRight = UDim.new(0, 16),
 	})
 	for cle, valeur in props or {} do
-		(bandeau :: any)[cle] = valeur
+		(pancarte :: any)[cle] = valeur
 	end
-	return bandeau
+	return pancarte
 end
 
--- Une rangée de boutons en bas de l'écran, cachée au départ. Trois boutons au plus : au-delà, ça déborde sur téléphone.
-function Interface.rangee(ordre: number): Frame
-	local rangee = creer("Frame", Interface.bas, {
+-- La même en haut de l'écran, cachée au départ : score, temps restant, question…
+function Interface.bandeau(ordre: number, props: Props?): TextLabel
+	local p = table.clone(props or {})
+	p.LayoutOrder = ordre
+	p.Visible = p.Visible == true
+	return Interface.pancarte(Interface.haut, "", p)
+end
+
+-- Une rangée de boutons, cachée au départ, en bas de l'écran si « parent » est vide.
+-- Trois boutons au plus : au-delà, ça déborde sur téléphone, et la croix de la manette n'a plus assez de branches.
+local rangees: { Frame } = {}
+function Interface.rangee(ordre: number, parent: Instance?): Frame
+	local rangee = creer("Frame", parent or Interface.bas, {
 		LayoutOrder = ordre,
 		AutomaticSize = Enum.AutomaticSize.XY,
 		Size = UDim2.new(),
@@ -226,13 +254,20 @@ function Interface.rangee(ordre: number): Frame
 		Visible = false,
 	})
 	Interface.liste(rangee, true)
+	table.insert(rangees, rangee)
+	rangee.Destroying:Connect(function()
+		table.remove(rangees, table.find(rangees, rangee))
+	end)
 	return rangee
 end
 
--- 4. Messages : le dernier reste 4 secondes.
+-- 4. Messages : le dernier reste 4 secondes. « discret » : sans son.
 local message = Interface.bandeau(0)
 local numeroMessage = 0
-function Interface.afficher(contenu: string)
+function Interface.afficher(contenu: string, discret: boolean?)
+	if not discret then
+		Sons.jouer("message")
+	end
 	numeroMessage += 1
 	local n = numeroMessage
 	message.Text = contenu
@@ -361,5 +396,87 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 	end
 	return fenetre
 end
+
+-- 6. À la manette, la croix appuie sur les boutons d'une rangée sans passer par la sélection : gauche, haut, droite.
+local CROIX = { { "DPadUp" }, { "DPadLeft", "DPadRight" }, { "DPadLeft", "DPadUp", "DPadRight" } }
+
+local function seVoit(objet: Instance?): boolean
+	while objet and objet:IsA("GuiObject") do
+		if not objet.Visible then
+			return false
+		end
+		objet = objet.Parent
+	end
+	return objet ~= nil
+end
+
+-- Les boutons que la croix commande en ce moment : ceux de la dernière rangée créée qui se voit.
+local function boutonsDeCroix(): { [string]: TextButton }
+	local trouves: { [string]: TextButton } = {}
+	if ouverte or GuiService.SelectedObject then
+		return trouves -- la croix sert alors à choisir un bouton
+	end
+	for i = #rangees, 1, -1 do
+		local boutons = {}
+		for _, enfant in if seVoit(rangees[i]) then rangees[i]:GetChildren() else {} do
+			if enfant:IsA("TextButton") and enfant.Visible then
+				table.insert(boutons, enfant)
+			end
+		end
+		if #boutons > 0 then
+			table.sort(boutons, function(a, b)
+				return a.LayoutOrder < b.LayoutOrder
+			end)
+			for k, touche in CROIX[math.min(#boutons, 3)] do
+				trouves[touche] = boutons[k]
+			end
+			return trouves
+		end
+	end
+	return trouves
+end
+
+UserInputService.InputBegan:Connect(function(input)
+	local bouton = boutonsDeCroix()[input.KeyCode.Name]
+	if bouton then
+		actions[bouton]()
+	end
+end)
+
+-- Le dessin de la touche, dans le coin du bouton. Sans touche, il s'en va.
+function Interface.touche(bouton: TextButton, touche: string?)
+	local image = bouton:FindFirstChild("Touche") :: ImageLabel?
+	if touche and not image then
+		image = creer("ImageLabel", bouton, {
+			Name = "Touche",
+			AnchorPoint = Vector2.new(0.4, 0.4),
+			Size = UDim2.fromOffset(32, 32),
+			BackgroundTransparency = 1,
+			ZIndex = 2,
+		})
+	end
+	if image then
+		image.Visible = touche ~= nil
+		if touche then
+			image.Image = UserInputService:GetImageForKeyCode((Enum.KeyCode :: any)[touche])
+		end
+	end
+end
+task.spawn(function()
+	while true do
+		task.wait(0.2)
+		local touches: { [TextButton]: string } = {}
+		for touche, bouton in if Interface.manette() then boutonsDeCroix() else {} do
+			touches[bouton] = touche
+		end
+		for _, rangee in rangees do
+			for _, enfant in rangee:GetChildren() do
+				if enfant:IsA("TextButton") then
+					Interface.touche(enfant, touches[enfant])
+				end
+			end
+		end
+	end
+end)
 
 return Interface
