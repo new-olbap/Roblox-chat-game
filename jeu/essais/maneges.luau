@@ -64,6 +64,8 @@ essai("mort, départ et arrivée tardive : les places restent justes", function(
 	sim.appuyer("Clo", O.invite(sim, "GrandeRoue"))
 	sim.avancer(1)
 	assert(O.siegeDe(clo, "Clo").Parent.Name == cabine.Name, "la cabine ressert")
+	sim.appuyer("Clo", O.invite(sim, "Carrousel"))
+	assert(sim.messages[#sim.messages].texte == "Lève-toi d'abord.", "un joueur assis lit pourquoi rien ne se passe")
 
 	-- Dan arrive pile quand un siège a été entraîné par son joueur : il doit le voir dans sa cabine, comme Clo.
 	local siege = cabine:FindFirstChildOfClass("Seat")

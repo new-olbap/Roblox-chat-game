@@ -53,7 +53,7 @@ for _, ligne in Workspace.Carte.StandTir.Lignes:GetChildren() do
 	end
 
 	invite.Triggered:Connect(function(player)
-		if tireur or not Noyau.libre(player) or not Noyau.payer(player, Config.PRIX_TIR) then
+		if tireur or not Noyau.pret(player) or not Noyau.payer(player, Config.PRIX_TIR) then
 			return
 		end
 		tireur = player

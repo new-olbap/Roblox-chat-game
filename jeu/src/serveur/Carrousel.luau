@@ -14,7 +14,7 @@ end
 
 local invite = carrousel.Quai:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
 invite.Triggered:Connect(function(player)
-	if not Noyau.libre(player) then
+	if not Noyau.pret(player) then
 		return
 	end
 	local libre = Sieges.libre(player, chevaux)

@@ -159,6 +159,15 @@ function Noyau.libre(player: Player): boolean
 	return not postes[player] and humanoid ~= nil and humanoid.Health > 0 and not Noyau.assis(humanoid)
 end
 
+-- Pareil, pour répondre à un bouton : sinon, le joueur lit pourquoi rien ne se passe.
+function Noyau.pret(player: Player): boolean
+	local ok = Noyau.libre(player)
+	if not ok then
+		Noyau.notifier(player, if postes[player] then "Finis d'abord ce que tu fais." else "Lève-toi d'abord.")
+	end
+	return ok
+end
+
 -- Où mettre le personnage pour que ses pieds touchent ce point du sol. Un corps ancré ne tombe pas : il faut le calculer.
 function Noyau.debout(player: Player, sol: CFrame): CFrame
 	local humanoid = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid

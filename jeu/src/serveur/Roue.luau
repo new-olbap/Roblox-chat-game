@@ -12,7 +12,7 @@ end
 
 local invite = roue.Quai:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
 invite.Triggered:Connect(function(player)
-	if not Noyau.libre(player) then
+	if not Noyau.pret(player) then
 		return
 	end
 	local avecQuelquun: Seat?, seul: Seat? = nil, nil
