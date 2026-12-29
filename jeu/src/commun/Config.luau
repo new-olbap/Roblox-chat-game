@@ -48,22 +48,6 @@ Config.LOTS = {
 	{ cle = "VIP", nom = "VIP", prix = 600, genre = "avantage" },
 }
 
-Config.DUREE_DEBAT = 300
-Config.DEBATS = {
-	{ "Pain au chocolat ou chocolatine ?", "Pain au chocolat", "Chocolatine" },
-	{ "Tu préfères voler ou être invisible ?", "Voler", "Invisible" },
-	{ "Les frites, avec quoi ?", "Ketchup", "Mayo" },
-	{ "Les céréales : lait avant ou après ?", "Avant", "Après" },
-	{ "Ananas sur la pizza ?", "Oui", "Jamais" },
-	{ "Plutôt mer ou montagne ?", "Mer", "Montagne" },
-	{ "Vivre sans musique ou sans vidéos ?", "Sans musique", "Sans vidéos" },
-	{ "Les fantômes, tu y crois ?", "Oui", "Non" },
-	{ "Remonter dans le passé ou voir le futur ?", "Passé", "Futur" },
-	{ "Parler aux animaux ou toutes les langues ?", "Animaux", "Langues" },
-	{ "Raclette en plein été ?", "Évidemment", "Faut arrêter" },
-	{ "Montagnes russes ou maison hantée ?", "Montagnes russes", "Maison hantée" },
-}
-
 function Config.gainMinute(ensemble: boolean, vip: boolean, double: boolean): number
 	local gain = Config.PIECES_PAR_MINUTE
 	if ensemble then
