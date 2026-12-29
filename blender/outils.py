@@ -37,7 +37,7 @@ COUL = {
     "Bois": "B9703F", "Dore": "E9B44C", "Creme": "FFE9C7", "Noir": "17122E", "Disque": "463C6E", "Coeur": "FFFFFF",
 }  # fmt: skip
 NEONS = ["RoseN", "JauneN", "CyanN", "VioletN"]
-ECLAT = 2.2  # force d'un néon
+ECLAT = 1.6  # force d'un néon
 CC = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # Roblox -> Blender
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -224,8 +224,8 @@ class Modele:
         bpy.data.objects.remove(o)
 
     # Textes et décor de fête
-    def texte(s, k, t, h, d, M=I, larg=None):
-        """Lettres en relief tournées vers -Z, de hauteur h et d'épaisseur d. larg : rétrécit si ça dépasse."""
+    def texte(s, k, t, h, d, M=I, larg=None, gras=0):
+        """Lettres en relief tournées vers -Z, de hauteur h et d'épaisseur d. larg : rétrécit si ça dépasse. gras : épaissit le trait."""
         cu = bpy.data.curves.new("t", "FONT")
         cu.body = t
         cu.font = POLICE
@@ -233,13 +233,16 @@ class Modele:
         cu.align_y = "CENTER"
         cu.size = h
         cu.extrude = d / 2
-        cu.space_character = 1.08
-        cu.resolution_u = 3
+        cu.fill_mode = "FRONT"  # le dos est contre le panneau : personne ne le voit
+        cu.space_character = 1.16  # de la place pour le tube de couleur des enseignes
+        cu.resolution_u = 2
         o = bpy.data.objects.new("t", cu)
         bpy.context.collection.objects.link(o)
         bpy.context.view_layer.update()
+        w = o.dimensions.x  # sans le gras : deux textes l'un sur l'autre gardent la même taille
+        cu.offset = gras
+        bpy.context.view_layer.update()
         me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-        w = o.dimensions.x
         f = min(1, larg / w) if larg else 1
         me.transform(M @ RY(pi) @ E(f))
         s.bm(k).from_mesh(me)
@@ -248,7 +251,7 @@ class Modele:
         bpy.data.meshes.remove(me)
 
     def enseigne(s, t, w, h, k, cadre, M=I):
-        """Panneau sombre, texte en couleur k, tour en couleur « cadre »."""
+        """Panneau sombre, lettres blanches entourées d'un tube de couleur k, tour en couleur « cadre »."""
         s.boite("Sombre", w, h, 0.8, M, 0.4, 3)
         R = min(h * 0.32, 1.6)
         X, Y = w / 2, h / 2
@@ -256,7 +259,8 @@ class Modele:
         for cx, cy, a0 in ((X - R, Y - R, 0), (-X + R, Y - R, pi / 2), (-X + R, -Y + R, pi), (X - R, -Y + R, 1.5 * pi)):
             pts += [(cx + R * cos(a0 + i * pi / 10), cy + R * sin(a0 + i * pi / 10), -0.5) for i in range(6)]
         s.tube(cadre, pts, 0.2, M, 6, True)
-        s.texte(k, t, h * 0.62, 0.35, M @ T(0, -h * 0.02, -0.55), w - 2.6)
+        s.texte(k, t, h * 0.62, 0, M @ T(0, -h * 0.02, -0.46), w - 2.6, h * 0.05)
+        s.texte("BlancN", t, h * 0.62, 0.35, M @ T(0, -h * 0.02, -0.6), w - 2.6)
 
     def ampoule(s, k, r, M=I):
         s.cyl("Sombre", r * 0.45, r * 0.7, M @ T(0, -r * 0.2, 0), 8)

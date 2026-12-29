@@ -95,9 +95,17 @@ def monter(poses, modeles):
     S.cycles.samples = 40
     S.cycles.use_denoising = True
     S.cycles.max_bounces = 4
-    S.view_settings.view_transform = "AgX"
-    S.view_settings.look = "AgX - Punchy"
-    S.view_settings.exposure = 0.55
+    S.view_settings.view_transform = "Khronos PBR Neutral"  # garde les néons bien colorés, comme dans le jeu
+    S.view_settings.exposure = 0.3
+    # La lueur autour des néons : l'effet « Bloom » réglé dans jeu/carte/Ambiance.luau
+    lueur = bpy.data.node_groups.new("Lueur", "CompositorNodeTree")
+    lueur.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rendu, halo, sortie = (lueur.nodes.new(n) for n in ("CompositorNodeRLayers", "CompositorNodeGlare", "NodeGroupOutput"))
+    for nom, valeur in {"Type": "Bloom", "Threshold": 1.1, "Strength": 0.4, "Size": 0.35}.items():
+        halo.inputs[nom].default_value = valeur
+    lueur.links.new(rendu.outputs["Image"], halo.inputs["Image"])
+    lueur.links.new(halo.outputs["Image"], sortie.inputs[0])
+    S.compositing_node_group = lueur
     S.render.use_stamp_filename = False  # sinon le chemin du dossier est écrit dans chaque image
 
 
