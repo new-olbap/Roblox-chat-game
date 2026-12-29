@@ -8,6 +8,8 @@ local LISTE = require(ReplicatedStorage.Commun.Sons) :: any
 local player = Players.LocalPlayer
 local SOUS_LA_VOIX = 0.3
 
+SoundService.DopplerScale = 0 -- sinon la musique se désaccorde pour qui passe en tournant sur un manège
+
 local Sons = {}
 local groupes: { [string]: SoundGroup } = {}
 for _, nom in { "Musique", "Sons" } do
@@ -17,55 +19,60 @@ for _, nom in { "Musique", "Sons" } do
 	groupes[nom] = groupe
 end
 
-local function fabriquer(nom: string, groupe: string, parent: Instance): Sound?
-	local fiche = LISTE[nom]
+-- Un modèle muet de chaque son, dès l'arrivée : Roblox a le temps de charger les fichiers avant le premier « 3, 2, 1 ».
+local modeles: { [string]: Sound } = {}
+for nom, fiche in LISTE do
 	local numero = if fiche.id ~= 0 then fiche.id else fiche.secours
 	if not numero then
-		return nil -- pas encore de fichier, et aucun son de secours : silence
+		continue -- pas encore de fichier, et aucun son de secours : silence
 	end
 	local son = Instance.new("Sound")
 	son.Name = nom
 	son.SoundId = "rbxassetid://" .. numero
 	son.Volume = fiche.volume
 	son.PlaybackSpeed = if fiche.id ~= 0 then 1 else fiche.vitesse or 1
-	son.SoundGroup = groupes[groupe]
+	son.Looped = fiche.boucle == true
 	-- Bien fort à côté, éteint en douceur à 80 studs, comme une voix.
 	son.RollOffMode = Enum.RollOffMode.InverseTapered
-	son.RollOffMinDistance, son.RollOffMaxDistance = 10, 80
-	son.Parent = parent
+	son.RollOffMinDistance, son.RollOffMaxDistance = fiche.proche or 10, fiche.loin or 80
+	son.Parent = SoundService
+	modeles[nom] = son
+end
+
+-- Chaque appel joue sa propre copie : deux fusées ou deux applaudissements se chevauchent sans se couper.
+local function lancer(nom: string, groupe: string, piece: BasePart?): Sound?
+	local modele = modeles[nom]
+	if not modele then
+		return nil
+	end
+	local son = modele:Clone()
+	son.SoundGroup = groupes[groupe]
+	son.Parent = piece or SoundService
+	son:Play()
 	return son
 end
 
 -- Un son court. Avec une pièce, on l'entend venir de là ; sans pièce, il est pour toi seul.
-local prets: { [Instance]: { [string]: Sound | false } } = {}
 function Sons.jouer(nom: string, piece: BasePart?)
-	local parent: Instance = piece or SoundService
-	local sons = prets[parent] or {}
-	prets[parent] = sons
-	if sons[nom] == nil then
-		sons[nom] = fabriquer(nom, "Sons", parent) or false
-	end
-	local son = sons[nom]
+	local son = lancer(nom, "Sons", piece)
 	if son then
-		son:Play()
+		task.delay(10, son.Destroy, son) -- pas l'événement Ended : il ne vient jamais si le fichier n'est pas encore accepté
 	end
 end
 
--- Une musique en boucle. Rend le son, pour l'arrêter ou changer son volume ; rien s'il n'y a pas encore de fichier.
+-- Une musique. Rend le son, pour l'arrêter, changer son volume ou sa place (TimePosition : rejoindre un spectacle commencé) ;
+-- rien s'il n'y a pas encore de fichier.
 function Sons.musique(nom: string, piece: BasePart?): Sound?
-	local son = fabriquer(nom, "Musique", piece or SoundService)
-	if son then
-		son.Looped = true
-		son:Play()
-	end
-	return son
+	return lancer(nom, "Musique", piece)
 end
 
 local function regler()
-	local voix = if player:GetAttribute("VoixProche") then SOUS_LA_VOIX else 1
+	local voix = player:GetAttribute("VoixProche")
+	-- Baisse vite, remonte lentement : entre deux phrases, la musique ne « pompe » pas.
+	local duree = TweenInfo.new(if voix then 0.2 else 1)
 	for nom, groupe in groupes do
-		local volume = if player:GetAttribute("Sans" .. nom) then 0 else voix
-		TweenService:Create(groupe, TweenInfo.new(0.4), { Volume = volume }):Play()
+		local volume = if player:GetAttribute("Sans" .. nom) then 0 elseif voix then SOUS_LA_VOIX else 1
+		TweenService:Create(groupe, duree, { Volume = volume }):Play()
 	end
 end
 for _, attribut in { "VoixProche", "SansMusique", "SansSons" } do

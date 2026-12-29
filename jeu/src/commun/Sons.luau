@@ -1,5 +1,8 @@
--- Les sons du jeu. Pour mettre les tiens : envoie le fichier du dossier sons/ sur Roblox et colle son numéro dans « id ».
--- Tant que « id » vaut 0, on entend un petit son fourni par Roblox (« secours »), ou rien.
+-- Les sons du jeu. Ceux du dossier jeu/sons ont été fabriqués pour toi ; pour les entendre dans Roblox :
+-- 1. Dans Studio, menu « Window » > « Asset Manager », bouton d'import : choisis tous les fichiers .ogg de jeu/sons.
+-- 2. Attends que Roblox les accepte. Il ne promet aucun délai : souvent moins d'une heure d'après les créateurs, parfois des jours.
+-- 3. Clic droit sur un son > « Copy Asset ID », puis colle ce numéro ici à la place du 0 de « id », sur la ligne du même nom.
+-- Tant que « id » vaut 0, on entend un petit son fourni par Roblox (« secours »), ou rien pour les musiques.
 local PING, BOUTON, CLIC, CLAC, VICTOIRE = 12221990, 12221967, 12221976, 12222140, 12222253
 
 return {
@@ -28,7 +31,7 @@ return {
 	croquer = { id = 0, secours = CLIC, volume = 0.4, vitesse = 0.7 },
 	trinquer = { id = 0, secours = PING, volume = 0.4, vitesse = 1.8 },
 	pouf = { id = 0, secours = CLIC, volume = 0.3, vitesse = 0.5 },
-	-- Musiques, en boucle
-	musique = { id = 0, volume = 0.35 },
+	-- Musiques. « proche » et « loin », en studs : à plein volume jusqu'à « proche », plus rien après « loin ».
+	musique = { id = 0, volume = 0.35, boucle = true, proche = 50, loin = 150 },
 	spectacle = { id = 0, volume = 0.6 },
 }
