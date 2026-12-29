@@ -1,12 +1,13 @@
 -- Grande roue : douze cabines. src/client/Roue.luau la fait tourner.
 local O = require("./outils")
+local Roue = require("../src/commun/Roue")
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, pose, barre, ampoule, couleur = O.P, O.pose, O.barre, O.ampoule, O.couleur
 local pi = math.pi
-local RAYON, CABINES, Z = 34, 12, -86
+local RAYON, CABINES, Z = Roue.RAYON, Roue.CABINES, -86
 
 local roue = O.modele("GrandeRoue", O.lieu("Attractions"))
-roue:SetAttribute("Periode", 70)
+roue:SetAttribute("Periode", Roue.TOUR)
 roue:SetAttribute("AxeY", false)
 local centre = CFrame.new(0, RAYON + 9, Z)
 P(roue, V(1, 1, 1), centre, O.BLANC, { nom = "Centre", trans = 1, fantome = true })
@@ -18,7 +19,7 @@ end
 local tourne = O.modele("Tourne", roue)
 local cabines = O.modele("Cabines", roue)
 for i = 0, 23 do
-	pose("AmpoulesRoue", "Attractions/GrandeRoue/Tourne", centre * A(0, 0, i / 12 * pi), couleur(i))
+	pose("AmpoulesRoue", "Attractions/GrandeRoue/Tourne", centre * A(0, 0, (i + 0.5) / 12 * pi), couleur(i))
 end
 pose("RoueTourne", "Attractions/GrandeRoue/Tourne", centre)
 pose("RoueSupport", "Attractions/GrandeRoue", CFrame.new(0, 0, Z))
@@ -43,7 +44,7 @@ P(tourne, V(14, 5, 5), centre * A(0, pi / 2, 0), O.JAUNE, { forme = "Cylinder", 
 
 for i = 0, CABINES - 1 do
 	local nom = "Cabine" .. (i + 1)
-	local accroche = surRoue((i + 0.5) / CABINES * 2 * pi, RAYON, 0)
+	local accroche = surRoue(math.rad(Roue.place(i + 1)), RAYON, 0)
 	local cabine = O.modele(nom, cabines)
 	pose("Cabine", "Attractions/GrandeRoue/Cabines/" .. nom, accroche, couleur(i))
 	P(cabine, V(0.5, 0.5, 10.4), accroche, O.BLANC, { nom = "Pivot", fantome = true })
