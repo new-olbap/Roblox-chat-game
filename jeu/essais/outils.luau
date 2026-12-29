@@ -4,8 +4,8 @@ local creerSim = require("../simulateur")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
 
 local O = { fichier = "FeteForaine.rbxl" } :: any
-function O.nouveau(): any
-	local sim = creerSim(O.fichier)
+function O.nouveau(options: any): any
+	local sim = creerSim(O.fichier, options)
 	sim.demarrer()
 	return sim
 end
