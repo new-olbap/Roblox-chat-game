@@ -1,4 +1,4 @@
--- Un débat vu par Ana, sur son téléphone. D'abord derrière les dalles : la discussion se termine, Dan passe chez les roses.
+-- Un débat vu par Ana, sur son téléphone. D'abord depuis la place : la discussion se termine, Dan passe chez les roses.
 -- Puis sur la dalle rose, avec eux : la fin du dernier vote, où Fay les rejoint, et le verdict avec ses confettis.
 local rbx = require("@lune/roblox")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
@@ -33,7 +33,7 @@ return {
 		for _, nom in { "Ben", "Clo", "Dan", "Eva", "Fay", "Gus" } do
 			sim.arriver(nom, { fantome = true })
 		end
-		poser(sim, O, "Ana", 1, 28, 0, 0)
+		poser(sim, O, "Ana", -9, 25, 0, 0)
 		poser(sim, O, "Ben", 15.5, 10, 4, 11)
 		poser(sim, O, "Clo", 6, 8.5, -5, 11)
 		poser(sim, O, "Dan", -5, 14, 6, 12)
@@ -54,5 +54,12 @@ return {
 		elseif n == 48 then
 			marcher(sim, "Fay", 5, 12.5)
 		end
+	end,
+	camera = function(sim, O, n)
+		local tete = O.corps(sim.clientDe.Ana, "Ana").Position + V(0, 1.5, 0)
+		if n < 46 then -- le regard levé, pour voir tout l'écran de débat
+			return O.viser(place(1, 39) + V(0, 4, 0), place(-1, 0) + V(0, 8, 0)), 52
+		end
+		return O.viser(place(8.5, 25) + V(0, 4.5, 0), tete + V(0, 1.2, 0)), 70 -- la vue de tous les jours, sur la dalle
 	end,
 }
