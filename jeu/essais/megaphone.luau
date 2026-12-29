@@ -552,16 +552,16 @@ essai("couper pour soi : plus de boutons, plus de sons, plus de texte ; les autr
 	sim.avancer(0.3)
 	assert(O.donner(sim, "Ben", "SansMegaphone") == false and O.bouton(ben, "Bravo") and ecran(ben, "Milieu") == "Bonsoir la place")
 
-	-- À la manette : la croix réagit, et vers le bas elle ouvre les options.
+	-- À la manette : la croix réagit, et Y ouvre les options.
 	sim.materiel("Clo", "Gamepad")
 	sim.avancer(1)
 	local bravos = etat(sim, "Bravo")
 	sim.entree("Clo", { UserInputType = rbx.Enum.UserInputType.Gamepad1, KeyCode = rbx.Enum.KeyCode.DPadLeft })
 	sim.avancer(0.6)
 	assert(etat(sim, "Bravo") == bravos + 1, "croix à gauche : Bravo")
-	sim.entree("Clo", { UserInputType = rbx.Enum.UserInputType.Gamepad1, KeyCode = rbx.Enum.KeyCode.DPadDown })
+	sim.entree("Clo", { UserInputType = rbx.Enum.UserInputType.Gamepad1, KeyCode = rbx.Enum.KeyCode.ButtonY })
 	sim.avancer(0.2)
-	assert(O.bouton(clo, "Signaler ce tour"), "croix en bas : Options")
+	assert(O.bouton(clo, "Signaler ce tour"), "Y : Options")
 	return nil
 end)
 

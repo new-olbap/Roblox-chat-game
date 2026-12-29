@@ -408,6 +408,24 @@ essai("partir quand on veut : bouton, mort, réapparition, déconnexion, avant e
 	return nil
 end)
 
+essai("le serveur s'arrête pendant l'attente ou en pleine partie : rien n'est perdu", function()
+	for _, seconde in { -4, 20 } do
+		local sim = nouveau("Ana")
+		sim.magasinLatence = 0.3
+		jouer(sim, "Ana", 1)
+		jusqua(sim, depart(sim, 1) + seconde, tireur(sim, "Ana", 0.4))
+		local score = ligneDe(sim.serveur, 1):GetAttribute("Score") or 0
+		assert(seconde < 0 or score > 60)
+		sim.fermer()
+		sim.partir("Ana") -- Roblox ne renvoie les joueurs qu'après
+		sim.avancer(2)
+		local garde = sim.magasin.Joueurs_v1.j_11
+		assert(garde.pieces == (if seconde < 0 then DEBUT else DEBUT - Tir.PRIX), `{seconde} s : {garde.pieces} pièces`)
+		assert(garde.tickets == Tir.tickets(score), `{seconde} s : {garde.tickets} tickets pour {score} points`)
+	end
+	return nil
+end)
+
 essai("pas assez de pièces, ou trop loin : rien n'est pris et rien ne bouge", function()
 	local sim, ana = nouveau("Ana")
 	jouer(sim, "Ana", 1)
@@ -570,11 +588,9 @@ essai("doigt, souris, manette : viser, tirer, commencer et quitter", function()
 	tirs(6, "A, que le saut de Roblox prend aussi")
 	jusqua(sim, depart(sim, 1) + Tir.DUREE + 2)
 	assert(O.fenetre(ana) and ana.jeu:GetService("GuiService").SelectedObject.Text == "Rejouer (20 pièces)", "la manette choisit « Rejouer »")
-	sim.toucher("Ana", O.bouton(ana, "Rejouer"))
-	sim.avancer(0.1)
-	assert(not O.fenetre(ana))
 	sim.entree("Ana", { KeyCode = Touche.ButtonB })
 	verifierRendu(sim, ana, "Ana", 1)
+	assert(not O.fenetre(ana), "B quitte aussi depuis la fenêtre de fin")
 	return nil
 end)
 

@@ -337,6 +337,9 @@ Noyau.ecouter("BuvetteReponse", function(player, oui)
 		else nil
 	if non then
 		Noyau.notifier(player, non)
+		if de.Parent then
+			Noyau.notifier(de, "Pas cette fois.", true)
+		end
 		return
 	end
 	refus[paire(de, player)] = nil

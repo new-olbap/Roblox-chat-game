@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local LISTE = require(ReplicatedStorage.Commun.Sons) :: any
 local player = Players.LocalPlayer
@@ -54,6 +55,10 @@ end
 
 -- Un son court. Avec une pièce, on l'entend venir de là ; sans pièce, il est pour toi seul.
 function Sons.jouer(nom: string, piece: BasePart?)
+	local modele = modeles[nom]
+	if modele and piece and ((Workspace.CurrentCamera :: Camera).CFrame.Position - piece.Position).Magnitude > modele.RollOffMaxDistance then
+		return -- trop loin pour l'entendre
+	end
 	local son = lancer(nom, "Sons", piece)
 	if son then
 		task.delay(10, son.Destroy, son) -- pas l'événement Ended : il ne vient jamais si le fichier n'est pas encore accepté

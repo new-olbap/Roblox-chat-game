@@ -29,6 +29,15 @@ function Interface.manette(): boolean
 	return string.find(UserInputService.PreferredInput.Name, "Gamepad") ~= nil
 end
 
+-- Écoute une touche ou un doigt. Quand le menu de Roblox est ouvert, tout lui appartient : B y revient en arrière, sans quitter la partie.
+function Interface.ecouter(action: (InputObject, boolean) -> ())
+	UserInputService.InputBegan:Connect(function(entree, prise)
+		if not GuiService.MenuIsOpen then
+			action(entree, prise)
+		end
+	end)
+end
+
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local gui = creer("ScreenGui", playerGui, {
 	Name = "Fete",
@@ -311,7 +320,7 @@ function Interface.fermer()
 		ouverte.fermer()
 	end
 end
-UserInputService.InputBegan:Connect(function(input)
+Interface.ecouter(function(input)
 	if input.KeyCode == Enum.KeyCode.ButtonB and toucheB then
 		toucheB()
 	end
@@ -322,8 +331,8 @@ function Interface.occupee(): boolean
 	return ouverte ~= nil
 end
 
--- « fermee » est appelée à chaque fermeture. Sans bouton « Fermer » (sansFermer), l'attraction doit offrir une sortie dans le pied.
-function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boolean?): Fenetre
+-- « fermee » est appelée à chaque fermeture. Avec « sortie », pas de bouton « Fermer » : l'attraction offre sa sortie dans le pied, et B fait pareil.
+function Interface.fenetre(titre: string, fermee: (() -> ())?, sortie: (() -> ())?): Fenetre
 	local cadre = creer("Frame", gui, {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5),
@@ -341,8 +350,8 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 	creer("UISizeConstraint", cadre, { MaxSize = Vector2.new(460, 520) })
 	Interface.titre(cadre, titre, {
 		Position = UDim2.fromOffset(16, 8),
-		Size = UDim2.new(1, if sansFermer then -32 else -136, 0, 48),
-		TextXAlignment = if sansFermer then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
+		Size = UDim2.new(1, if sortie then -32 else -136, 0, 48),
+		TextXAlignment = if sortie then Enum.TextXAlignment.Center else Enum.TextXAlignment.Left,
 	})
 	local pied = creer("Frame", cadre, {
 		AnchorPoint = Vector2.new(0.5, 1),
@@ -395,14 +404,12 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sansFermer: boole
 		ouverte = fenetre
 		cadre.Visible = true
 		degager(true)
-		if not sansFermer then
-			toucheB = fenetre.fermer
-		end
+		toucheB = sortie or fenetre.fermer
 		if Interface.manette() then
 			GuiService:Select(cadre)
 		end
 	end
-	if not sansFermer then
+	if not sortie then
 		Interface.bouton(cadre, "Fermer", false, fenetre.fermer, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, -12, 0, 8),
@@ -427,11 +434,14 @@ local function seVoit(objet: Instance?): boolean
 end
 
 -- Les boutons que la croix commande en ce moment : ceux de la dernière rangée créée qui se voit.
+-- S'il y en a deux (manger dans la grande roue), la croix vers le bas passe de l'une à l'autre.
+local passees = 0
 local function boutonsDeCroix(): { [string]: TextButton }
 	local trouves: { [string]: TextButton } = {}
 	if ouverte or GuiService.SelectedObject then
 		return trouves -- la croix sert alors à choisir un bouton
 	end
+	local vues: { { TextButton } } = {}
 	for i = #rangees, 1, -1 do
 		local boutons = {}
 		for _, enfant in if seVoit(rangees[i]) then rangees[i]:GetChildren() else {} do
@@ -443,18 +453,28 @@ local function boutonsDeCroix(): { [string]: TextButton }
 			table.sort(boutons, function(a, b)
 				return a.LayoutOrder < b.LayoutOrder
 			end)
-			for k, touche in CROIX[math.min(#boutons, 3)] do
-				trouves[touche] = boutons[k]
-			end
-			return trouves
+			table.insert(vues, boutons)
+		end
+	end
+	if #vues < 2 then
+		passees = 0
+	else
+		trouves.DPadDown = vues[(passees + 1) % #vues + 1][1] -- le dessin de la touche montre où elle mène
+	end
+	if #vues > 0 then
+		local boutons = vues[passees % #vues + 1]
+		for k, touche in CROIX[math.min(#boutons, 3)] do
+			trouves[touche] = boutons[k]
 		end
 	end
 	return trouves
 end
 
-UserInputService.InputBegan:Connect(function(input)
+Interface.ecouter(function(input)
 	local bouton = boutonsDeCroix()[input.KeyCode.Name]
-	if bouton then
+	if bouton and input.KeyCode == Enum.KeyCode.DPadDown then
+		passees += 1
+	elseif bouton then
 		actions[bouton]()
 	end
 end)

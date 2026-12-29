@@ -426,6 +426,7 @@ def exporter():
     bpy.ops.export_scene.fbx(
         filepath=f"{ICI}/FeteForaine_modeles.fbx",
         object_types={"MESH"},
+        apply_scale_options="FBX_SCALE_UNITS",  # 1 stud = 1 dans le fichier. Sinon tout arrive 100 fois trop grand dans Studio
         axis_forward="-Z",
         axis_up="Y",
         use_space_transform=True,

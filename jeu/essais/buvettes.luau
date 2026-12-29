@@ -278,6 +278,29 @@ essai("préparer : raté, on reçoit quand même la simple ; quitté, rien ; 20 
 	return nil
 end)
 
+essai("préparer : Espace et A comptent, même prises par le saut de Roblox ; un doigt posé longtemps ne compte qu'une fois", function()
+	for _, cas in { { "KeyboardAndMouse", "Space" }, { "Gamepad", "ButtonA" }, { "Gamepad", "ButtonR2" }, { "Touch" } } do
+		local sim = fete(1, { "Ana" }, { materiel = cas[1] })
+		local ana, gestes = sim.clientDe.Ana, 0
+		ana.jeu:GetService("ReplicatedStorage").Reseau.Evenement.OnClientEvent:Connect(function(nom)
+			gestes += if nom == "BuvetteGeste" then 1 else 0
+		end)
+		commander(sim, "Ana", 1, "Préparer")
+		local debut = O.donner(sim, "Ana", "BuvetteDebut")
+		for n = 1, 3 do
+			sim.avancer(debut + Buvettes.ENTREE + n * 3 - 2 - sim.heure)
+			if cas[2] then
+				sim.entree("Ana", { KeyCode = rbx.Enum.KeyCode[cas[2]], prisParInterface = true })
+			elseif n < 3 then -- posé au premier geste, relevé pendant le deuxième
+				sim.toucher("Ana", O.bouton(ana, Buvettes.PLATS[1].geste), if n == 1 then "Begin" else "End")
+			end
+		end
+		sim.avancer(0.5)
+		assert(gestes == if cas[2] then 3 else 1, `{cas[2] or "doigt posé"} : {gestes} gestes`)
+	end
+	return nil
+end)
+
 essai("préparer : un appui par geste, les heures inventées ne comptent pas, mort et réapparition rendent tout", function()
 	local sim = fete(4, { "Ana", "Ben" })
 	commander(sim, "Ana", 4, "Préparer")

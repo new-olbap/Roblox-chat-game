@@ -154,6 +154,7 @@ essai("s'asseoir écrase le coussin, se lever lui rend exactement sa forme", fun
 	assert(math.abs(libre.hauteur - 1.5) < 0.05 and libre.largeur > 3.3 and libre.largeur < 3.75, "un gros coussin")
 	for _, client in sim.clients do
 		avant[client] = photo(sim.serveur.double(coussin, client))
+		client.camera.CFrame = siege.CFrame + V(0, 5, 20) -- assez près pour entendre
 	end
 
 	-- Le bouton, puis ce que chacun voit image par image

@@ -163,7 +163,9 @@ end
 function Noyau.pret(player: Player): boolean
 	local ok = Noyau.libre(player)
 	if not ok then
-		Noyau.notifier(player, if postes[player] then "Finis d'abord ce que tu fais." else "Lève-toi d'abord.")
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		local assis = humanoid ~= nil and Noyau.assis(humanoid)
+		Noyau.notifier(player, if postes[player] then "Finis d'abord ce que tu fais." elseif assis then "Lève-toi d'abord." else "Attends de réapparaître.")
 	end
 	return ok
 end
@@ -172,7 +174,8 @@ end
 function Noyau.debout(player: Player, sol: CFrame): CFrame
 	local humanoid = (player.Character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
 	local corps = Noyau.racine(player) :: BasePart
-	return sol * CFrame.new(0, humanoid.HipHeight + corps.Size.Y / 2, 0)
+	local jambe = if humanoid.RigType == Enum.HumanoidRigType.R6 then 2 else 0 -- un vieux corps ne les compte pas dans HipHeight
+	return sol * CFrame.new(0, jambe + humanoid.HipHeight + corps.Size.Y / 2, 0)
 end
 
 -- Installe le joueur à un poste, ou rend « nil » s'il n'est pas libre. Avec un cadre, il y est posé et ne peut plus marcher.
@@ -215,16 +218,16 @@ function Noyau.installer(player: Player, nom: string, cadre: CFrame?, fin: () ->
 	return poste
 end
 
-local function quitter(player: Player)
+function Noyau.quitter(player: Player)
 	local poste = postes[player]
 	if poste then
 		poste.quitter()
 	end
 end
-Noyau.ecouter("Quitter", quitter)
+Noyau.ecouter("Quitter", Noyau.quitter)
 
 Players.PlayerRemoving:Connect(function(player)
-	quitter(player)
+	Noyau.quitter(player)
 	derniers[player] = nil
 	seaux[player] = nil
 end)

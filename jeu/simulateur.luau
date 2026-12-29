@@ -26,7 +26,7 @@
 --                                              au prochain achat, au retour du joueur, ou à sim.relancerAchats("Ana")
 -- PANNES
 --   sim.magasinEnPanne = true                  ou "apres" : c'est écrit, mais l'appel échoue. sim.magasinLatence = 0.3 : secondes d'attente
---   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.motsFiltres = { "mot à cacher" }
+--   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.passEnPanne = true   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.motsFiltres = { "mot à cacher" }
 --
 -- CE QUI S'EST PASSÉ
 --   sim.magasin.NomDuMagasin[cle]              les valeurs gardées, à lire ou à écrire (avec une portée : sim.magasin["nom/portée"])
@@ -4149,6 +4149,9 @@ METHODES.MarketplaceService = {
 	PromptPurchase = demander("objet"),
 	PromptPremiumPurchase = demander("premium"),
 	UserOwnsGamePassAsync = function(p, id, pass)
+		if p[1].monde.sim.passEnPanne then
+			erreur("UserOwnsGamePassAsync : Roblox ne répond pas")
+		end
 		return table.find(p[1].monde.sim.passDe[id] or {}, pass) ~= nil
 	end,
 	GetProductInfoAsync = function(_, id)
@@ -4873,6 +4876,7 @@ return function(fichier: string, options: { magasin: any }?): any
 		magasinEnPanne = false,
 		magasinLatence = 0,
 		amisEnPanne = false,
+		passEnPanne = false,
 		amisLatence = 0,
 		seatPartBloque = false,
 		emissions = {},

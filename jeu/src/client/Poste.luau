@@ -3,8 +3,8 @@
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
+local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Anim = require(script.Parent.Anim)
@@ -54,6 +54,18 @@ local function rendreCamera()
 	camera.CameraType = Enum.CameraType.Custom
 end
 
+-- Le siège où je suis vraiment. SeatPart peut rester rempli après un départ (bug de Roblox) : « Sit », lui, dit vrai.
+function Poste.siege(): BasePart?
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	return if humanoid and humanoid.Sit then humanoid.SeatPart else nil
+end
+
+-- Dans la roue, sur le carrousel ou dans une activité, l'écran du joueur appartient à ce qu'il fait.
+function Poste.occupe(): boolean
+	local siege = Poste.siege()
+	return player:GetAttribute("Activite") ~= nil or (siege ~= nil and siege:IsDescendantOf(Workspace.Carte.Attractions))
+end
+
 function Poste.quitter()
 	Liaison.envoyer("Quitter")
 end
@@ -65,7 +77,7 @@ local sortie = Interface.bouton(Interface.gui, "Quitter", false, Poste.quitter, 
 	Size = UDim2.fromOffset(110, 48),
 	Visible = false,
 })
-UserInputService.InputBegan:Connect(function(entree)
+Interface.ecouter(function(entree)
 	if entree.KeyCode == Enum.KeyCode.ButtonB and sortie.Visible and not Interface.occupee() then
 		Poste.quitter()
 	end
@@ -81,6 +93,7 @@ local function changer()
 	local nom = player:GetAttribute("Activite")
 	Interface.menu.Visible = nom == nil
 	sortie.Visible = nom ~= nil
+	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, nom == nil) -- sur PC, Roblox l'affiche à la place de « Quitter »
 	Interface.touche(sortie, if Interface.manette() then "ButtonB" else nil)
 	ProximityPromptService.Enabled = nom == nil
 	GuiService.TouchControlsEnabled = true -- l'attraction peut les cacher ; ils reviennent toujours

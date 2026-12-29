@@ -130,6 +130,9 @@ essai("numéro collé, son de secours, ou silence sans erreur", function()
 	assert(not piece:FindFirstChildWhichIsA("Sound"), "les sons finis sont retirés")
 
 	local n = #sim.sons
+	piece.CFrame = ana.camera.CFrame + rbx.Vector3.new(0, 81, 0)
+	Sons.jouer("secours", piece)
+	assert(#sim.sons == n, "à plus de 80 studs, on ne l'entend pas : il n'est pas lancé")
 	Sons.jouer("vide", piece)
 	assert(Sons.musique("vide") == nil and #sim.sons == n, "sans numéro : silence")
 	assert(Sons.musique("air", piece) == dernier(777, 1, "Musique", "la musique rend son Sound"))

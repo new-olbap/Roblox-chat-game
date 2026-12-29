@@ -139,9 +139,9 @@ Noyau.ecouter("CarrouselAnneau", function(player, t)
 	carnet.bons += 1
 	player:SetAttribute("CarrouselAnneaux", carnet.bons)
 	gagnerEnsemble(numero)
-	-- Une fois le carrousel illuminé, chacun touche ses tickets dès son troisième anneau : le dernier arrivé a encore sa chance.
+	-- Le carrousel illuminé, tous ceux qui ont aidé gagnent ; celui qui attrape son premier anneau juste après aussi.
 	for gagnant, c in if ensemble >= Regles.ENSEMBLE then carnets else {} do
-		if c.bons >= Regles.MINIMUM and not payes[gagnant] then
+		if c.bons > 0 and not payes[gagnant] then
 			payes[gagnant] = true
 			Noyau.gagner(gagnant, 0, Regles.TICKETS)
 			Noyau.notifier(gagnant, `Gagné ensemble ! +{Regles.TICKETS} tickets`)

@@ -44,7 +44,7 @@ function Sieges.preparer(groupe: Instance, quai: BasePart): { Seat }
 				task.wait(0.5)
 				objet.CFrame = place
 				local corps = perso:FindFirstChild("HumanoidRootPart") :: BasePart?
-				if corps and not Noyau.assis(avant) and (corps.Position - quai.Position).Magnitude > 25 then
+				if corps and player and Noyau.libre(player) and (corps.Position - quai.Position).Magnitude > 25 then
 					perso:PivotTo(quai.CFrame + Vector3.new(math.random(-4, 4), 4, 0))
 				end
 			end

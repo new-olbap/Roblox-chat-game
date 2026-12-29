@@ -15,6 +15,7 @@ for _, nom in LIEUX do
 	end
 end
 workspace.StreamingEnabled = false
+workspace.PlayerCharacterDestroyBehavior = rbx.Enum.PlayerCharacterDestroyBehavior.Enabled -- sinon chaque joueur parti reste en mémoire
 jeu:GetService("StarterPlayer").CharacterUseJumpPower = true
 jeu:GetService("StarterGui").ScreenOrientation = rbx.Enum.ScreenOrientation.LandscapeSensor
 -- Voix : le nouveau système de son de Roblox, le seul qui donne le volume d'une voix et laisse changer sa portée (mégaphone).

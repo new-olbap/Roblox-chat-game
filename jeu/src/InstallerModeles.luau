@@ -51,6 +51,8 @@ return function()
 	local vx, vz = reperes.B.CFrame.Position - a, reperes.C.CFrame.Position - a
 	local echelle = 100 / vx.Magnitude
 	assert(math.abs(vz.Magnitude * echelle - 100) < 1, "Import déformé : réimporte sans changer les proportions.")
+	-- Studio rapetisse sans rien dire une pièce de plus de 2048 studs : la roue et le sol auraient une mauvaise taille.
+	assert(echelle > 0.1, "Import trop grand : supprime-le, puis réimporte le .fbx livré avec ce jeu, en laissant « Scale Unit » sur « Studs ».")
 	local x, z = vx.Unit, vz.Unit
 	local repere = CFrame.fromMatrix(a, x, z:Cross(x), z)
 	local versFichier = repere:Inverse()
@@ -80,7 +82,7 @@ return function()
 		copie.CanCollide = false
 		copie.CanTouch = false
 		copie.CanQuery = base == "Disque" or base == "Coeur"
-		copie.CastShadow = not neon
+		copie.CastShadow = not (neon or copie.Name:match("^Immeuble") or copie.Name:match("^Touffe")) -- ni au loin, ni sur l'herbe qui bouge
 		copie.Color = Color3.fromHex(if base == "Var" then couleur else COULEURS[base])
 		copie.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		copie.Size = gabarit.taille * ech

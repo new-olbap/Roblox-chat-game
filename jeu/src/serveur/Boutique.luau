@@ -28,7 +28,8 @@ ReplicatedStorage.Reseau.Echange.OnServerInvoke = function(player: Player, cle: 
 				return "Tu l'as déjà."
 			end
 			if d.tickets < lot.prix then
-				return `Il te manque {lot.prix - d.tickets} tickets.`
+				local manque = lot.prix - d.tickets
+				return `Il te manque {manque} ticket{if manque > 1 then "s" else ""}.`
 			end
 			d.tickets -= lot.prix
 			if lot.genre == "pieces" then
@@ -54,10 +55,11 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	end
 	for _, pass in Config.PASS do
 		if pass.id == passId and passId ~= 0 then
-			player:SetAttribute("Pass_" .. pass.cle, true)
-			Noyau.publier(player)
-			Joueurs.appliquer(player)
-			Noyau.notifier(player, `Merci ! {pass.nom} est activé.`)
+			Joueurs.verifierPass(player) -- on redemande à Roblox : un tricheur pourrait inventer ce message-ci
+			if player:GetAttribute("Pass_" .. pass.cle) then
+				Joueurs.appliquer(player)
+				Noyau.notifier(player, `Merci ! {pass.nom} est activé.`)
+			end
 		end
 	end
 end)

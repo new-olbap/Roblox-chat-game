@@ -3,7 +3,6 @@ local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
-local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Megaphone = require(ReplicatedStorage.Commun.Megaphone)
@@ -143,27 +142,21 @@ Interface.texte(options.corps, "Pour un problème grave, utilise aussi Signaler 
 	Size = UDim2.new(1, -10, 0, 46),
 	TextSize = 16,
 })
--- À la place de « Quitter », qui n'est là que pendant une activité. À la manette : la croix vers le bas.
+-- Au téléphone, à la place de « Quitter », qui n'est là que pendant une activité. Sur un grand écran, Roblox y met la liste
+-- des joueurs : le bouton va sous les réactions. À la manette : Y.
 local boutonOptions = Interface.bouton(Interface.gui, "Options", false, options.ouvrir, {
 	AnchorPoint = Vector2.new(1, 0),
 	Position = UDim2.new(1, -12, 0, 12),
 	Size = UDim2.fromOffset(96, 48),
+	LayoutOrder = 31,
 	TextSize = 16,
 	Visible = false,
 })
-UserInputService.InputBegan:Connect(function(entree)
-	local croix = entree.KeyCode == Enum.KeyCode.DPadDown and not GuiService.SelectedObject
-	if croix and boutonOptions.Visible then
+Interface.ecouter(function(entree)
+	if entree.KeyCode == Enum.KeyCode.ButtonY and boutonOptions.Visible then
 		options.ouvrir()
 	end
 end)
-
--- Dans la roue, le carrousel ou une activité, l'écran du joueur n'est pas à nous.
-local function occupe(): boolean
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	local siege = humanoid and humanoid.SeatPart
-	return player:GetAttribute("Activite") ~= nil or (siege ~= nil and siege:IsDescendantOf(Workspace.Carte.Attractions))
-end
 
 -- 5. Les écrans de la scène. Sans micro, on parle par écrit : chaque appareil affiche le texte que Roblox a filtré pour lui,
 -- qui ne passe jamais par notre serveur.
@@ -183,7 +176,7 @@ local voix, elan = 0, 0 -- 0 à 1 : volume de la voix, et porte-voix en marche ;
 local vus = {} -- les totaux de réactions déjà montrés
 local neons: { { part: BasePart, couleur: Color3 } } = {}
 
-Anim.ajouter(centre.Position, function(maintenant)
+Anim.ajouter(centre.Position, function(maintenant, simple)
 	local parleur, appele = joueurDe("Parleur"), joueurDe("Appel")
 	local reste = (scene:GetAttribute("Fin") or 0) - maintenant
 	local temps = Megaphone.temps(reste)
@@ -248,11 +241,12 @@ Anim.ajouter(centre.Position, function(maintenant)
 	end
 
 	-- Dans le public
-	local public = parleur ~= nil and parleur ~= player and not occupe() and not Anim.loin(centre.Position, Megaphone.PUBLIC)
+	local public = parleur ~= nil and parleur ~= player and not Poste.occupe() and not Anim.loin(centre.Position, Megaphone.PUBLIC)
 	local boutons = public and not Interface.occupee() -- une fenêtre ouverte les couvrirait à moitié
 	if boutons ~= boutonOptions.Visible then
 		boutonOptions.Visible = boutons
-		Interface.touche(boutonOptions, if Interface.manette() then "DPadDown" else nil)
+		boutonOptions.Parent = if (Workspace.CurrentCamera :: Camera).ViewportSize.Y > 500 then Interface.bas else Interface.gui
+		Interface.touche(boutonOptions, if Interface.manette() then "ButtonY" else nil)
 	end
 	if not public then
 		options.fermer()
@@ -261,9 +255,9 @@ Anim.ajouter(centre.Position, function(maintenant)
 	couper.Text = if player:GetAttribute("SansMegaphone") then "Remettre le mégaphone" else "Couper le mégaphone pour moi"
 
 	-- Le néon du porte-voix respire en 4 secondes ; quand on parle, il s'éclaire avec la voix.
-	local souffle = 0.5 + 0.5 * math.cos(Anim.cycle(maintenant, 4) * Anim.TOUR)
+	local souffle = if simple then 1 else 0.5 + 0.5 * math.cos(Anim.cycle(maintenant, 4) * Anim.TOUR)
 	for _, n in neons do
-		n.part.Color = n.couleur:Lerp(Color3.new(), 0.5 * (1 - math.max(souffle, elan))):Lerp(Color3.new(1, 1, 1), 0.4 * voix)
+		n.part.Color = n.couleur:Lerp(Color3.new(), 0.5 * (1 - math.max(souffle, elan))):Lerp(Color3.new(1, 1, 1), if simple then 0 else 0.4 * voix)
 	end
 end, { lente = true, deLoin = true })
 

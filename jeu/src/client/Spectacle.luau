@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Horaires = require(ReplicatedStorage.Commun.Ambiance)
 local Anim = require(script.Parent.Anim)
 local Interface = require(script.Parent.Interface)
+local Poste = require(script.Parent.Poste)
 local Sons = require(script.Parent.Sons)
 
 local player = Players.LocalPlayer
@@ -59,16 +60,11 @@ local fond = Sons.musique("musique", centre)
 local volume = if fond then fond.Volume else 0
 local musique: Sound? = nil
 
--- 3. Annonces. L'écran d'un joueur dans une activité ou sur un manège appartient à ce qu'il fait.
-local function occupe(): boolean
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	local siege = humanoid and humanoid.SeatPart
-	return player:GetAttribute("Activite") ~= nil or (siege ~= nil and siege:IsDescendantOf(carte.Attractions))
-end
+-- 3. Annonces
 local dit: string? = nil -- la dernière annonce lue
 local function annoncer(t: number)
 	local quoi = if t >= 0 then "debut" elseif t >= -Horaires.ANNONCE then "avant" else nil
-	if quoi == dit or (quoi and occupe()) then
+	if quoi == dit or (quoi and Poste.occupe()) then
 		return -- un joueur occupé la lira dès qu'il sera libre, s'il en est encore temps
 	end
 	dit = quoi
@@ -76,7 +72,7 @@ local function annoncer(t: number)
 		local n = math.ceil(-t)
 		Interface.afficher(`Spectacle de lumières dans {n} seconde{if n > 1 then "s" else ""} : lève la tête !`, true)
 	elseif quoi == "debut" and t < Horaires.DUREE - Horaires.FINAL then
-		Interface.afficher("Rejoignez-vous sur la place !", true)
+		Interface.afficher("Rejoins les autres sur la place !", true)
 	end
 end
 

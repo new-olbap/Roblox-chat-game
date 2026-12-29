@@ -24,7 +24,7 @@ end)
 -- Verrou : un seul serveur à la fois écrit la partie d'un joueur. Sans lui, changer vite de serveur peut effacer des gains.
 -- Il vit à côté de la sauvegarde (métadonnées), donc une ancienne sauvegarde sans verrou est simplement libre.
 local EXPIRATION = 150 -- on sauve au plus toutes les 110 s : un verrou plus vieux vient d'un serveur mort
-local ESSAIS = if RunService:IsStudio() then 1 else 3 -- dans Studio, l'accès est souvent coupé : ne pas faire attendre
+local ESSAIS = if RunService:IsStudio() then 1 else 8 -- 8 : une panne d'une minute passe. Dans Studio, l'accès est souvent coupé : ne pas faire attendre
 local jetons: { [Player]: string } = {}
 local departs = 0 -- départs pas encore enregistrés
 
@@ -65,6 +65,7 @@ end
 
 -- Enregistre une dernière fois et rend le verrou. PlayerRemoving et la fermeture du serveur se croisent : une seule passe.
 local function partir(player: Player)
+	Noyau.quitter(player) -- d'abord : une partie de tir en cours rend ses pièces ou donne ses tickets
 	local d = donnees[player]
 	if not d then
 		return
@@ -90,10 +91,10 @@ local function prendre(player: Player): (boolean, any)
 		local etat, valeur = acces(player, "prendre")
 		if etat == "ok" then
 			return true, valeur
-		elseif etat == "erreur" then
-			erreurs += 1
-		elseif attente == 1 then
-			notifier(player, "Ta partie se ferme ailleurs, elle arrive.")
+		end
+		erreurs += if etat == "erreur" then 1 else 0
+		if attente == 1 and erreurs < ESSAIS then
+			notifier(player, if etat == "occupe" then "Ta partie se ferme ailleurs, elle arrive." else "Ta partie met du temps à arriver. Encore un instant !")
 		end
 		task.wait(attente + math.random())
 		attente = math.min(attente * 2, 15)
@@ -175,6 +176,21 @@ function Joueurs.appliquer(player: Player)
 	end
 end
 
+-- Demande à Roblox quels pass il possède : à chaque apparition et après un achat, car un essai gratuit finit, et Roblox peut ne pas répondre une fois.
+function Joueurs.verifierPass(player: Player)
+	for _, pass in Config.PASS do
+		if pass.id ~= 0 then
+			local ok, a = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
+			end)
+			if ok then
+				player:SetAttribute("Pass_" .. pass.cle, a)
+			end
+		end
+	end
+	publier(player)
+end
+
 local function surPersonnage(player: Player, perso: Model)
 	perso:WaitForChild("Humanoid", 10)
 	perso:WaitForChild("Head", 10)
@@ -184,6 +200,7 @@ local function surPersonnage(player: Player, perso: Model)
 		task.wait(0.2)
 	end
 	if player.Character == perso then
+		Joueurs.verifierPass(player)
 		Joueurs.appliquer(player)
 	end
 end
@@ -193,14 +210,6 @@ local function surArrivee(player: Player)
 		surPersonnage(player, perso)
 	end)
 	charger(player)
-	for _, pass in Config.PASS do
-		if pass.id ~= 0 then
-			local ok, a = pcall(function()
-				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
-			end)
-			player:SetAttribute("Pass_" .. pass.cle, ok and a)
-		end
-	end
 	publier(player)
 	if player.Character then
 		surPersonnage(player, player.Character)

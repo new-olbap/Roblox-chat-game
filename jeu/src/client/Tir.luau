@@ -213,11 +213,11 @@ for _, objet in stand.Enseigne:GetDescendants() do
 	end
 end
 local fete = -JAMAIS
-Anim.ajouter(stand.Ecran.Position, function(t)
+Anim.ajouter(stand.Ecran.Position, function(t, simple)
 	local e = t - fete
 	if e < 4.2 then
 		for piece, couleur in neons do
-			piece.Color = if e < 4 then couleur:Lerp(Color3.new(), 0.4 - 0.4 * math.cos(e * Anim.TOUR)) else couleur
+			piece.Color = if e < 4 and not simple then couleur:Lerp(Color3.new(), 0.4 - 0.4 * math.cos(e * Anim.TOUR)) else couleur
 		end
 	end
 end, { lente = true })
@@ -302,7 +302,7 @@ local function signe(points: number): string
 end
 
 -- La fin : trois nombres, une phrase, et rejouer. Plus étroite que les autres fenêtres : « Quitter » reste libre à côté.
-local fin = Interface.fenetre("Fin de la partie", nil, true)
+local fin = Interface.fenetre("Fin de la partie", nil, Poste.quitter)
 ;(fin.cadre:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint).MaxSize = Vector2.new(420, 300)
 local cases = Interface.creer("Frame", fin.corps, { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 78), BackgroundTransparency = 1 })
 local nombres: { [string]: TextLabel } = {}
@@ -391,7 +391,7 @@ local doigt: InputObject? = nil -- le doigt qui fait glisser le réticule
 local origine, glisse = Vector2.zero, false
 local sticks: { [Enum.KeyCode]: Vector2 } = {}
 
-UserInputService.InputBegan:Connect(function(entree, prise)
+Interface.ecouter(function(entree, prise)
 	local l, t = moi, Workspace:GetServerTimeNow()
 	local place, touche = Vector2.new(entree.Position.X, entree.Position.Y), entree.KeyCode
 	-- A et Espace sont toujours « prises » : ce sont aussi les touches du saut. On ne les refuse qu'à celui qui écrit.
@@ -502,7 +502,7 @@ local function dessiner(l: Ligne, pas: number)
 
 	local nom, score = rival(l)
 	local consigne = if Interface.manette()
-		then "Vise au stick, tire avec R2. Évite le piège !"
+		then "Vise au stick, tire avec la gâchette droite. Évite le piège !"
 		elseif genre == Enum.PreferredInput.Touch then "Touche les cibles, évite le piège !"
 		else "Clique sur les cibles, évite le piège !"
 	local suite = if nom

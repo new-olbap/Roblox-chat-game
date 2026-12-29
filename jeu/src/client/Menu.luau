@@ -25,7 +25,8 @@ end
 local boutique = Interface.fenetre("Lots et boutique")
 local enTete = sousTitre(boutique.corps, "")
 table.insert(rafraichir, function()
-	enTete.Text = `Lots à échanger (tu as {player:GetAttribute("Tickets") or 0} tickets)`
+	local n = player:GetAttribute("Tickets") or 0
+	enTete.Text = `Lots à échanger (tu as {n} ticket{if n > 1 then "s" else ""})`
 end)
 for _, lot in Config.LOTS do
 	local ligne = rangee(boutique.corps, "", false, function()
@@ -114,7 +115,8 @@ Interface.entourer(solde)
 Interface.bouton(Interface.menu, "Lots et boutique", true, boutique.ouvrir, { LayoutOrder = 2, TextSize = 16 })
 Interface.bouton(Interface.menu, "Réglages", false, reglages.ouvrir, { LayoutOrder = 3, TextSize = 16 })
 table.insert(rafraichir, function()
-	solde.Text = `{player:GetAttribute("Pieces") or 0} pièces\n{player:GetAttribute("Tickets") or 0} tickets`
+	local pieces, tickets = player:GetAttribute("Pieces") or 0, player:GetAttribute("Tickets") or 0
+	solde.Text = `{pieces} pièce{if pieces > 1 then "s" else ""}\n{tickets} ticket{if tickets > 1 then "s" else ""}`
 end)
 
 local function toutRafraichir()

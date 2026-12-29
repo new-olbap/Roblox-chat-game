@@ -137,16 +137,16 @@ Noyau.ecouter("MegaphoneReponse", function(player, oui)
 	end
 end)
 
--- Propose la scène au premier de la file, puis attend qu'il monte, qu'il passe, qu'il parte, ou que les 12 secondes filent.
+-- Propose la scène au premier de la file, puis attend qu'il monte, qu'il passe, qu'il parte, qu'il joue ailleurs, ou que les 12 secondes filent.
 local function appeler(place: Place)
 	scene:SetAttribute("Fin", Workspace:GetServerTimeNow() + Megaphone.REPONSE)
 	scene:SetAttribute("Appel", place.joueur.UserId)
 	local limite = os.clock() + Megaphone.REPONSE
-	while file[1] == place and os.clock() < limite do
+	while file[1] == place and os.clock() < limite and not place.joueur:GetAttribute("Activite") do
 		task.wait(0.1)
 	end
 	scene:SetAttribute("Appel", nil)
-	if file[1] == place then
+	if file[1] == place and os.clock() >= limite then
 		sortir(place.joueur, "Tu n'as pas répondu : tu as perdu ta place dans la file.")
 	end
 end
@@ -169,8 +169,14 @@ end
 task.spawn(function()
 	while true do
 		task.wait(0.2)
-		if file[1] then
-			appeler(file[1])
+		-- Celui qui joue ailleurs garde sa place, et le suivant passe devant : l'appel couvrirait sa partie, et il ne pourrait pas monter.
+		for i, place in file do
+			if not place.joueur:GetAttribute("Activite") then
+				table.insert(file, 1, table.remove(file, i) :: Place)
+				publier()
+				appeler(place)
+				break
+			end
 		end
 		local t = tour
 		if t then

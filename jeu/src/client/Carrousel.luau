@@ -369,7 +369,7 @@ Anim.ajouter(centre.Position, function(maintenant, simple)
 	elseif joueurs > 0 then
 		texte = `Ensemble : {math.min(carrousel:GetAttribute("Ensemble") or 0, Regles.ENSEMBLE)} / {Regles.ENSEMBLE}`
 		if joue then
-			texte ..= `\nToi : {math.min(player:GetAttribute("CarrouselAnneaux") or 0, Regles.MINIMUM)} / {Regles.MINIMUM}`
+			texte ..= `\nToi : {player:GetAttribute("CarrouselAnneaux") or 0}`
 		end
 	end
 	bandeau.Text = texte

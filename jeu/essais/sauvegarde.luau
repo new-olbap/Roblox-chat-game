@@ -76,6 +76,61 @@ essai("panne au moment de partir : la sauvegarde est retentée", function()
 	return nil
 end)
 
+essai("panne à l'arrivée : la vraie partie revient dès que Roblox répond, et elle est gardée", function()
+	local sim = O.nouveau()
+	sim.pas = 0.1
+	sim.magasin.Joueurs_v1 = { j_11 = { pieces = 500, tickets = 300 } }
+	sim.magasinEnPanne = true
+	sim.arriver("Ana", ANA)
+	sim.avancer(12)
+	assert(pieces(sim) == nil and O.dernierMessage(sim, "Ana"):match("met du temps à arriver"), "elle sait pourquoi elle attend")
+	sim.magasinEnPanne = false
+	sim.avancer(17)
+	assert(pieces(sim) == 500 and O.donner(sim, "Ana", "Tickets") == 300, "sa partie est revenue")
+	sim.avancer(60)
+	sim.partir("Ana")
+	sim.avancer(3)
+	assert(sim.magasin.Joueurs_v1.j_11.pieces == 510, "et ce qu'elle a gagné depuis est gardé")
+	return nil
+end)
+
+essai("Game Pass : une panne se répare à la réapparition, et un achat inventé ne donne rien", function()
+	local sim = O.nouveau()
+	sim.pas = 0.1
+	local Config = sim.serveur.require(sim.serveur.jeu:GetService("ReplicatedStorage").Commun.Config)
+	Config.PASS[1].id = 201 -- la vitesse
+	assert(Config.PASS[1].cle == "Vitesse")
+	local function vitesse(): number
+		return sim.serveur.parCle["humanoid:Ana"].WalkSpeed
+	end
+	local function achat(id: number)
+		sim.serveur.tirer(sim.serveur.jeu:GetService("MarketplaceService"), "PromptGamePassPurchaseFinished", sim.serveur.parCle["joueur:Ana"], id, true)
+		sim.avancer(0.2)
+	end
+	sim.passEnPanne = true
+	sim.arriver("Ana", { id = 11, pass = { 201 } })
+	sim.avancer(2)
+	assert(vitesse() == Config.VITESSE.normale, "Roblox ne répond pas : pas d'avantage")
+	sim.passEnPanne = false
+	sim.reapparaitre("Ana")
+	sim.avancer(2)
+	assert(vitesse() == Config.VITESSE.rapide, "redemandé à la réapparition")
+	sim.passEnPanne = true
+	sim.reapparaitre("Ana")
+	sim.avancer(2)
+	assert(vitesse() == Config.VITESSE.rapide, "une panne ne retire pas ce qui est déjà vérifié")
+
+	sim.passEnPanne, sim.passDe[11] = false, {}
+	sim.reapparaitre("Ana")
+	sim.avancer(2)
+	achat(201)
+	assert(vitesse() == Config.VITESSE.normale and not O.dernierMessage(sim, "Ana"):match("Merci"), "un achat inventé ne donne rien")
+	sim.passDe[11] = { 201 }
+	achat(201)
+	assert(vitesse() == Config.VITESSE.rapide and O.dernierMessage(sim, "Ana"):match("Merci"), "un vrai achat marche tout de suite")
+	return nil
+end)
+
 essai("achats en Robux : payés une seule fois, même avant le chargement ou après une panne", function()
 	local sim = O.nouveau()
 	sim.pas = 0.1

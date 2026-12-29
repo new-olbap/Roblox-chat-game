@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 local Regles = require(ReplicatedStorage.Commun.Debat)
 local Anim = require(script.Parent.Anim)
 local Interface = require(script.Parent.Interface)
+local Poste = require(script.Parent.Poste)
 local Sons = require(script.Parent.Sons)
 local creer, couleur = Interface.creer, Interface.couleur
 local player = Players.LocalPlayer
@@ -117,12 +118,8 @@ end
 -- 2. En haut de l'écran du joueur, s'il participe : la consigne, le temps, et son camp ou la question.
 local bandeau = Interface.bandeau(40, { AutomaticSize = Enum.AutomaticSize.Y, Size = UDim2.fromOffset(320, 0) })
 local CONSIGNE = ecran.CFrame * Vector3.new(0, -7, -0.7) -- la dernière ligne de l'écran de débat
-local function siege(): BasePart?
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
-	return humanoid and humanoid.SeatPart
-end
 local function participe(): boolean
-	return player:GetAttribute("Activite") == nil and siege() == nil and not Anim.loin(centre, Regles.PRES)
+	return player:GetAttribute("Activite") == nil and Poste.siege() == nil and not Anim.loin(centre, Regles.PRES)
 end
 -- Quand on regarde l'écran de débat, il dit déjà tout, et le bandeau le cacherait.
 local function regarde(): boolean
@@ -130,9 +127,7 @@ local function regarde(): boolean
 	return visible
 end
 local function annoncer(question: { string })
-	local assis = siege()
-	local manege = assis and assis:IsDescendantOf(Workspace.Carte.Attractions)
-	if player:GetAttribute("Activite") == nil and not manege and not participe() and not Anim.loin(centre, Regles.ANNONCE) then
+	if not Poste.occupe() and not participe() and not Anim.loin(centre, Regles.ANNONCE) then
 		Interface.afficher("Un débat commence ! " .. question[1], true)
 	end
 end

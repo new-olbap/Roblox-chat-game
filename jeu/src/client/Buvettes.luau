@@ -289,7 +289,7 @@ local function appuyer()
 	local heure = Workspace:GetServerTimeNow()
 	local geste, reussi = Buvettes.juger(debut, heure)
 	if not ecran.Visible or not maPlace or not geste or faits[geste] ~= nil or heure - dernier < 0.4 then
-		return -- 0,4 s : le doigt qui se relève compte comme un deuxième appui
+		return -- 0,4 s : un doigt et un clic arrivent parfois ensemble
 	end
 	faits[geste], dernier = reussi, heure
 	Liaison.envoyer("BuvetteGeste", heure)
@@ -299,9 +299,14 @@ local function appuyer()
 end
 local commandes = Interface.rangee(3, ecran)
 commandes.Visible = true
-local bouton = Interface.bouton(commandes, "", true, appuyer, { Size = UDim2.fromOffset(240, 60) })
+-- On juge le doigt qui se pose, pas celui qui se relève : le bouton lui-même n'agit qu'à la manette, avec la croix.
+local bouton = Interface.bouton(commandes, "", true, function()
+	if Interface.manette() then
+		appuyer()
+	end
+end, { Size = UDim2.fromOffset(240, 60) })
 
--- On juge le doigt qui se pose, pas celui qui se relève. N'importe où sur l'écran, ou avec Espace, A ou la gâchette.
+-- N'importe où sur l'écran, ou avec Espace, A ou la gâchette.
 local TOUCHES = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true, [Enum.KeyCode.ButtonR2] = true }
 local DOIGTS = { [Enum.UserInputType.Touch] = true, [Enum.UserInputType.MouseButton1] = true }
 bouton.InputBegan:Connect(function(entree)
@@ -309,8 +314,11 @@ bouton.InputBegan:Connect(function(entree)
 		appuyer()
 	end
 end)
-UserInputService.InputBegan:Connect(function(entree, prise)
-	if not prise and (TOUCHES[entree.KeyCode] or DOIGTS[entree.UserInputType]) then
+Interface.ecouter(function(entree, prise)
+	-- A et Espace sont toujours « prises » : ce sont aussi les touches du saut. On ne les refuse qu'à celui qui écrit.
+	if UserInputService:GetFocusedTextBox() then
+		return
+	elseif TOUCHES[entree.KeyCode] or (DOIGTS[entree.UserInputType] and not prise) then
 		appuyer()
 	end
 end)

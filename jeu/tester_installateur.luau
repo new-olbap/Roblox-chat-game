@@ -6,7 +6,7 @@ local boites = serde.decode("json", fs.readFile("sortie/boites.json"))
 local function lancer(source, env)
 	return luau.load(source, { environment = env, injectGlobals = true })()
 end
-for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.Angles(0, 1.1, 0) }, { 3.571, CFrame.new(0, 90, 0) * CFrame.Angles(-math.pi / 2, 0, 0.4) } } do
+for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.Angles(0, 1.1, 0) }, { 3.571, CFrame.new(0, 90, 0) * CFrame.Angles(-math.pi / 2, 0, 0.4) }, { 100, CFrame.new() } } do
 	local ech, tour = essai[1], essai[2]
 	local jeu = rbx.deserializePlace(fs.readFile("FeteForaine.rbxl"))
 	local ws = jeu:GetService("Workspace")
@@ -29,6 +29,11 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	local ok, refus = pcall(lancer(module.Source, env))
 	assert(not ok and tostring(refus):match("Nouveau est inconnu de cette carte"), "carte plus vieille que le .fbx")
 	intrus:Destroy()
+	if ech == 100 then -- les premiers .fbx du projet arrivaient cent fois trop grands, et Studio rabotait les plus grosses pièces sans un mot
+		ok, refus = pcall(lancer(module.Source, env))
+		assert(not ok and tostring(refus):match("Import trop grand"), "import cent fois trop grand : il faut le dire")
+		continue
+	end
 	local total = lancer(module.Source, env)()
 	assert(total > 1000)
 	-- Chaque pièce posée doit être là où Blender la place.

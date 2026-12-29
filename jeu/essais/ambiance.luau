@@ -2,7 +2,7 @@ local fs, luau, rbx = require("@lune/fs"), require("@lune/luau"), require("@lune
 local O = require("./outils")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
 local Horaires = (luau.load(fs.readFile("src/commun/Ambiance.luau")) :: any)()
-local ANNONCE, REJOINDRE = "Spectacle de lumières dans 20 secondes : lève la tête !", "Rejoignez-vous sur la place !"
+local ANNONCE, REJOINDRE = "Spectacle de lumières dans 20 secondes : lève la tête !", "Rejoins les autres sur la place !"
 
 local essais = {}
 local function essai(nom: string, f: () -> string?)

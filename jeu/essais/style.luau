@@ -177,15 +177,18 @@ essai("manette : ouvrir une fenêtre choisit un bouton, B la ferme ; au doigt et
 	appuyerSurB()
 	assert(not boutique.Visible and GuiService.SelectedObject == nil)
 
-	-- Une fenêtre sans bouton « Fermer » attend une réponse : B ne l'enlève pas.
+	-- Une fenêtre sans bouton « Fermer » a sa propre sortie : B la prend.
 	local Interface = interface(ana)
 	assert(Interface.manette())
+	local sorties = 0
 	local question = ana.jouer(function()
-		return Interface.fenetre("Question", nil, true)
+		return Interface.fenetre("Question", nil, function()
+			sorties += 1
+		end)
 	end)
 	ana.jouer(question.ouvrir)
 	appuyerSurB()
-	assert(question.ouverte())
+	assert(question.ouverte() and sorties == 1)
 	ana.jouer(question.fermer)
 	return nil
 end)
