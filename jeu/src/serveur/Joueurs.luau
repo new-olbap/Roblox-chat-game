@@ -106,7 +106,7 @@ end
 local function charger(player: Player)
 	local lu, valeur = prendre(player)
 	local d: Noyau.Donnees =
-		{ pieces = Config.PIECES_DEPART, tickets = 0, lots = {}, porte = "", recus = {}, records = {}, reglages = {} }
+		{ pieces = Config.PIECES_DEPART, tickets = 0, lots = {}, porte = "", recus = {}, records = {}, reglages = {}, jour = {}, album = {} }
 	for cle, v in if type(valeur) == "table" then valeur else {} do
 		(d :: any)[cle] = v
 	end

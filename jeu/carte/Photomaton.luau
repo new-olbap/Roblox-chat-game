@@ -1,0 +1,2 @@
+-- Photomaton.
+return nil

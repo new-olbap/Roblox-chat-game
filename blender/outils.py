@@ -39,6 +39,7 @@ COUL = {
     "Bois": "B9703F", "Dore": "E9B44C", "Creme": "FFE9C7", "Noir": "17122E", "Disque": "463C6E", "Coeur": "FFFFFF",
     "Chaud": "FFD29A", "Fenetre": "C79A66", "Fil": "B5487F", "Herbe": "2B8A68", "HerbeC": "329872",
     "Allee": "DDD2F7", "Bord": "9C8BD0", "Pave": "CBBCEE", "Feuille": "35A877", "Feuille2": "4CC389", "Feuille3": "2A8F6B", "Buche": "8A5230",
+    "Terre": "B8937A", "Pierre": "8F86B5", "Braise": "FF7A2F", "Rideau": "C22765", "Rideau2": "9C1C54", "Planche": "C98A55", "Rayure": "F3E6CF",
 }  # fmt: skip
 ECLAT = 1.05  # force d'un néon
 CC = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # Roblox -> Blender

@@ -64,4 +64,26 @@ essai("pièces, stand de tir, tickets, lots et sauvegarde", function()
 	return nil
 end)
 
+essai("tickets avec limite par jour : jamais plus, même en revenant, et ça repart le lendemain", function()
+	local sim = O.nouveau()
+	sim.arriver("Ana", { id = 11 })
+	local function gagner(tickets: number): number
+		local noyau = sim.serveur.require(sim.serveur.jeu:GetService("ServerScriptService").Serveur.Noyau)
+		return noyau.gagnerDuJour(sim.serveur.parCle["joueur:Ana"], "Essai", tickets, 30)
+	end
+	assert(gagner(20) == 20 and gagner(20) == 10 and gagner(5) == 0 and O.donner(sim, "Ana", "Tickets") == 30, "30 au plus")
+	sim.partir("Ana")
+	sim.arriver("Ana", { id = 11 })
+	assert(gagner(5) == 0, "revenir n'efface pas la limite")
+	sim.partir("Ana")
+	local garde = sim.magasin.Joueurs_v1["j_11"]
+	garde.jour.date -= 1
+	sim.arriver("Ana", { id = 11 })
+	assert(gagner(5) == 5 and O.donner(sim, "Ana", "Tickets") == 35, "le lendemain, on regagne")
+	sim.partir("Ana")
+	sim.magasin.Joueurs_v1["j_11"].jour = nil -- une sauvegarde d'avant cette limite
+	sim.arriver("Ana", { id = 11 })
+	assert(gagner(5) == 5, "ancienne sauvegarde")
+end)
+
 return essais

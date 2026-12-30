@@ -6,7 +6,7 @@ local creer, jeu = O.creer, O.jeu
 local workspace = jeu:GetService("Workspace")
 
 -- 1. La carte. L'ordre des lieux est celui des objets dans le fichier.
-local LIEUX = { "Sol", "Nature", "Megaphone", "Place", "Entree", "GrandeRoue", "Carrousel", "StandTir", "Lots", "Debat", "Buvettes", "Coins", "Ambiance" }
+local LIEUX = { "Sol", "Nature", "Megaphone", "Place", "Entree", "GrandeRoue", "Carrousel", "StandTir", "Lots", "Debat", "Buvettes", "Coins", "Feu", "Photomaton", "Talents", "Ambiance" }
 local controles = {}
 for _, nom in LIEUX do
 	local controle = require("./carte/" .. nom)

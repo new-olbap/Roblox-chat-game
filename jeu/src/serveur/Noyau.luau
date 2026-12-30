@@ -14,6 +14,9 @@ export type Donnees = {
 	recus: { string },
 	records: { [string]: number },
 	reglages: { [string]: boolean }, -- vide tant que le joueur n'a rien choisi
+	jour: { [string]: number }, -- tickets gagnés aujourd'hui, par activité, et la date du jour
+	album: { any }, -- bandes du photomaton
+	pseudo: any?, -- style choisi pour le pseudo ; vide : le style par défaut
 }
 -- Un poste retient le joueur : stand de tir, cuisine, scène… Un seul à la fois.
 export type Poste = { joueur: Player, nom: string, quitter: () -> () }
@@ -156,6 +159,23 @@ function Noyau.gagner(player: Player, pieces: number, tickets: number)
 		d.tickets += tickets
 		Noyau.publier(player)
 	end
+end
+
+-- Tickets d'une activité qu'on peut refaire sans fin : pas plus de « maximum » par jour, même en revenant. Rend ce qui est donné.
+function Noyau.gagnerDuJour(player: Player, activite: string, tickets: number, maximum: number): number
+	local d = Noyau.donnees[player]
+	if not d then
+		return 0
+	end
+	local date = os.time() // 86400 -- le jour change à minuit, heure de Londres
+	if d.jour.date ~= date then
+		d.jour = { date = date }
+	end
+	local deja = d.jour[activite] or 0
+	local donnes = math.clamp(maximum - deja, 0, tickets)
+	d.jour[activite] = deja + donnes
+	Noyau.gagner(player, 0, donnes)
+	return donnes
 end
 
 -- 4. Postes
