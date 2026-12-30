@@ -7,7 +7,7 @@ local pi = math.pi
 local LARGEUR = 44
 
 local stand = O.lieu("StandTir")
-local cadre = O.viser(V(74, 0, -20), V(0, 0, -20))
+local cadre = O.viser(V(88, 0, -22), V(0, 0, -22))
 pose("StandTir", "StandTir", cadre)
 P(stand, V(LARGEUR, 1, 20), cadre * CFrame.new(0, 0.3, 8), O.SOMBRE)
 P(stand, V(LARGEUR, 18, 1), cadre * CFrame.new(0, 9, 18), O.VIOLET)
@@ -15,16 +15,16 @@ for _, x in { -LARGEUR / 2, LARGEUR / 2 } do
 	P(stand, V(1, 18, 19), cadre * CFrame.new(x, 9, 8.5), O.ROSE)
 	cyl(stand, 1, 17, cadre * CFrame.new(x, 8.5, -5), O.BLANC)
 end
-P(stand, V(LARGEUR, 3.4, 2.4), cadre * CFrame.new(0, 1.7, 0), O.CYAN)
+P(stand, V(LARGEUR, 3.4, 2.4), cadre * CFrame.new(0, 1.7, 0), O.ROSE)
 P(stand, V(LARGEUR + 1, 0.5, 3.2), cadre * CFrame.new(0, 3.6, 0), O.BLANC)
-P(stand, V(LARGEUR, 0.4, 0.4), cadre * CFrame.new(0, 3.2, -1.5), O.JAUNE, { neon = true, fantome = true })
+P(stand, V(LARGEUR, 0.4, 0.4), cadre * CFrame.new(0, 3.2, -1.5), O.DORE, { fantome = true })
 O.auvent(stand, cadre * CFrame.new(0, 0, 5), LARGEUR + 2, 24, 18.5, O.ROSE)
 
 -- L'enseigne est à part : ses néons battent quand quelqu'un gagne.
 local enseigne = O.modele("Enseigne", stand)
 local haut = cadre * CFrame.new(0, 24.6, -6)
 pose("EnseigneTir", "StandTir/Enseigne", haut)
-O.enseigne(P(enseigne, V(30, 6, 1), haut, O.SOMBRE), "STAND DE TIR", O.CYAN)
+O.enseigne(P(enseigne, V(30, 6, 1), haut, O.SOMBRE), "STAND DE TIR", O.ROSE)
 for _, y in { -3.3, 3.3 } do
 	P(enseigne, V(31, 0.6, 1.4), haut * CFrame.new(0, y, 0), O.JAUNE, { neon = true })
 end
@@ -46,7 +46,7 @@ local function cible(parent: any, k: number, pied: any)
 			P(parent, V(0.3 + i * 0.1, r * 2 * part, r * 2 * part), milieu * A(0, pi / 2, 0), if i == 2 then O.BLANC elseif k == 4 then O.CYAN else O.ROSE, {
 				nom = if i == 1 then "Disque" else nil,
 				forme = "Cylinder",
-				neon = i ~= 2,
+				neon = i == 1,
 				fantome = true,
 			})
 		end
@@ -55,7 +55,7 @@ local function cible(parent: any, k: number, pied: any)
 			P(parent, V(r * 1.42, r * 1.42, 0.4), milieu * A(0, 0, a * pi / 4), if k == 5 then O.JAUNE else O.NUIT, if k == 5 then NEON else DECOR)
 		end
 		for _, sens in if k == 6 then { -1, 1 } else {} do
-			P(parent, V(0.3, r * 1.3, 0.6), milieu * A(0, 0, sens * pi / 4), O.BLANC, NEON)
+			P(parent, V(0.3, r * 1.3, 0.6), milieu * A(0, 0, sens * pi / 4), O.BLANC, DECOR)
 		end
 	end
 end
@@ -65,7 +65,7 @@ for i = 1, 4 do
 	local c = cadre * CFrame.new((i - 2.5) * 11, 0, 0)
 	local ligne = O.modele("Ligne" .. i, lignes)
 	local chemin = "StandTir/Lignes/Ligne" .. i
-	local sol = P(ligne, V(8, 0.3, 6), c * CFrame.new(0, 0.25, -5), couleur(i - 1), { nom = "Sol", neon = true, trans = 0.35, ombre = false })
+	local sol = P(ligne, V(8, 0.3, 6), c * CFrame.new(0, 0.25, -5), couleur(i - 1), { nom = "Sol", trans = 0.35, ombre = false })
 	O.invite(sol, "Jouer", `Jouer ({Tir.PRIX} pièces)`, "Tir à la carabine")
 	-- Le milieu de la ligne, et où se tient le tireur : à gauche de l'image, tourné comme on tient une carabine.
 	local centre = P(ligne, V(1, 1, 1), c, O.BLANC, { nom = "Centre", trans = 1, fantome = true })
@@ -102,7 +102,7 @@ for i = 1, 4 do
 	local posee = c * CFrame.new(-1.6, 4.25, 0.2) * A(0, pi + 0.35, 0)
 	pose("Carabine", chemin .. "/Carabine", posee, couleur(i - 1))
 	P(carabine, V(0.5, 0.6, 1.6), posee * CFrame.new(0, -0.05, 0.4), O.BLANC, { fantome = true })
-	cyl(carabine, 0.4, 1.8, posee * CFrame.new(0, 0.1, -1.3) * A(pi / 2, 0, 0), couleur(i - 1), { fantome = true, neon = true })
+	cyl(carabine, 0.4, 1.8, posee * CFrame.new(0, 0.1, -1.3) * A(pi / 2, 0, 0), couleur(i - 1), { fantome = true })
 	local pivot = P(carabine, V(0.4, 0.4, 0.4), posee, O.BLANC, { nom = "Pivot", trans = 1, fantome = true })
 	for nom, point in { PriseDroite = V(0, -0.35, 0.2), PriseGauche = V(0, -0.2, -1.1), Bouche = V(0, 0.1, -2.4) } do
 		O.creer("Attachment", pivot, { Name = nom, Position = point })
@@ -128,7 +128,7 @@ for i = 0, 8 do
 	end
 end
 for _, x in { -12, 12 } do
-	O.lumiere(O.ampoule(stand, 0.8, cadre * CFrame.new(x, 14, 5), O.BLANC), O.BLANC, 30, 1.3)
+	O.lumiere(O.ampoule(stand, 0.8, cadre * CFrame.new(x, 14, 5), O.CHAUD), O.CHAUD, 30, 1.2)
 end
 
 return function(carte)

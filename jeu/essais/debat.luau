@@ -351,6 +351,7 @@ end)
 essai("animations réduites : le verdict et son bruit, sans confettis ni vague", function()
 	local sim = foire({ "Ben", "Clo" })
 	local bob = sim.arriver("Bob", { mouvementReduit = true })
+	poser(sim, "Bob", 0, 26) -- assez près pour entendre
 	sim.avancer(1)
 	local immobile = eclat(bob, "A")
 	sim.avancer(0.8)

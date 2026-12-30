@@ -14,25 +14,27 @@ Une vidéo par attraction : [Tir à la carabine](apercus/tir.mp4) · [Grande rou
 
 Ces vidéos sont faites dans Blender avec les vrais scripts du jeu : ce ne sont pas des captures de Roblox.
 
-## En préparation : la nouvelle carte
+## La nouvelle carte
 
-[Le plan proposé](apercus/plan_propose.jpg) · [La carte d'aujourd'hui](apercus/plan_aujourdhui.jpg) · [Le même angle, aujourd'hui et en maquette](apercus/plan_meme_angle.jpg) · Zones trop chargées en lumière : [1](apercus/zones_chargees_1.jpg), [2](apercus/zones_chargees_2.jpg), [3](apercus/zones_chargees_3.jpg)
+Des lumières plus douces, de l'herbe et des chemins clairs, des arbres, des stands plus espacés et tournés vers un chemin.
 
-Rien n'est encore construit dans le jeu : `blender/maquette` ne sert qu'à ces images.
+[Avant et après, du même angle](apercus/avant_apres.jpg) · Avant et après, zone par zone : [1](apercus/avant_apres_1.jpg), [2](apercus/avant_apres_2.jpg), [3](apercus/avant_apres_3.jpg)
+
+Encore en préparation : le feu de camp, le photomaton et la scène de talents ([le plan](apercus/plan_propose.jpg), `blender/maquette`). Leurs deux sentiers sont déjà posés. Les vidéos ci-dessus montrent encore l'ancienne carte.
 
 ## Installer dans Roblox Studio
 
 Les menus sont écrits ici en anglais. Si ton Studio est en français : **Alt+S**, cherche « Language » (ou « Langue »), choisis **English**, puis redémarre Studio.
 
 1. En haut à gauche de cette page, vérifie que la branche est `claude/happy-meitner-2wq2ya`. Clique sur **Code > Download ZIP**, puis décompresse le fichier. Ouvre `jeu/FeteForaine.rbxl` : le jeu fonctionne déjà, avec des formes simples.
-2. **File > Import**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés (« Scale Unit » reste sur **Studs**) et importe. Il y a 344 morceaux : laisse-lui quelques minutes.
+2. **File > Import**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés (« Scale Unit » reste sur **Studs**) et importe. Il y a 323 morceaux : laisse-lui quelques minutes.
 3. Ouvre la fenêtre **Window > Output** : c'est là que Studio écrit ses messages. Puis ouvre **Window > Script > Command Bar** (raccourci : **Ctrl+9**), colle cette ligne et appuie sur **Entrée**, ou sur **Run** si ta barre a ce bouton :
 
    ```lua
    require(game.ServerStorage.InstallerModeles)()
    ```
 
-4. La fenêtre Output écrit « Terminé : 1909 pièces posées » : les modèles Blender ont pris leur place. Un message rouge dit ce qui manque. S'il reste un modèle importé vide, supprime-le. Enregistre avec **Ctrl+S**.
+4. La fenêtre Output écrit « Terminé : 1985 pièces posées » : les modèles Blender ont pris leur place. Un message rouge dit ce qui manque. S'il reste un modèle importé vide, supprime-le. Enregistre avec **Ctrl+S**.
 5. **File > Publish** : donne un nom, un genre et une description au jeu, puis clique sur **Save**. Le jeu est en ligne, mais toi seul peux y entrer.
 6. Fais les réglages ci-dessous, puis refais **File > Publish**. N'appuie sur **Continue** que le jour où tu veux ouvrir le jeu à tout le monde.
 
@@ -48,7 +50,7 @@ Roblox ne permet pas de les écrire dans le fichier.
 | Creator Dashboard : ton jeu > **Configurations > Places** > ta place > **Access** | **Maximum Visitor Count** : 40, puis **Save Changes** |
 | Creator Dashboard : ton jeu > **Publish settings > Content ratings** | Remplis tout le questionnaire (15 minutes à 1 heure). Type **Game** ; « social hangout » : oui ; espaces privés : non. Pour le reste, réponds selon ce qu'il y a dans le jeu |
 
-**Âge des joueurs.** Roblox range un jeu où l'on vient surtout discuter dans les « social hangouts » : il est réservé aux **16 ans et plus**, âge vérifié. On ne peut donc pas l'ouvrir dès 13 ans. De plus, deux joueurs d'âges trop éloignés ne peuvent pas s'entendre au micro.
+**Âge des joueurs.** Roblox range un jeu où l'on vient surtout discuter dans les « social hangouts » : il est réservé aux **16 ans et plus**, âge vérifié. Un jeu où l'on vient surtout jouer aux attractions peut s'ouvrir aux 9-15 ans, donc dès 13 ans, mais seulement après une [évaluation de Roblox](https://create.roblox.com/docs/production/publishing/kids-and-select). De plus, deux joueurs d'âges trop éloignés ne peuvent pas s'entendre au micro.
 
 ### Envoyer les sons
 
@@ -79,7 +81,7 @@ En attendant, le jeu utilise de petits sons fournis par Roblox, et il n'y a pas 
 | **Carrousel** (gratuit) | Choisis ton cheval parmi 12. Tour de 60 secondes, avec un mini-jeu d'anneaux si tu veux. Quatre anneaux réussis ensemble : tout s'illumine et chaque joueur qui en a attrapé au moins un gagne 3 tickets. |
 | **Buvettes** | Barbe à papa, pop-corn, crêpes, gaufres : 10 pièces, ou à préparer soi-même en 10 secondes. Deux gestes réussis sur trois donnent une grande version décorée. On peut manger, trinquer ou offrir sa part. |
 | **Comptoir des lots** | On échange ses tickets contre des accessoires, des pièces ou des avantages. On choisit son lot : jamais de hasard. |
-| **Coins détente** | 6 coins d'herbe et 23 coussins, assez loin les uns des autres pour que les conversations ne se mélangent pas. |
+| **Coins détente** | 5 coins d'herbe et 18 coussins, assez loin les uns des autres pour que les conversations ne se mélangent pas. |
 | **Spectacle de lumières** | Toutes les 10 minutes, 30 secondes de faisceaux et de feux d'artifice sur toute la fête. |
 
 On gagne 10 pièces par minute, et 15 près d'un autre joueur. Les pièces, les tickets et les réglages sont gardés d'une visite à l'autre. Les joueurs se traversent : personne ne peut bloquer un passage ni pousser les autres.
@@ -93,6 +95,7 @@ Dans Studio, lance une partie seul avec **F5** (**Maj+F5** pour l'arrêter). Pou
 | Quoi | Ce que tu dois voir |
 |---|---|
 | Arrivée | Tu apparais devant l'arche. À gauche : tes pièces, tes tickets, « Lots et boutique » et « Réglages ». |
+| Carte et lumières | Fais le tour de la grande boucle : le chemin se voit partout, chaque stand s'ouvre vers lui, et rien n'éblouit. Regarde aussi un visage de près, au tir et dans un coin détente. Trop sombre ou trop clair : dis-le-moi. |
 | Grande roue, à 2 | Vous choisissez « Rencontrer quelqu'un » : même cabine, même question. Arrêt de 5 secondes en haut, puis « Encore un tour ? ». Descends aussi en plein vol : tu es reposé sur le quai. |
 | Tir, seul puis à 2 | Arrive en courant et appuie sur **E** : ton personnage s'arrête net, sans courir sur place. 20 pièces en moins, la caméra passe derrière ton épaule, 3-2-1. À deux, le même départ et les scores au-dessus du stand. « Quitter » avant le départ rend les 20 pièces. |
 | Mégaphone, à 2 | L'un entre dans la file et monte. L'autre lui envoie des bravos, puis coupe le mégaphone pour lui dans « Options ». |

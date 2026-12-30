@@ -5,7 +5,7 @@ local P = O.P
 local Regles = require("../src/commun/Debat")
 
 local debat = O.lieu("Debat")
-local cadre = O.viser(V(-66, 0, 36), V(0, 0, 6))
+local cadre = O.viser(V(-91, 0, 37), V(0, 0, 60)) -- tourné vers l'entrée : on lit la question en arrivant
 local question = Regles.QUESTIONS[1] -- pour l'aperçu dans Studio : en jeu, l'appareil de chacun réécrit tout
 O.pose("EcranDebat", "Debat", cadre)
 -- D'une dalle, la caméra ne voit que la moitié basse : la question, la consigne et les votes y sont. Les réponses, au-dessus, se lisent de loin.
@@ -22,12 +22,12 @@ for camp, l in { A = { 0.035, 0.035, 0.205, question[2] }, B = { 0.58, 0.8, 0.55
 end
 O.ecran(P(debat, V(40, 17, 1.4), cadre * CFrame.new(0, 16, 0), O.SOMBRE, { nom = "Ecran" }), lignes)
 for _, y in { 7.2, 24.8 } do
-	P(debat, V(41, 0.7, 1.8), cadre * CFrame.new(0, y, 0), O.VIOLET, { neon = true })
+	P(debat, V(41, 0.7, 1.8), cadre * CFrame.new(0, y, 0), O.VIOLET)
 end
 for _, x in { -17, 17 } do
 	P(debat, V(2, 8, 2), cadre * CFrame.new(x, 4, 0.4), O.VIOLET)
 end
-O.lumiere(O.ampoule(debat, 0.8, cadre * CFrame.new(0, 26.5, -3), O.ROSE), O.BLANC, 36, 1.2)
+O.lumiere(O.ampoule(debat, 0.8, cadre * CFrame.new(0, 26.5, -3), O.CHAUD), O.BLANC, 36, 1.1)
 
 -- Vu de face, la gauche de l'écran est côté +X local : la dalle A est sous la réponse A.
 for _, c in { { "A", 10, O.ROSE, question[2] }, { "B", -10, O.CYAN, question[3] } } do
@@ -40,7 +40,7 @@ for _, c in { { "A", 10, O.ROSE, question[2] }, { "B", -10, O.CYAN, question[3] 
 		for z = -1.5, 1.5 do
 			local place = sol * CFrame.new(x * 3.3, 0.42, z * 3.35)
 			O.pose("Carreau", chemin, place, couleur)
-			P(camp, V(3, 0.1, 3), place, couleur, { nom = "Carreau", neon = true, fantome = true })
+			P(camp, V(3, 0.1, 3), place, couleur, { nom = "Carreau", ombre = false, fantome = true })
 		end
 	end
 	-- Le nom de la réponse, au bord de la dalle, assez haut pour qu'on le lise par-dessus sa propre tête.

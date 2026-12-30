@@ -9,7 +9,7 @@ local fantome = { fantome = true }
 local carrousel = O.modele("Carrousel", O.lieu("Attractions"))
 carrousel:SetAttribute("Periode", Regles.DUREE)
 carrousel:SetAttribute("AxeY", true)
-local centre = CFrame.new(-84, 0, -22)
+local centre = CFrame.new(-95.5, 0, -31)
 P(carrousel, V(1, 1, 1), centre * CFrame.new(0, 2, 0), O.BLANC, { nom = "Centre", trans = 1, fantome = true })
 cyl(carrousel, 42, 1.6, centre * CFrame.new(0, 0.8, 0), O.ROSE)
 cyl(carrousel, 40, 2, centre * CFrame.new(0, 1, 0), O.ROSE, { trans = 1, ombre = false }) -- le plancher qui tourne ne porte personne : on marche sur celui-ci
@@ -29,12 +29,12 @@ for i = 0, 15 do
 		local cadre = tranche * CFrame.new(0, 18 + k * 1.9 + 0.95, -(dehors + dedans) / 2) * A(-0.5, 0, 0)
 		P(tourne, V(largeur, 0.5, 4.3), cadre, if i % 2 == 0 then O.ROSE else O.BLANC, fantome)
 	end
-	P(tourne, V(8.5, 2, 0.5), tranche * CFrame.new(0, 17.2, -20.8), if i % 2 == 0 then O.CYAN else O.JAUNE, fantome)
-	local lueur = if i % 2 == 0 then O.JAUNE else O.ROSE
+	P(tourne, V(8.5, 2, 0.5), tranche * CFrame.new(0, 17.2, -20.8), if i % 2 == 0 then O.ROSE else O.JAUNE, fantome)
+	local lueur = if i % 4 == 0 then O.ROSE else O.CHAUD
 	pose("AmpoulesCarrousel", "Attractions/Carrousel/Tourne", tranche, lueur)
 	ampoule(tourne, 1, tranche * CFrame.new(0, 16, -21), lueur).Name = "Ampoule"
 end
-ampoule(tourne, 3, centre * CFrame.new(0, 30.5, 0), O.JAUNE)
+ampoule(tourne, 3, centre * CFrame.new(0, 30.5, 0), O.CHAUD)
 
 -- Où vont les mains (sur la barre) et les pieds (dans les étriers) du cavalier, vus du milieu du cheval.
 local SELLE = V(0, 0.45, 0.4) -- le joueur est tenu 2 studs au-dessus : ses fesses touchent la selle
@@ -86,7 +86,7 @@ end
 
 local quai = P(carrousel, V(10, 1, 16), centre * CFrame.new(25, 0.5, 0), O.VIOLET, { nom = "Quai" })
 O.invite(quai, "Monter", "Monter", "Carrousel (gratuit)")
-O.lumiere(ampoule(carrousel, 0.6, centre * CFrame.new(12, 14.5, 6), O.JAUNE), O.ROSE, 46, 1.8)
+O.lumiere(ampoule(carrousel, 0.6, centre * CFrame.new(12, 14.5, 6), O.CHAUD), O.CHAUD, 46, 1.2)
 
 return function(carte)
 	local manege = carte.Attractions.Carrousel

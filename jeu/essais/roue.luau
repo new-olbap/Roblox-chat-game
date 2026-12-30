@@ -117,7 +117,7 @@ essai("un tour complet : cabines droites, sièges stables, vague douce, feu d'ar
 			table.insert(ampoules, { part = objet, cretes = 0, avant = O.luminance(objet.Color), monte = false })
 		end
 	end
-	assert(#ampoules >= 24, "ampoules trouvées : " .. #ampoules)
+	assert(#ampoules >= 12, "ampoules trouvées : " .. #ampoules)
 
 	-- La caméra de Roblox passe à la priorité 200 : elle doit déjà voir la cabine à sa place de cette image.
 	local vuParCamera

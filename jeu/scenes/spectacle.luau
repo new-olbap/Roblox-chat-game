@@ -16,7 +16,7 @@ return {
 		for i, p in { { -4, 25 }, { 1, 27 }, { 5.5, 24 }, { -9.5, 21 }, { 11, 22 }, { -15, 26 }, { 17, 27 } } do
 			local nom = ({ "Ana", "Ben", "Clo", "Dan", "Eli", "Fay", "Gus" })[i]
 			sim.arriver(nom, { fantome = i > 1 })
-			O.corps(if i > 1 then sim.serveur else sim.clientDe.Ana, nom).CFrame = O.viser(V(p[1], 3, p[2]), V(0, 3, -86))
+			O.corps(if i > 1 then sim.serveur else sim.clientDe.Ana, nom).CFrame = O.viser(V(p[1], 3, p[2]), V(0, 3, -94))
 		end
 		return "Ana"
 	end,

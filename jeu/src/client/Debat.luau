@@ -73,8 +73,8 @@ for nom, c in { A = { couleur = "rose", cote = 0 }, B = { couleur = "cyan", cote
 				part = objet,
 				place = objet.Position * AU_SOL,
 				rayon = (objet.Position - dalle.Position).Magnitude,
-				eteint = objet.Color:Lerp(Color3.new(), 0.85),
-				allume = objet.Color:Lerp(Color3.new(1, 1, 1), 0.1),
+				eteint = objet.Color:Lerp(Color3.new(), 0.6), -- mat : même au repos, il garde une couleur franche
+				allume = objet.Color:Lerp(Color3.new(1, 1, 1), 0.35),
 				eclat = 0,
 			})
 		end

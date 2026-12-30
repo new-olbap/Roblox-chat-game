@@ -13,6 +13,7 @@ Dessiner un modèle, dans pieces/<lieu>.py :
 
 Repère : celui de Roblox (Y en haut, -Z devant), en studs, autour du point posé.
 Couleur : un nom de COUL, avec « N » à la fin pour un néon. « Var » (ou « VarN ») prend la couleur choisie à la pose.
+Le néon est réservé aux enseignes et à quelques contours. Une ampoule est en « ChaudN », et n'en touche jamais une autre.
 Chaque couleur fait une pièce de plus dans le jeu (Borne__Var, Borne__RoseN), de 19 500 triangles au plus.
 Une nouvelle couleur s'ajoute ici et dans COULEURS de jeu/src/InstallerModeles.luau.
 Du hasard : random.Random(3) dans la fonction. random.random() changerait les immeubles et le pop-corn.
@@ -36,9 +37,10 @@ COUL = {
     "Rose": "FF2F92", "Jaune": "FFE14D", "Cyan": "21D4FD", "Violet": "8B5CFF", "Blanc": "FFFFFF",
     "Sombre": "241C50", "Nuit": "3A3370", "Chemin": "544A96", "Dalle": "6A5DB8", "Metal": "5A5480",
     "Bois": "B9703F", "Dore": "E9B44C", "Creme": "FFE9C7", "Noir": "17122E", "Disque": "463C6E", "Coeur": "FFFFFF",
+    "Chaud": "FFD29A", "Fenetre": "C79A66", "Fil": "B5487F", "Herbe": "2B8A68", "HerbeC": "329872",
+    "Allee": "DDD2F7", "Bord": "9C8BD0", "Pave": "CBBCEE", "Feuille": "35A877", "Feuille2": "4CC389", "Feuille3": "2A8F6B", "Buche": "8A5230",
 }  # fmt: skip
-NEONS = ["RoseN", "JauneN", "CyanN", "VioletN"]
-ECLAT = 1.6  # force d'un néon
+ECLAT = 1.05  # force d'un néon
 CC = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # Roblox -> Blender
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -276,7 +278,7 @@ class Modele:
 
         s.tube(fil, [p(i / (n * 2)) for i in range(n * 2 + 1)], 0.07, seg=5)
         for i in range(1, n):
-            s.ampoule(NEONS[i % 4], r, T(*p(i / n)))
+            s.ampoule("ChaudN", r, T(*p(i / n)))
 
     def auvent(s, w, y, z0, z1, k, M=I, chute=2.4):
         """Toile rayée bombée avec festons. z0 = devant."""
@@ -307,7 +309,8 @@ class Modele:
             z, h = f(0)
             feston = [(x0, 0.1), (x0 + l, 0.1)] + [(x0 + l / 2 + l / 2 * cos(a * pi / 8), -0.75 - l * 0.38 * sin(a * pi / 8)) for a in range(9)]
             s.extr(c, feston[::-1], 0.2, M @ T(0, h, z))
-            s.ampoule("JauneN", 0.27, M @ T(x0 + l / 2, h - 0.2, z + 0.9))
+            if i % 2:
+                s.ampoule("ChaudN", 0.27, M @ T(x0 + l / 2, h - 0.2, z + 0.9))
 
 
 def comptoir(m, w, k, y=3.4, d=2.4):
@@ -317,7 +320,7 @@ def comptoir(m, w, k, y=3.4, d=2.4):
     for i in range(n):
         m.boite("Blanc" if i % 2 else k, w / n - 0.2, y - 1, 0.3, T(-w / 2 + (i + 0.5) * w / n, (y - 0.3) / 2, -d / 2 - 0.05), 0.12)
     m.boite("Creme", w + 1.2, 0.45, d + 1.3, T(0, y + 0.12, 0), 0.2, 3)
-    m.boite("JauneN", w + 0.6, 0.2, 0.2, T(0, y - 0.3, -d / 2 - 0.3), 0.08, 1)
+    m.boite("Dore", w + 0.6, 0.2, 0.2, T(0, y - 0.3, -d / 2 - 0.3), 0.08, 1)
     m.boite("Dore", w + 0.4, 0.45, d + 0.5, T(0, 0.22, 0), 0.15)
 
 

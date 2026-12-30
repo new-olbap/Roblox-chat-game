@@ -9,18 +9,14 @@ end
 
 -- Les emplacements choisis : milieu (x, z), nombre de coussins, du milieu aux coussins, rayon de l'herbe, vers où c'est ouvert.
 local PREVU = {
-	GrandeRonde = { 0, 107, 6, 6.2, 15, V(0, 0, -1) },
-	Balcon = { -58, 90, 4, 5, 11, V(0.313, 0, -0.95) },
-	ClairDeLune = { -109, 40, 5, 5.5, 12, V(0.696, 0, -0.718) },
-	Lanterne = { 113, -30, 3, 4.7, 8, V(-0.518, 0, 0.856) },
-	Lampions = { 113, 32, 3, 4.7, 8, V(-0.692, 0, -0.722) },
-	Lucioles = { -115, 115, 2, 3.2, 7, V(0.707, 0, -0.707) },
+	GrandeRonde = { 0, 112, 6, 6.2, 22, V(0, 0, -1) },
+	Balcon = { -50, -94, 4, 5, 16, V(1, 0, 0) },
+	Lanterne = { 117, -31, 3, 4.7, 10.5, V(-0.418, 0, 0.909) },
+	Lampions = { 113, 30, 3, 4.7, 12, V(-0.692, 0, -0.722) },
+	Lucioles = { 50, -94, 2, 3.2, 10, V(-1, 0, 0) },
 }
--- Les chemins, puis les terrains gardés pour plus tard : x et z du milieu, largeur, profondeur.
-local LIBRES = {
-	{ 0, -58, 14, 40 }, { -52, -14, 42, 12 }, { 52, -14, 42, 12 }, { 0, 48, 14, 34 },
-	{ 89, -85, 62, 70 }, { -92, -90, 56, 60 }, { 89, 93, 62, 50 },
-}
+-- Les terrains gardés pour plus tard : x et z du milieu, largeur, profondeur. Maison hantée, autos tamponneuses, montagnes russes.
+local LIBRES = { { -96, -82, 56, 50 }, { 93, -78.5, 62, 57 }, { 0, -119, 240, 14 } }
 
 local function coussins(coin: any): { any }
 	local t = {}
@@ -77,7 +73,7 @@ local function regarder(client: any, x: number, z: number)
 	client.camera.Focus = CFrame.new(x, 4, z)
 end
 
-essai("six coins à leur place, tournés vers le milieu, chemins et terrains gardés libres", function()
+essai("cinq coins à leur place, tournés vers le milieu, terrains gardés libres", function()
 	local sim = O.nouveau()
 	local carte = O.carte(sim.serveur)
 	local total, sieges = 0, {}
@@ -110,29 +106,30 @@ essai("six coins à leur place, tournés vers le milieu, chemins et terrains gar
 				lumieres += 1
 				assert(not objet.Shadows)
 			elseif objet:IsA("BasePart") then
-				local q, e = objet.Position, etendue(objet)
-				if objet.Name:match("^Herbe") then -- ronde : tournée, sa boîte paraît plus grande
+				local herbe = objet.Name:match("^Herbe") -- elle peut passer sous la clôture
+				local q, e, limite = objet.Position, etendue(objet), if herbe then 149 else 127
+				if herbe and aPlat(q - milieu).Magnitude < 1 then -- ronde : tournée, sa boîte paraît plus grande
 					e = V(p[5], e.Y, p[5])
 					assert(math.max(objet.Size.X, objet.Size.Y, objet.Size.Z) < p[5] * 2.03 and e.Y < 0.6, "une nappe basse")
 				end
 				assert(aPlat(q - milieu).Magnitude < p[5] + 0.5, objet:GetFullName() .. " dépasse de l'herbe")
-				assert(math.max(math.abs(q.X) + e.X, math.abs(q.Z) + e.Z) < 127, "dans la clôture")
+				assert(math.max(math.abs(q.X) + e.X, math.abs(q.Z) + e.Z) < limite, "dans la clôture")
 				assert(nom ~= "Balcon" or q.Y + e.Y < 3, "rien ne cache la roue : " .. objet:GetFullName())
 				for _, l in LIBRES do
 					local dehors = math.max(math.abs(q.X - l[1]) - e.X - l[3] / 2, math.abs(q.Z - l[2]) - e.Z - l[4] / 2)
-					assert(dehors > 0, objet:GetFullName() .. " est sur un chemin ou un terrain gardé")
+					assert(dehors > 0, objet:GetFullName() .. " est sur un terrain gardé")
 				end
 			end
 		end
 		assert(lumieres == 1, nom .. " : une seule lumière")
 		for _, objet in carte:GetDescendants() do
 			if objet:IsA("ProximityPrompt") and not objet:IsDescendantOf(carte.Coins) then
-				local loin = aPlat(objet.Parent.Position - milieu).Magnitude - p[5]
+				local loin = aPlat(objet.Parent.Position - milieu).Magnitude - p[4]
 				assert(loin > 12, `{nom} gêne {objet:GetFullName()}`)
 			end
 		end
 	end
-	assert(total == 23 and #carte.Coins:GetChildren() == 6, "coussins : " .. total)
+	assert(total == 18 and #carte.Coins:GetChildren() == 5, "coussins : " .. total)
 	local proche = math.huge
 	for i, a in sieges do
 		for j = i + 1, #sieges do
@@ -210,7 +207,7 @@ end)
 essai("six amis dans le grand cercle, un curieux arrive après", function()
 	local sim = O.nouveau()
 	local coin = O.carte(sim.serveur).Coins.GrandeRonde
-	local milieu, sieges = V(0, 0, 107), {}
+	local milieu, sieges = V(0, 0, 112), {}
 	for i = 1, 6 do
 		sim.arriver("J" .. i, { fantome = i > 1 })
 		sim.appuyer("J" .. i, coin["Coussin" .. i].Siege.Asseoir)
@@ -288,9 +285,9 @@ essai("le vent et les lucioles : doux, près du joueur seulement, coupés en ré
 	local sim = O.nouveau()
 	local ana, loin = sim.arriver("Ana"), sim.arriver("Loin")
 	local dan = sim.arriver("Dan", { mouvementReduit = true })
-	regarder(ana, 0, 107)
-	regarder(dan, 0, 107)
-	regarder(loin, 0, 60) -- sous l'arche, à 47 studs
+	regarder(ana, 0, 112)
+	regarder(dan, 0, 112)
+	regarder(loin, 0, 62) -- sous l'arche, à 50 studs
 	local vus = {}
 	for _, client in sim.clients do
 		vus[client] = photo(O.carte(client).Coins)
@@ -306,7 +303,7 @@ essai("le vent et les lucioles : doux, près du joueur seulement, coupés en ré
 		end
 		for _, luciole in coins.GrandeRonde.Lucioles:GetChildren() do
 			local p = luciole.Position
-			assert(p.Y > 0.6 and p.Y < 3.2 and aPlat(p - V(0, 0, 107)).Magnitude < 17, "elles restent au-dessus de l'herbe")
+			assert(p.Y > 0.6 and p.Y < 3.2 and aPlat(p - V(0, 0, 112)).Magnitude < 17, "elles restent au-dessus de l'herbe")
 			assert(luciole.Transparency <= 0.71, "on les voit toujours un peu")
 			if avant[luciole] then
 				rapide = math.max(rapide, math.abs(luciole.Transparency - avant[luciole][1]) / sim.pas / 4)

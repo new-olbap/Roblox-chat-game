@@ -9,20 +9,20 @@ def EcranDebat(m):
     for s, k in ((1, "Rose"), (-1, "Cyan")):
         m.tour("Violet", [(2.4, 0), (2.4, 0.7), (1.2, 1.3), (0.9, 8)], T(s * 17, 0, 0.4), 18)
         m.tour("Dore", [(2.45, 0.6), (2.55, 0.8), (2.2, 1)], T(s * 17, 0, 0.4), 18)
-        m.boule("JauneN", 1.3, T(s * 20.4, 25.4, 0))
+        m.boule("ChaudN", 1.3, T(s * 20.4, 25.4, 0))
         m.tour(k, [(1, 6.6), (1, 25)], T(s * 20.4, 0, 0.2), 16)
         m.tour("Dore", [(1, 6.4), (1.4, 6), (0, 5.2)][::-1], T(s * 20.4, 0, 0.2), 16)
-        m.tube(k + "N", [(0, 7.2, -0.6), (s * 20, 7.2, -0.6)], 0.3)
+        m.tube("Dore", [(0, 7.2, -0.6), (s * 20, 7.2, -0.6)], 0.3)
         m.tube(k, [(0, 7, 0), (s * 20, 7, 0)], 0.8)
         moitie = arc[:13] if s > 0 else arc[12:]
         m.tube(k, [(x, 24.7 + 3.4 * h, 0) for x, h in moitie], 0.8)
-        m.tube(k + "N", [(x, 25.4 + 3.8 * h, -0.6) for x, h in moitie], 0.24, seg=6)
+        m.tube("Dore", [(x, 25.4 + 3.8 * h, -0.6) for x, h in moitie], 0.24, seg=6)
     m.boite("Nuit", 41, 18, 1, T(0, 16, 0.9), 0.4)
-    for i in range(1, 16):
-        a = i * pi / 16
-        m.boule("JauneN", 0.42, T(20 * cos(a), 24.7 + 3.4 * sin(a), -0.85), 8, 6)
+    for i in range(1, 8):
+        a = i * pi / 8
+        m.boule("ChaudN", 0.42, T(20 * cos(a), 24.7 + 3.4 * sin(a), -0.85), 8, 6)
     m.extr("Violet", [(-19, 24.4)] + [(x, 24.7 + 3.4 * h) for x, h in arc[23:0:-1]] + [(19, 24.4)], 0.7, T(0, 0, 0.2))
-    for s, k in ((1, "RoseN"), (-1, "CyanN")):
+    for s, k in ((1, "Rose"), (-1, "Cyan")):
         bulle = [(2.1 * cos(t), 1.5 * sin(t)) for t in [i * 2 * pi / 20 for i in range(20)]]
         m.extr(k, bulle, 0.5, T(s * 2.4, 26.3, -1))
         m.extr(k, [(s * 0.3, -1.2), (s * 1.3, -1), (s * 1.4, -2.2)][:: -1 if s > 0 else 1], 0.5, T(s * 2.4, 26.3, -1))
@@ -55,20 +55,20 @@ def DalleDebat(m):
 
 @modele
 def Carreau(m):  # la carte en pose vingt par dalle : chacun s'allume tout seul
-    plaque(m, "VarN", rectangle(3, 3, 0.4, 2), 0.05)
+    plaque(m, "Var", rectangle(3, 3, 0.4, 2), 0.05)
 
 
 @modele
 def PanneauDebat(m):  # une bulle de bande dessinée, tenue par deux poteaux
     bulle = rectangle(13.9, 3.5, 1.1, 4)
     m.extr("Sombre", bulle, 0.5, T(0, 5, 0.1))
-    m.tube("VarN", [(x, 5 + y, -0.2) for x, y in bulle], 0.17, seg=6, ferme=True)
-    m.extr("VarN", [(-0.9, 3.2), (0.9, 3.2), (0, 1.9)], 0.35, T(0, 0, -0.1))
+    m.tube("Var", [(x, 5 + y, -0.2) for x, y in bulle], 0.17, seg=6, ferme=True)
+    m.extr("Var", [(-0.9, 3.2), (0.9, 3.2), (0, 1.9)], 0.35, T(0, 0, -0.1))
     for x in (-5, 5):
         m.tour("Violet", [(0.75, 0), (0.75, 0.3), (0.3, 0.7), (0.3, 3.4)], T(x, 0, 0.1), 10)
         m.tour("Dore", [(0.32, 2.9), (0.45, 3), (0.45, 3.2), (0.32, 3.3)], T(x, 0, 0.1), 10)
 
 
-vue("debat", (-37, 9, 20), (-66, 14.5, 36), 20)
-vue("dalles", (-33, 12, 21), (-60, 7, 33.3), 20)
-lampe(-50, 22, 22, (0.8, 0.8, 1), 9000, 12)
+vue("debat", (-58.4, 9, 42.6), (-91, 14.5, 37), 20)
+vue("dalles", (-55.9, 12, 45.9), (-84.6, 7, 38.6), 20)
+lampe(-69.7, 22, 36.1, (0.9, 0.88, 1), 5000, 12)

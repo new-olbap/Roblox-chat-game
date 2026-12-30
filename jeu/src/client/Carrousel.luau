@@ -132,7 +132,7 @@ for _, objet in carrousel.Tourne:GetDescendants() do
 			rang = math.atan2(p.X, p.Z) / Anim.TOUR * 2, -- deux crêtes de lumière, face à face
 			couleur = objet.Color,
 			eteinte = objet.Color:Lerp(Color3.new(0, 0, 0), 0.75),
-			allumee = objet.Color:Lerp(Color3.new(1, 1, 1), 0.35),
+			allumee = objet.Color:Lerp(Color3.new(1, 1, 1), 0.15),
 		})
 	end
 end

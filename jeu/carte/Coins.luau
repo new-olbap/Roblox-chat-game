@@ -1,21 +1,22 @@
--- Coins détente : une nappe d'herbe, des coussins en cercle tournés vers le milieu, une lumière douce. Tout reste ouvert et visible.
--- Pour ajouter un coin : une ligne dans COINS. Laisse 60 studs entre deux milieux, sinon les conversations se mélangent.
+-- Coins détente : une herbe plus claire, des coussins en cercle tournés vers le milieu, une lumière douce. Tout reste ouvert et visible.
+-- Pour ajouter un coin : une ligne dans COINS, et un sentier dans chemins.luau. Laisse 60 studs entre deux milieux, sinon les conversations se mélangent.
 local O = require("./outils")
 local CFrame, V, A = O.CFrame, O.V, O.A
 local pose = O.pose
 local coins = O.lieu("Coins")
-local HERBE, HERBE_MOYENNE, HERBE_CLAIRE = O.hex("23907F"), O.hex("35AE8E"), O.hex("5FDCA4")
+local HERBE, HERBE_MOYENNE, HERBE_CLAIRE = O.hex("4DB389"), O.hex("43A67E"), O.hex("5FDCA4")
+local BORD = O.hex("3C9E78") -- entre l'herbe du coin et celle de la carte : on passe de l'une à l'autre en douceur
 local LUEUR = O.hex("FFD9A8")
 
 -- x, z : le milieu. angle : vers où le cercle est ouvert, en degrés (0 : vers la grande roue).
--- cercle : du milieu aux coussins. herbe : rayon de la nappe. lucioles : combien (elles ne montent pas à 3 studs).
+-- cercle : du milieu aux coussins. herbe : rayon de la nappe. poteaux : du milieu à ceux des fils de lumière.
+-- lucioles : combien (elles ne montent pas à 3 studs).
 local COINS = {
-	{ nom = "GrandeRonde", x = 0, z = 107, angle = 0, places = 6, cercle = 6.2, herbe = 15, lumiere = "guirlande", lucioles = 6 },
-	{ nom = "Balcon", x = -58, z = 90, angle = -18.2, places = 4, cercle = 5, herbe = 11, lucioles = 8 }, -- vue sur la grande roue
-	{ nom = "ClairDeLune", x = -109, z = 40, angle = -44.1, places = 5, cercle = 5.5, herbe = 12, lumiere = "lune" },
-	{ nom = "Lanterne", x = 113, z = -30, angle = 148.8, places = 3, cercle = 4.7, herbe = 8, lumiere = "lanterne" },
-	{ nom = "Lampions", x = 113, z = 32, angle = 43.8, places = 3, cercle = 4.7, herbe = 8, lumiere = "lampions" },
-	{ nom = "Lucioles", x = -115, z = 115, angle = -45, places = 2, cercle = 3.2, herbe = 7, lucioles = 8 },
+	{ nom = "GrandeRonde", x = 0, z = 112, angle = 0, places = 6, cercle = 6.2, herbe = 22, lumiere = "guirlande", poteaux = 14, lucioles = 6 },
+	{ nom = "Balcon", x = -50, z = -94, angle = -90, places = 4, cercle = 5, herbe = 16, lucioles = 8 }, -- au pied de la grande roue
+	{ nom = "Lanterne", x = 117, z = -31, angle = 155.3, places = 3, cercle = 4.7, herbe = 10.5, lumiere = "lanterne" },
+	{ nom = "Lampions", x = 113, z = 30, angle = 43.8, places = 3, cercle = 4.7, herbe = 12, lumiere = "lampions", poteaux = 7 },
+	{ nom = "Lucioles", x = 50, z = -94, angle = 90, places = 2, cercle = 3.2, herbe = 10, lucioles = 8 }, -- de l'autre côté de la roue
 }
 
 -- Un point de l'herbe : « tour » de 0 à 1 autour du milieu (0 : au fond, 0,5 : l'entrée), « rayon » en studs. Son avant regarde le milieu.
@@ -41,8 +42,8 @@ end
 local function guirlande(c: any, modele: string)
 	local avant = nil
 	for i = 1, c.places - 1 do
-		local pied = autour(c, (i - c.places / 2) * c.pas, c.herbe - 1)
-		pose("Poteau", c.chemin, pied, O.couleur(i))
+		local pied = autour(c, (i - c.places / 2) * c.pas, c.poteaux)
+		pose("Poteau", c.chemin, pied)
 		O.cyl(c.lieu, 0.5, 8.5, pied * CFrame.new(0, 4.25, 0), O.VIOLET)
 		local haut = (pied * CFrame.new(0, 8.3, 0)).Position
 		if avant then
@@ -61,16 +62,9 @@ local LUMIERES = {
 	lampions = function(c)
 		return guirlande(c, "Lampions")
 	end,
-	lune = function(c)
-		local pied = autour(c, -c.pas / 2, c.herbe - 1.2)
-		pose("Lune", c.chemin, pied)
-		O.cyl(c.lieu, 0.6, 11, pied * CFrame.new(0, 5.5, 0), O.VIOLET)
-		O.boule(c.lieu, 3.6, pied * CFrame.new(0, 8.8, -3.4), O.hex("FFE9C7"), { neon = true, fantome = true })
-		return 7
-	end,
 	lanterne = function(c)
 		pose("Lanterne", c.chemin, c.cadre)
-		O.cyl(c.lieu, 1.4, 1.6, c.cadre * CFrame.new(0, 0.8, 0), O.hex("FFE9C7"), { neon = true })
+		O.cyl(c.lieu, 1.4, 1.6, c.cadre * CFrame.new(0, 0.8, 0), O.CHAUD, { neon = true })
 		return 2.5
 	end,
 }
@@ -78,15 +72,15 @@ local LUMIERES = {
 for rang, c in COINS :: { any } do
 	c.lieu, c.chemin = O.modele(c.nom, coins), "Coins/" .. c.nom
 	c.pas = if c.places == 2 then 1 / 2 else 1 / (c.places + 1) -- une place vide fait l'entrée ; à deux, on est face à face
-	-- 1. L'herbe. Le modèle fait 10 studs de rayon ; tourné, il ne montre pas partout les mêmes bosses.
-	local y, sol = 0.02 * c.herbe, CFrame.new(c.x, 0, c.z) * A(0, math.rad(c.angle), 0)
+	-- 1. L'herbe, presque à plat : le sentier passe par-dessus. Le modèle fait 10 studs de rayon.
+	local y, sol = 0.005 * c.herbe, CFrame.new(c.x, 0, c.z) * A(0, math.rad(c.angle), 0)
 	c.cadre = sol * CFrame.new(0, y, 0)
-	for _, h in { { "Herbe", HERBE }, { "HerbeTaches", HERBE_MOYENNE }, { "HerbeClaire", HERBE_CLAIRE } } do
-		pose(h[1], c.chemin, sol * A(0, rang * 2.4, 0), h[2], c.herbe / 10)
+	for _, h in { { "Herbe", HERBE }, { "HerbeTaches", HERBE_MOYENNE }, { "HerbeBord", BORD } } do
+		pose(h[1], c.chemin, sol, h[2], c.herbe / 10)
 	end
 	O.cyl(c.lieu, c.herbe * 1.8, y, sol * CFrame.new(0, y / 2, 0), HERBE, { nom = "Herbe", ombre = false })
 	for i = 0, 8 do
-		O.cyl(c.lieu, c.herbe * 0.66, y - 0.04, autour(c, i / 9, c.herbe * 0.67, -y / 2 - 0.02), HERBE_CLAIRE, { fantome = true, ombre = false })
+		O.cyl(c.lieu, c.herbe * 0.66, y / 2, autour(c, i / 9, c.herbe * 0.67, -y * 0.75), BORD, { nom = "Herbe", fantome = true, ombre = false })
 	end
 
 	-- 2. Les coussins
@@ -95,10 +89,10 @@ for rang, c in COINS :: { any } do
 	end
 
 	-- 3. Touffes et fleurs, derrière les coussins et jamais devant l'entrée. Une fleur sur trois plantes.
-	local flore = O.modele("Flore", c.lieu)
-	for n = 1, math.round(c.herbe * 1.1) do
+	local flore, bout = O.modele("Flore", c.lieu), math.min(c.herbe, 15) -- plus loin, on toucherait la clôture
+	for n = 1, math.round(bout * 1.1) do
 		local i = n + rang * 7 -- d'autres places et d'autres couleurs dans chaque coin
-		local rayon = c.cercle + 2.4 + etale(i, 0.7549) * (c.herbe - c.cercle - 3.6)
+		local rayon = c.cercle + 2.4 + etale(i, 0.7549) * (bout - c.cercle - 3.6)
 		local pied = autour(c, (etale(i, 0.618) - 0.5) * 0.8, rayon) * A(0, i, 0)
 		if i % 3 == 0 then
 			local couleur = if i % 5 == 0 then O.BLANC else O.couleur(i // 3)
@@ -115,10 +109,10 @@ for rang, c in COINS :: { any } do
 	-- 4. La lumière : une seule par coin, sans ombre. Les lucioles sont des points brillants, qui bougent sur l'appareil des joueurs.
 	local hauteur = if c.lumiere then LUMIERES[c.lumiere](c) else 2
 	local lueur = O.P(c.lieu, V(1, 1, 1), c.cadre * CFrame.new(0, hauteur, 0), LUEUR, { nom = "Lueur", trans = 1, fantome = true })
-	O.lumiere(lueur, LUEUR, c.herbe + 12, if c.lumiere then 1.4 else 0.8)
+	O.lumiere(lueur, LUEUR, c.cercle * 2 + 14, if c.lumiere then 1 else 0.7)
 	local lucioles = O.modele("Lucioles", c.lieu)
 	for i = 1, c.lucioles or 0 do
-		local place = autour(c, etale(i, 0.618), c.herbe * (0.3 + 0.55 * etale(i, 0.7549)), 1 + 1.4 * etale(i, 0.37))
+		local place = autour(c, etale(i, 0.618), bout * (0.3 + 0.55 * etale(i, 0.7549)), 1 + 1.4 * etale(i, 0.37))
 		pose("Luciole", c.chemin .. "/Lucioles", place)
 		O.ampoule(lucioles, 0.35, place, O.JAUNE)
 	end

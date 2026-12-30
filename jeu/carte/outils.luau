@@ -1,5 +1,5 @@
 -- Boîte à outils de la carte. Un lieu = un fichier ici, et ses modèles dans blender/pieces/<même nom>.py.
--- Aides : P, cyl, boule, barre, ampoule, guirlande, auvent ; siege, siegeLibre ; lumiere, invite, ecran, enseigne
+-- Aides : P, cyl, boule, barre, ampoule, guirlande, auvent, banc ; siege, siegeLibre ; lumiere, invite, ecran, enseigne
 --    (sur une pièce) ; lieu, modele, creer ; hex, couleur ; pose ; viser (CFrame.lookAt de Lune 0.10.4 est faux).
 -- AJOUTER UN OBJET, par exemple une borne dans les coins détente. En studs, Y en haut, -Z devant.
 -- 1. La forme simple, dans carte/Coins.luau. Elle porte les collisions, les invites, les sièges et les lumières :
@@ -36,6 +36,9 @@ function O.hex(code: string): any
 end
 O.ROSE, O.JAUNE, O.CYAN, O.VIOLET, O.BLANC = O.hex("FF2F92"), O.hex("FFE14D"), O.hex("21D4FD"), O.hex("8B5CFF"), O.hex("FFFFFF")
 O.NUIT, O.SOMBRE, O.CHEMIN = O.hex("3A3370"), O.hex("241C50"), O.hex("544A96")
+O.HERBE, O.ALLEE, O.FIL = O.hex("2B8A68"), O.hex("DDD2F7"), O.hex("B5487F")
+-- Le néon est réservé aux enseignes et à quelques contours. Tout le reste est mat, ou une ampoule de cette couleur chaude.
+O.CHAUD, O.DORE = O.hex("FFD29A"), O.hex("E9B44C")
 local FETE = { O.ROSE, O.JAUNE, O.CYAN, O.VIOLET }
 -- Rose, jaune, cyan, violet, puis on recommence : pour alterner dans une boucle.
 function O.couleur(i: number): any
@@ -203,18 +206,32 @@ function O.guirlande(parent: any, a: any, b: any, n: number, fleche: number)
 		local point = a:Lerp(b, t) - V(0, math.sin(t * math.pi) * fleche, 0)
 		O.barre(parent, avant, point, 0.12, O.SOMBRE, { fantome = true, ombre = false })
 		if i < n then
-			O.ampoule(parent, 0.8, CFrame.new(point), O.couleur(i))
+			O.ampoule(parent, 0.8, CFrame.new(point), O.CHAUD)
 		end
 		avant = point
 	end
 end
--- Toit rayé au-dessus d'un stand, avec une ampoule par bande.
+-- Toit rayé au-dessus d'un stand, avec une ampoule toutes les deux bandes.
 function O.auvent(parent: any, cadre: any, largeur: number, profondeur: number, y: number, couleur: any)
 	local n = math.floor(largeur / 3)
 	for i = 1, n do
 		local x = -largeur / 2 + (i - 0.5) * largeur / n
 		P(parent, V(largeur / n, 0.5, profondeur + 1), cadre * CFrame.new(x, y, 0) * A(-0.16, 0, 0), if i % 2 == 0 then O.BLANC else couleur)
-		O.ampoule(parent, 0.8, cadre * CFrame.new(x, y - 1.2, -profondeur / 2 - 0.6), O.couleur(i))
+		if i % 2 == 1 then
+			O.ampoule(parent, 0.8, cadre * CFrame.new(x, y - 1.2, -profondeur / 2 - 0.6), O.CHAUD)
+		end
+	end
+end
+-- Banc de trois places. « chemin » : le dossier de Carte où va son modèle.
+function O.banc(parent: any, chemin: string, cadre: any, couleur: any)
+	O.pose("Banc", chemin, cadre, couleur)
+	P(parent, V(9, 0.8, 2.6), cadre * CFrame.new(0, 1.6, 0), couleur)
+	P(parent, V(9, 2.4, 0.6), cadre * CFrame.new(0, 3.4, 1.2), couleur)
+	for _, x in { -3.6, 3.6 } do
+		P(parent, V(0.8, 1.3, 2.2), cadre * CFrame.new(x, 0.65, 0), O.BLANC)
+	end
+	for _, x in { -3, 0, 3 } do
+		O.siegeLibre(parent, V(2.4, 0.3, 2.2), cadre * CFrame.new(x, 2.1, -0.1))
 	end
 end
 

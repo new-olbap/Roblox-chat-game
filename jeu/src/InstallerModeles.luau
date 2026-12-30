@@ -5,6 +5,8 @@ local COULEURS = {
 	Rose = "FF2F92", Jaune = "FFE14D", Cyan = "21D4FD", Violet = "8B5CFF", Blanc = "FFFFFF",
 	Sombre = "241C50", Nuit = "3A3370", Chemin = "544A96", Dalle = "6A5DB8", Metal = "5A5480",
 	Bois = "B9703F", Dore = "E9B44C", Creme = "FFE9C7", Noir = "17122E", Disque = "463C6E", Coeur = "FFFFFF",
+	Chaud = "FFD29A", Fenetre = "C79A66", Fil = "B5487F", Herbe = "2B8A68", HerbeC = "329872",
+	Allee = "DDD2F7", Bord = "9C8BD0", Pave = "CBBCEE", Feuille = "35A877", Feuille2 = "4CC389", Feuille3 = "2A8F6B", Buche = "8A5230",
 }
 local GARDER = { Centre = true, Pivot = true, Vue = true, Siege = true }
 local VISIBLES = { DalleA = true, DalleB = true, Arrivee = true, Sol = true, Ecran = true }
@@ -84,10 +86,14 @@ return function()
 		copie.CanCollide = false
 		copie.CanTouch = false
 		copie.CanQuery = base == "Disque" or base == "Coeur"
-		copie.CastShadow = not (neon or copie.Name:match("^Immeuble"))
+		-- Une ombre coûte cher sur un téléphone : seulement pour les grandes choses qui ne bougent pas.
+		local t = gabarit.taille * ech
+		local bouge = parent.Name == "Tourne" or parent.Parent.Name == "Cabines"
+		local loin = copie.Name:match("^Immeuble") or copie.Name:match("^Cloture")
+		copie.CastShadow = not (neon or bouge or loin) and math.max(t.X, t.Y, t.Z) >= 5 and math.min(t.X, t.Y, t.Z) > 1
 		copie.Color = Color3.fromHex(if base == "Var" then couleur else COULEURS[base])
 		copie.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
-		copie.Size = gabarit.taille * ech
+		copie.Size = t
 		copie.CFrame = cf * CFrame.new(gabarit.position * ech) * gabarit.rotation
 		copie.Parent = parent
 		return copie

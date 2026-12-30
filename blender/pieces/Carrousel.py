@@ -9,31 +9,31 @@ TOIT = [(21, 18), (17, 19.8), (12.5, 22.2), (8, 25.2), (4, 28.2), (1.4, 29.6)]  
 def CarrouselBase(m):
     m.tour(["Rose", "Rose", "Blanc"], [(22, 0), (22, 0.9), (21.4, 1.35)], seg=48)
     m.tour("Dore", [(21.4, 1.3), (21.7, 1.5), (21.2, 1.68), (0, 1.62)], seg=64)
-    m.tour("CyanN", [(22, 0.42), (22.2, 0.56), (22, 0.7)], seg=64)
+    m.tour("Dore", [(22, 0.42), (22.2, 0.56), (22, 0.7)], seg=64)
     m.boite("Violet", 10, 1, 16, T(26.2, 0.52, 0), 0.3, 3)
     m.boite("Dalle", 9, 0.2, 14.8, T(26.2, 1.02, 0), 0.08)
     for s in (-1, 1):
         m.tour("Dore", [(0.4, 1), (0.3, 4.4)], T(25.5, 0, s * 7.2), 10)
-        m.boule("JauneN", 0.5, T(25.5, 4.8, s * 7.2), 10, 7)
+        m.boule("ChaudN", 0.5, T(25.5, 4.8, s * 7.2), 10, 7)
 
 
 @modele
 def CarrouselTourne(m):
     m.tour(["Bois", "Creme"], [(20.6, 1.7), (20.6, 2.1), (0, 2.1)], seg=48)
     m.tour("Dore", [(20.6, 1.75), (20.9, 1.95), (20.6, 2.15)], seg=64)
-    m.tour(["Violet", "Cyan"], [(4.4, 2), (4.4, 16.8)], seg=16)
+    m.tour(["Violet", "Rose"], [(4.4, 2), (4.4, 16.8)], seg=16)
     m.tour("Dore", [(4.4, 2), (5.1, 2.2), (5.1, 2.9), (4.4, 3.3)], seg=32)
     m.tour("Dore", [(4.4, 15), (5.2, 15.6), (5.6, 16.6), (4.4, 17)], seg=32)
     for a, x, z in cercle(8, 4.55, 0.5):
         M = T(x, 0, z) @ RY(a)
         m.boite("Dore", 2.1, 6.6, 0.3, M @ T(0, 9, 0), 0.14)
         m.boite("Blanc", 1.5, 6, 0.36, M @ T(0, 9, 0.05), 0.12)
-        m.etoile("JauneN", 0.8, 0.3, M @ T(0, 13.6, 0.1))
+        m.etoile("Dore", 0.8, 0.3, M @ T(0, 13.6, 0.1))
     m.tour(["Rose", "Blanc"], TOIT, seg=32)
     m.tour("Creme", [(1.4, 29), (4, 27.8), (12.5, 21.8), (21, 17.6)], seg=32)
     m.tour("Dore", [(20.9, 17.7), (21.4, 18), (21.2, 18.4), (20.7, 18.3)], seg=64)
     m.tour("Dore", [(1.7, 29.3), (2.1, 29.8), (1, 30.4), (0.6, 31.6), (1.2, 32.2), (0.5, 33)], seg=20)
-    m.boule("JauneN", 1.1, T(0, 33.8, 0))
+    m.boule("ChaudN", 1.1, T(0, 33.8, 0))
     m.tube("Dore", [(0, 34.8, 0), (0, 38, 0)], 0.12, seg=6)
     m.extr("Rose", [(0, 0), (3, -0.9), (0, -1.8)][::-1], 0.12, T(0, 38, 0))
     n = 32
@@ -42,7 +42,7 @@ def CarrouselTourne(m):
         l = 2 * 21 * tan(pi / n)
         M = RY(a) @ T(0, 17.9, 21.05)
         feston = [(l / 2, 0.1), (-l / 2, 0.1)] + [(-l / 2 + l * k / 8, -1.4 - 1.1 * sin(pi * k / 8)) for k in range(9)]
-        m.extr("Cyan" if i % 2 else "Jaune", feston, 0.25, M)
+        m.extr("Rose" if i % 2 else "Jaune", feston, 0.25, M)
         m.boule("Dore", 0.22, M @ T(0, -2.6, 0), 6, 4)
     for i in range(12):  # la barre de chaque cheval monte et descend dans ce fourreau
         r, haut = (11, 22.9) if i % 2 else (16.5, 19.9)
@@ -52,14 +52,11 @@ def CarrouselTourne(m):
 @modele
 def AmpoulesCarrousel(m):
     """Un seizième des lumières, posé 16 fois : le jeu les allume en vague."""
-    for a in (-pi / 32, pi / 32):
-        m.boule("VarN", 0.34, RY(a) @ T(0, 18.2, 21.5), 8, 6)  # autour du toit, pour ceux qui regardent
-        m.boule("VarN", 0.42, RY(a) @ T(0, 17.2, 19.9), 6, 5)  # dessous, pour les cavaliers
-    m.tube("VarN", [(0, y + 0.28, r) for r, y in TOIT[:-1]], 0.18, seg=4)
-    m.tube("VarN", [(0, 26.1, 6), (0, 21.5, 12.5), (0, 17.6, 20.4)], 0.32, seg=4)  # la même sous le toit
-    for v in range(6):  # au bord des miroirs
-        m.boule("VarN", 0.17, T(0, 6.2 + v * 1.1, 4.78), 5, 4)
-    m.tube("VarN", [(20.75 * sin(a), 2.16, 20.75 * cos(a)) for a in [(k - 2) * pi / 32 for k in range(5)]], 0.18, seg=4)
+    m.boule("VarN", 0.42, T(0, 18.2, 21.5), 8, 6)  # autour du toit, pour ceux qui regardent
+    m.boule("VarN", 0.42, T(0, 17.2, 19.9), 6, 5)  # dessous, pour les cavaliers
+    m.tube("VarN", [(0, y + 0.28, r) for r, y in TOIT[:-1]], 0.14, seg=4)
+    for v in range(3):  # au bord des miroirs
+        m.boule("VarN", 0.17, T(0, 6.2 + v * 2.2, 4.78), 5, 4)
 
 
 @modele
@@ -103,7 +100,7 @@ def Cheval(m):
     m.tube("Dore", [(-0.42, 2.4, -3.7), (-0.62, 1.9, -2), (-0.4, 1.7, -0.6)], 0.06, seg=5)
     for s in (-1, 1):
         m.boule("Noir", 0.13, T(s * 0.45, 3.12, -2.95), 8, 6)
-        m.etoile("JauneN", 0.42, 0.16, T(s * 1.02, 0.35, 1.75) @ RY(pi / 2))
+        m.etoile("Dore", 0.42, 0.16, T(s * 1.02, 0.35, 1.75) @ RY(pi / 2))
         # Étriers : la carte y pose les pieds du cavalier (jeu/carte/Carrousel.luau)
         m.tube("Violet", [(s * 0.95, 1.1, 0.3), (s * 1.3, 0.75, 0.15), (s * 1.38, 0.5, 0.05)], 0.09, seg=4)
         m.tube("Dore", [(s * 1.38, y, z) for y, z in ((0.5, 0.05), (0.15, -0.4), (-0.24, -0.45), (-0.24, 0.55), (0.15, 0.5))], 0.08, seg=4, ferme=True)
@@ -119,7 +116,7 @@ def AnneauCarrousel(m):
     m.anneau("BlancN", 2.15, 0.07, n=24, seg=3)
 
 
-vue("carrousel", (-42, 11, 8), (-84, 13, -24), 24)
-vue("cheval", (-60, 7.5, -10), (-70, 6, -17), 30)
-lampe(-84, 15, -6, (1, 0.75, 0.5), 14000, 14)
-lampe(-66, 16, -22, (1, 0.7, 0.6), 9000, 10)
+vue("carrousel", (-53.5, 11, -1), (-95.5, 13, -33), 24)
+vue("cheval", (-71.5, 7.5, -19), (-81.5, 6, -26), 30)
+lampe(-95.5, 15, -15, (1, 0.8, 0.55), 7700, 14)
+lampe(-77.5, 16, -31, (1, 0.8, 0.6), 5000, 10)

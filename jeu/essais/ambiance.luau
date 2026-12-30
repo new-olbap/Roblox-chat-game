@@ -182,7 +182,7 @@ essai("spectacle : à l'heure, 30 secondes, pareil pour tous, et tout redevient 
 	for _, client in { ana, dan, fay } do
 		notes[client], lampes[client] = etat(client), lumieres(client)
 	end
-	assert(#lampes[ana] > 40, "lumières suivies : " .. #lampes[ana])
+	assert(#lampes[ana] > 30, "lumières suivies : " .. #lampes[ana])
 	local debut = prochain(sim)
 	sim.heure = debut - 1
 	sim.avancer(0.9)

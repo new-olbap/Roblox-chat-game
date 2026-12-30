@@ -3,8 +3,12 @@ local O = require("./outils")
 local Roue = require("../src/commun/Roue")
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, pose, barre, ampoule, couleur = O.P, O.pose, O.barre, O.ampoule, O.couleur
+-- Des ampoules roses, et une sur trois cyan : la roue reste ce qui brille le plus dans la fête.
+local function teinte(i: number): any
+	return if i % 3 == 0 then O.CYAN else O.ROSE
+end
 local pi = math.pi
-local RAYON, CABINES, Z = Roue.RAYON, Roue.CABINES, -86
+local RAYON, CABINES, Z = Roue.RAYON, Roue.CABINES, -94
 
 local roue = O.modele("GrandeRoue", O.lieu("Attractions"))
 roue:SetAttribute("Periode", Roue.TOUR)
@@ -18,8 +22,8 @@ end
 -- La partie qui tourne
 local tourne = O.modele("Tourne", roue)
 local cabines = O.modele("Cabines", roue)
-for i = 0, 23 do
-	pose("AmpoulesRoue", "Attractions/GrandeRoue/Tourne", centre * A(0, 0, (i + 0.5) / 12 * pi), couleur(i))
+for i = 0, 11 do
+	pose("AmpoulesRoue", "Attractions/GrandeRoue/Tourne", centre * A(0, 0, (i + 0.25) / 6 * pi), teinte(i))
 end
 pose("RoueTourne", "Attractions/GrandeRoue/Tourne", centre)
 pose("RoueSupport", "Attractions/GrandeRoue", CFrame.new(0, 0, Z))
@@ -27,20 +31,20 @@ for _, z in { -5, 5 } do
 	for k, rayon in { RAYON, RAYON * 0.7 } do
 		for i = 0, 23 do
 			local a, b = i / 24 * 2 * pi, (i + 1) / 24 * 2 * pi
-			local epaisseur, teinte = if k == 1 then 1 else 0.7, if k == 1 then O.ROSE else O.VIOLET
-			barre(tourne, surRoue(a, rayon, z).Position, surRoue(b, rayon, z).Position, epaisseur, teinte, { neon = true, fantome = true })
+			local de, vers = surRoue(a, rayon, z).Position, surRoue(b, rayon, z).Position
+			barre(tourne, de, vers, if k == 1 then 1 else 0.7, if k == 1 then O.ROSE else O.VIOLET, { neon = k == 1, fantome = true })
 		end
 	end
 	for i = 0, CABINES - 1 do
 		local bout = surRoue(i / CABINES * 2 * pi, RAYON, z).Position
 		barre(tourne, (centre * CFrame.new(0, 0, z)).Position, bout, 0.5, O.BLANC, { fantome = true })
-		ampoule(tourne, 2.2, CFrame.new(bout) + V(0, 0, if z > 0 then 0.8 else -0.8), couleur(i)).Name = "Ampoule"
+		ampoule(tourne, 2.2, CFrame.new(bout) + V(0, 0, if z > 0 then 0.8 else -0.8), teinte(i)).Name = "Ampoule"
 	end
 	for _, cote in { -1, 1 } do -- les pieds, eux, ne tournent pas
 		barre(roue, V(0, RAYON + 9, Z + z * 1.5), V(cote * 20, 0, Z + z * 2.2), 2, O.CYAN)
 	end
 end
-P(tourne, V(14, 5, 5), centre * A(0, pi / 2, 0), O.JAUNE, { forme = "Cylinder", fantome = true })
+P(tourne, V(14, 5, 5), centre * A(0, pi / 2, 0), O.DORE, { forme = "Cylinder", fantome = true })
 
 for i = 0, CABINES - 1 do
 	local nom = "Cabine" .. (i + 1)
@@ -67,10 +71,10 @@ for i = 0, CABINES - 1 do
 	end
 end
 
-local quai = P(roue, V(26, 1, 12), CFrame.new(0, 0.5, -64), O.VIOLET, { nom = "Quai" })
+local quai = P(roue, V(26, 1, 12), CFrame.new(0, 0.5, Z + 22), O.VIOLET, { nom = "Quai" })
 O.invite(quai, "Monter", "Monter", "Grande roue (gratuite)")
-P(roue, V(26, 0.4, 0.4), CFrame.new(0, 1.1, -58), O.CYAN, { neon = true, fantome = true })
-O.lumiere(ampoule(roue, 1, CFrame.new(0, 14, -70), O.ROSE), O.ROSE, 48, 1.6)
+P(roue, V(26, 0.4, 0.4), CFrame.new(0, 1.1, Z + 28), O.CYAN, { fantome = true })
+O.lumiere(ampoule(roue, 1, CFrame.new(0, 14, Z + 16), O.ROSE), O.ROSE, 48, 1.3)
 
 return function(carte)
 	O.controlerManege(carte.Attractions.GrandeRoue)

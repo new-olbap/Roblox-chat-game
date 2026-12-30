@@ -48,7 +48,7 @@ return {
 			sim.arriver(nom)
 			sim.appuyer(nom, O.carte(sim.serveur).Coins.GrandeRonde["Coussin" .. ({ 1, 6, 4, 5 })[i]].Siege.Asseoir)
 		end
-		O.corps(sim.clientDe.Ana, "Ana").CFrame = CFrame.new(1, 3, 68) * CFrame.Angles(0, math.pi, 0)
+		O.corps(sim.clientDe.Ana, "Ana").CFrame = CFrame.new(1, 3, 73) * CFrame.Angles(0, math.pi, 0)
 		sim.avancer(1)
 		return "Ana"
 	end,
@@ -57,15 +57,15 @@ return {
 			sim.clientDe[nom].parCle["humanoid:" .. nom]:MoveTo(V(x, 3, z))
 		end
 		if n == 2 * IPS then
-			aller("Ana", 0, 103)
+			aller("Ana", 0, 108)
 		elseif n == 4.6 * IPS then
-			aller("Ana", -4, 107.6)
+			aller("Ana", -4, 112.6)
 		elseif n == 5.2 * IPS then
 			sim.appuyer("Ana", O.carte(sim.serveur).Coins.GrandeRonde.Coussin2.Siege.Asseoir)
 		elseif n == 7.4 * IPS then
 			sim.sauter("Ben")
 		elseif n == 8 * IPS then
-			aller("Ben", 0, 70)
+			aller("Ben", 0, 75)
 		end
 	end,
 	camera = function(_, O, n)
@@ -73,7 +73,7 @@ return {
 		t = t * t * (3 - 2 * t)
 		local derive = V(0.8, 0, -0.4) * (n / IPS / 10)
 		-- Passe au-dessus de la guirlande, puis se pose derrière le coussin libre, près de celui d'Ana.
-		local place = V(30, 13, 128):Lerp(V(-6, 20, 132), t):Lerp(V(-6, 20, 132):Lerp(V(-3.5, 6.6, 117.8), t), t)
-		return O.viser(place + derive, V(5, 8, 88):Lerp(V(-0.8, 2.6, 104), t)), 55
+		local place = V(30, 13, 133):Lerp(V(-6, 20, 137), t):Lerp(V(-6, 20, 137):Lerp(V(-3.5, 6.6, 122.8), t), t)
+		return O.viser(place + derive, V(5, 8, 93):Lerp(V(-0.8, 2.6, 109), t)), 55
 	end,
 }

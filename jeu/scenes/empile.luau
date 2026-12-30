@@ -64,7 +64,7 @@ return {
 			voir(O, ana, "3 options du mégaphone")
 		elseif n == 4 then
 			appui(sim, O, "Ana", "Fermer")
-			O.corps(ana, "Ana").CFrame = O.viser(V(4, 4, -57), V(0, 4, -80))
+			O.corps(ana, "Ana").CFrame = O.viser(V(4, 4, -65), V(0, 4, -88))
 			sim.avancer(0.5)
 			sim.appuyer("Ana", O.invite(sim, "GrandeRoue"))
 			sim.avancer(0.3)
@@ -73,7 +73,7 @@ return {
 			voir(O, ana, "4 roue + gourmandise")
 		elseif n == 5 then
 			sim.sauter("Ana"); sim.avancer(1.5)
-			O.corps(ana, "Ana").CFrame = O.viser(V(-52, 3, -22), V(-84, 3, -22))
+			O.corps(ana, "Ana").CFrame = O.viser(V(-63.5, 3, -31), V(-95.5, 3, -31))
 			sim.avancer(0.5)
 			sim.appuyer("Ana", O.invite(sim, "Carrousel"))
 			sim.avancer(0.3)

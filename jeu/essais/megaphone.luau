@@ -174,16 +174,16 @@ essai("passer, ne pas répondre, être assis, sortir de la file, s'éloigner, se
 	sim.avancer(0.5)
 	assert(etat(sim, "File") == "" and etat(sim, "Appel") == nil and dernier(sim, "Clo") == "Tu as quitté la file.")
 
-	-- 80 studs : Dan perd sa place. Réapparaître, non.
+	-- 120 studs : Dan perd sa place. Réapparaître, non.
 	choisir(sim, "Dan")
 	choisir(sim, "Eli")
-	placer(sim, "Dan", 0, 79)
+	placer(sim, "Dan", 0, 119)
 	sim.avancer(1)
-	assert(etat(sim, "File"):match(","), "à 79 studs, il garde sa place")
+	assert(etat(sim, "File"):match(","), "à 119 studs, il garde sa place")
 	sim.reapparaitre("Dan")
 	sim.avancer(1)
 	assert(etat(sim, "File"):match(","), "réapparaître ne fait pas perdre sa place")
-	placer(sim, "Dan", 0, 82)
+	placer(sim, "Dan", 0, 122)
 	sim.avancer(1)
 	assert(not etat(sim, "File"):match(",") and dernier(sim, "Dan"):match("trop loin"), dernier(sim, "Dan"))
 	sim.avancer(0.3)

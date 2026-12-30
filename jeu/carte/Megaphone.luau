@@ -12,7 +12,7 @@ local NEON = { fantome = true, neon = true }
 pose("MegaphoneScene", "Megaphone", CFrame.new())
 cyl(scene, 17, 0.6, CFrame.new(0, 0.3, 0), O.VIOLET)
 cyl(scene, 14, 1.2, CFrame.new(0, 0.6, 0), O.ROSE)
-cyl(scene, 14.2, 0.2, CFrame.new(0, 1, 0), O.JAUNE, NEON)
+cyl(scene, 14.2, 0.2, CFrame.new(0, 1, 0), O.DORE, FANTOME)
 -- Où se tient celui qui parle, face à l'entrée de la fête.
 P(scene, V(1, 1, 1), CFrame.new(0, 1.2, 0) * A(0, pi, 0), O.BLANC, { nom = "Centre", trans = 1, fantome = true })
 local micro = cyl(scene, 0.2, 4.2, CFrame.new(0, 3.3, 1.2), O.BLANC, { nom = "Micro", fantome = true })
@@ -42,11 +42,11 @@ for i = 0, 3 do
 		{ nom = "Compte", t = "", x = 0.04, y = 0.64, w = 0.92, h = 0.15, c = O.CYAN },
 		{ nom = "Suite", t = "", x = 0.04, y = 0.81, w = 0.92, h = 0.15 },
 	})
-	P(ecrans, V(12, 0.4, 0.4), cadre * CFrame.new(0, -2.6, 0), O.ROSE, NEON)
-	P(ecrans, V(12, 0.4, 0.4), cadre * CFrame.new(0, 2.6, 0), O.CYAN, NEON)
+	P(ecrans, V(12, 0.4, 0.4), cadre * CFrame.new(0, -2.6, 0), O.DORE, FANTOME)
+	P(ecrans, V(12, 0.4, 0.4), cadre * CFrame.new(0, 2.6, 0), O.ROSE, FANTOME)
 end
 P(ecrans, V(12, 0.6, 12), CFrame.new(0, 13.8, 0), O.VIOLET, FANTOME)
-O.lumiere(P(ecrans, V(3, 0.2, 3), CFrame.new(0, 8.6, 0), O.JAUNE, NEON), O.hex("FFE9C7"), 16, 1.4) -- éclaire le parleur
+O.lumiere(P(ecrans, V(3, 0.2, 3), CFrame.new(0, 8.6, 0), O.CHAUD, NEON), O.hex("FFE9C7"), 16, 1.4) -- éclaire le parleur
 
 -- 4. Le porte-voix, que src/client/Megaphone.luau fait vivre, et ses six anneaux. L'anneau 1 est un peu plus bas que le 2, etc. :
 -- l'aperçu Blender les reconnaît à leur place.
@@ -54,7 +54,7 @@ local moyeu = CFrame.new(0, 16.6, 0)
 local tete = O.modele("Tete", scene)
 pose("PorteVoix", "Megaphone/Tete", moyeu)
 P(tete, V(1, 1, 1), moyeu, O.BLANC, { nom = "Pivot", trans = 1, fantome = true })
-O.lumiere(O.boule(tete, 2.4, moyeu, O.JAUNE, NEON), O.JAUNE, 50, 1.6)
+O.lumiere(O.boule(tete, 2.4, moyeu, O.VIOLET, FANTOME), O.CHAUD, 44, 1.1)
 local ondes = O.modele("Ondes", scene)
 for k = 1, 6 do
 	O.modele("Onde" .. k, ondes)

@@ -16,7 +16,7 @@ return {
 			sim.avancer(0.4)
 		end
 		local ana = sim.arriver("Ana")
-		O.corps(ana, "Ana").CFrame = O.viser(quai.Position + V(0, 4, 0), V(-84, 4.5, -22))
+		O.corps(ana, "Ana").CFrame = O.viser(quai.Position + V(0, 4, 0), V(-95.5, 4.5, -31))
 		sim.avancer(0.2)
 		sim.appuyer("Ana", O.invite(sim, "Carrousel"))
 		sim.avancer(5) -- le temps que le message d'accueil s'en aille

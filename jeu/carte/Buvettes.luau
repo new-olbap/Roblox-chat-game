@@ -4,7 +4,7 @@ local O = require("./outils")
 local PLATS = require("../src/commun/Buvettes").PLATS
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, pose = O.P, O.pose
-local CREME, DORE, BOIS, NOIR = O.hex("FFE9C7"), O.hex("E9B44C"), O.hex("B9703F"), O.hex("17122E")
+local CREME, DORE, BOIS, NOIR = O.hex("FFE9C7"), O.DORE, O.hex("B9703F"), O.hex("17122E")
 local FANTOME = { fantome = true }
 local HAUT = 3.95 -- le dessus du comptoir
 
@@ -18,14 +18,14 @@ local BLOCS = {
 local MAISON = { -- en plus, sur la version décorée : chantilly, fraise, étoile en sucre
 	{ V(0.9, 0.9, 0.9), V(0, 1.7, -0.1), O.BLANC, "Ball" },
 	{ V(0.4, 0.4, 0.4), V(0.2, 2.2, -0.1), O.ROSE, "Ball" },
-	{ V(0.3, 0.3, 0.3), V(-0.3, 2, -0.3), O.JAUNE, "Block", true },
+	{ V(0.3, 0.3, 0.3), V(-0.3, 2, -0.3), O.JAUNE, "Block" },
 }
 local GRANDIT = 1.3 -- la version maison, à côté de la simple
 local function montrer(parent: any, cle: string, maison: boolean, cadre: any, echelle: number, chacun: ((any) -> ())?)
 	local e = echelle * (if maison then GRANDIT else 1)
 	for _, liste in { BLOCS[cle], if maison then MAISON else nil } do
 		for _, b in liste do
-			local p = P(parent, b[1] * e, cadre * CFrame.new(b[2] * e), b[3], { forme = b[4], neon = b[5], fantome = true })
+			local p = P(parent, b[1] * e, cadre * CFrame.new(b[2] * e), b[3], { forme = b[4], fantome = true })
 			if chacun then
 				chacun(p)
 			end
@@ -125,17 +125,17 @@ local APPAREILS = {
 
 -- 3. Les stands
 local STANDS = {
-	{ x = -38, z = -62, couleur = O.ROSE, titre = "BARBE À PAPA" },
-	{ x = 40, z = -64, couleur = O.JAUNE, titre = "POP-CORN" },
-	{ x = -34, z = 74, couleur = O.CYAN, titre = "CRÊPES" },
-	{ x = 36, z = 74, couleur = O.VIOLET, titre = "GAUFRES" },
+	{ x = -42, z = -73, couleur = O.ROSE, titre = "BARBE À PAPA" },
+	{ x = 42, z = -73, couleur = O.JAUNE, titre = "POP-CORN" },
+	{ x = -51, z = 83, couleur = O.CYAN, titre = "CRÊPES" },
+	{ x = 51, z = 83, couleur = O.VIOLET, titre = "GAUFRES" },
 }
 local decor = O.lieu("Decor")
 for i, b in STANDS do
 	local plat = PLATS[i]
 	local buvette = O.modele("Buvette" .. i, decor)
 	local chemin = "Decor/Buvette" .. i
-	local cadre = O.viser(V(b.x, 0, b.z), V(0, 0, if b.z > 0 then 50 else 0))
+	local cadre = O.viser(V(b.x, 0, b.z), V(0, 0, if b.z > 0 then 4 else 0)) -- tournée vers la grande boucle
 	pose("Buvette", chemin, cadre, b.couleur)
 	local comptoir = P(buvette, V(14, 3.6, 2.4), cadre * CFrame.new(0, 1.8, 0), b.couleur, { nom = "Comptoir" })
 	O.invite(comptoir, "Commander", "Commander", plat.nom)
@@ -144,7 +144,7 @@ for i, b in STANDS do
 	for _, x in { -7, 7 } do
 		P(buvette, V(0.8, 11, 8), cadre * CFrame.new(x, 5.5, 4), b.couleur)
 	end
-	O.lumiere(O.ampoule(buvette, 0.7, cadre * CFrame.new(0, 8.5, 2), O.BLANC), b.couleur, 24, 1.6)
+	O.lumiere(O.ampoule(buvette, 0.7, cadre * CFrame.new(0, 8.5, 2), O.CHAUD), O.CHAUD, 24, 1.3)
 
 	-- Ce que le vent fait bouger
 	local auvent = O.modele("Auvent", buvette)

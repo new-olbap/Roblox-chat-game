@@ -8,15 +8,15 @@ local HAUT, DOS = "HatAttachment", "BodyBackAttachment"
 -- 1. Accessoires. Chaque bloc : { taille, cadre, couleur, néon ? }
 local oreilles = {
 	{ V(1.5, 0.15, 0.3), CFrame.new(), O.SOMBRE },
-	{ V(0.5, 0.6, 0.15), CFrame.new(-0.5, 0.35, 0) * A(0, 0, 0.35), O.ROSE, true },
-	{ V(0.5, 0.6, 0.15), CFrame.new(0.5, 0.35, 0) * A(0, 0, -0.35), O.ROSE, true },
+	{ V(0.5, 0.6, 0.15), CFrame.new(-0.5, 0.35, 0) * A(0, 0, 0.35), O.ROSE },
+	{ V(0.5, 0.6, 0.15), CFrame.new(0.5, 0.35, 0) * A(0, 0, -0.35), O.ROSE },
 }
 local couronne, halo = {}, {}
 for i = 0, 7 do
 	local tour = A(0, i / 8 * 2 * pi, 0)
 	table.insert(couronne, { V(0.52, 0.35, 0.12), tour * CFrame.new(0, 0, -0.6), O.JAUNE })
 	if i % 2 == 0 then
-		table.insert(couronne, { V(0.22, 0.5, 0.12), tour * CFrame.new(0, 0.35, -0.6), couleur(i / 2), true })
+		table.insert(couronne, { V(0.22, 0.5, 0.12), tour * CFrame.new(0, 0.35, -0.6), couleur(i / 2) })
 	end
 end
 for i = 0, 11 do
@@ -26,7 +26,7 @@ local ailes = { { V(0.4, 1, 0.2), CFrame.new(), O.SOMBRE } }
 for _, cote in { -1, 1 } do
 	for k = 0, 3 do
 		local plume = CFrame.new(cote * (0.55 + k * 0.5), 0.7 - k * 0.32, 0.12) * A(0, 0, -cote * (0.5 + k * 0.32))
-		table.insert(ailes, { V(0.3, 2.2 - k * 0.35, 0.12), plume, if k % 2 == 0 then O.CYAN else O.VIOLET, true })
+		table.insert(ailes, { V(0.3, 2.2 - k * 0.35, 0.12), plume, if k % 2 == 0 then O.CYAN else O.VIOLET })
 	end
 end
 
@@ -52,7 +52,7 @@ end
 
 -- 2. Comptoir
 local lots = O.lieu("Lots")
-local cadre = O.viser(V(64, 0, 34), V(0, 0, 8))
+local cadre = O.viser(V(86, 0, 30), V(0, 0, 30))
 pose("StandLots", "Lots", cadre)
 local comptoir = P(lots, V(24, 3.4, 3), cadre * CFrame.new(0, 1.7, 0), O.ROSE, { nom = "Comptoir" })
 O.invite(comptoir, "Ouvrir", "Voir les lots", "Comptoir des lots")
@@ -64,7 +64,7 @@ for _, x in { -12, 12 } do
 end
 O.auvent(lots, cadre * CFrame.new(0, 0, 4), 26, 16, 16.5, O.CYAN)
 O.enseigne(P(lots, V(20, 5, 1), cadre * CFrame.new(0, 21, -4), O.SOMBRE), "LOTS À GAGNER", O.JAUNE)
-P(lots, V(21, 0.6, 1.4), cadre * CFrame.new(0, 23.8, -4), O.ROSE, { neon = true })
+P(lots, V(21, 0.6, 1.4), cadre * CFrame.new(0, 23.8, -4), O.ROSE)
 
 -- 3. Vitrine : les accessoires en grand, chacun sur son socle. Chacun son modèle : src/client/Lots.luau les fait sautiller.
 local ECHELLE = 1.9
@@ -80,7 +80,7 @@ for i, lot in { { "Oreilles", oreilles, 6.4 }, { "Couronne", couronne, 6.4 }, { 
 		P(modele, bloc[1] * ECHELLE, vitrine * CFrame.new(place * ECHELLE) * rotation, bloc[3], { neon = bloc[4], fantome = true })
 	end
 end
-O.lumiere(O.ampoule(lots, 0.8, cadre * CFrame.new(0, 13, 3), O.BLANC), O.BLANC, 30, 1.5)
+O.lumiere(O.ampoule(lots, 0.8, cadre * CFrame.new(0, 13, 3), O.CHAUD), O.CHAUD, 30, 1.2)
 
 return function(carte, jeu)
 	assert(carte.Lots.Comptoir.Ouvrir)

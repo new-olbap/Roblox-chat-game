@@ -1,4 +1,4 @@
--- Nuit de fête : ciel, brume violette, lumières qui débordent un peu, ballons. src/client/Ambiance.luau fait flotter les ballons.
+-- Nuit de fête : ciel violet foncé, brume, léger halo autour des néons, ballons. src/client/Ambiance.luau fait flotter les ballons.
 local O = require("./outils")
 local creer, hex = O.creer, O.hex
 local CFrame, V, A = O.CFrame, O.V, O.A
@@ -13,10 +13,13 @@ lumieres.GlobalShadows = true
 lumieres.ExposureCompensation = 0.25
 lumieres.FogEnd = 100000
 lumieres.Technology = O.Enum.Technology.ShadowMap
-creer("BloomEffect", lumieres, { Intensity = 0.7, Size = 28, Threshold = 1.6 })
+-- Les deux réglages qui remplacent « Technology ». Seule la lune fait des ombres : aucune lampe de la fête n'en fait.
+lumieres.LightingStyle = O.Enum.LightingStyle.Soft
+lumieres.PrioritizeLightingQuality = true
+creer("BloomEffect", lumieres, { Intensity = 0.35, Size = 20, Threshold = 2 })
 creer("ColorCorrectionEffect", lumieres, { Saturation = 0.12, Contrast = 0.06 })
-creer("Sky", lumieres, { StarCount = 5000, CelestialBodiesShown = true })
-creer("Atmosphere", lumieres, { Density = 0.22, Color = hex("7A4FC0"), Decay = hex("2B1760"), Glare = 0, Haze = 1.2, Offset = 0 })
+creer("Sky", lumieres, { StarCount = 1500, CelestialBodiesShown = true })
+creer("Atmosphere", lumieres, { Density = 0.22, Color = hex("4B2A8C"), Decay = hex("1A0E45"), Glare = 0, Haze = 1.6, Offset = 0 })
 
 local ambiance = O.lieu("Ambiance")
 -- D'où vient la musique, et d'où partent les feux d'artifice.
@@ -25,10 +28,10 @@ O.P(ambiance, V(1, 1, 1), CFrame.new(0, 12, 0), O.BLANC, { nom = "Centre", trans
 -- Quatre bouquets de trois ballons, chacun tenu par un petit poids : les deux côtés de l'entrée, les lots, le carrousel.
 local ballons = O.modele("Ballons", ambiance)
 local fantome = { fantome = true, ombre = false }
-for b, q in { { -12, 33 }, { 12, 33 }, { 54.7, 46.4 }, { -51, -27 } } do
+for b, q in { { -12, 33 }, { 12, 33 }, { 74.7, 48.4 }, { -66, -48 } } do
 	local poids = CFrame.new(q[1], 0, q[2])
 	O.pose("Poids", "Ambiance", poids)
-	O.cyl(ambiance, 1.3, 0.9, poids * CFrame.new(0, 0.45, 0), hex("E9B44C"), fantome)
+	O.cyl(ambiance, 1.3, 0.9, poids * CFrame.new(0, 0.45, 0), O.DORE, fantome)
 	for k = 0, 2 do
 		local nom, couleur = "Ballon" .. 3 * b + k - 2, O.couleur(b + k)
 		local ballon = O.modele(nom, ballons)

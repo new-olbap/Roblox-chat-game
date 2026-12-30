@@ -7,7 +7,7 @@ Megaphone.REPONSE = 12 -- temps pour répondre à « C'est à toi ! », puis on 
 Megaphone.PAUSE = 4 -- applaudissements entre deux tours
 Megaphone.FILE_MAX = 10 -- joueurs dans la file
 Megaphone.PUBLIC = 60 -- plus près que ça, on peut entrer dans la file, réagir et signaler
-Megaphone.LOIN = 80 -- plus loin que ça, on perd sa place dans la file
+Megaphone.LOIN = 120 -- plus loin que ça, on perd sa place dans la file. On peut jouer au tir ou au carrousel en attendant.
 
 -- Les signalements qui arrêtent un tour
 Megaphone.VOTES_MIN = 3 -- il en faut toujours au moins autant
