@@ -130,4 +130,30 @@ essai("assis sur un banc ou un coussin : ni mur ni arbre entre la caméra et soi
 	return sieges .. " places"
 end)
 
+essai("sentiers des coins : tout droit jusqu'au milieu, sans toucher un coussin", function()
+	local coins, juste = O.carte(O.nouveau().serveur).Coins, math.huge
+	for _, c in chemins do
+		local coin = coins:FindFirstChild(c.nom)
+		if coin then
+			local sieges, milieu = {}, V(0, 0, 0)
+			for _, siege in coin:GetDescendants() do
+				if siege:IsA("Seat") then
+					table.insert(sieges, siege)
+					milieu += siege.Position
+				end
+			end
+			milieu /= #sieges
+			local bout = V(c.reperes[#c.reperes][1], milieu.Y, c.reperes[#c.reperes][2])
+			for pas = 0, 20 do
+				for _, siege in sieges do
+					local ecart = siege.CFrame:PointToObjectSpace(bout:Lerp(milieu, pas / 20)):Abs() - siege.Size / 2
+					juste = math.min(juste, math.max(ecart.X, ecart.Z))
+					assert(math.max(ecart.X, ecart.Z) > 1, `{c.nom} : le sentier mène sur un coussin`)
+				end
+			end
+		end
+	end
+	return `au plus juste {math.round(juste * 10) / 10} studs`
+end)
+
 return essais

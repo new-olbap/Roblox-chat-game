@@ -14,7 +14,7 @@ local LUEUR = O.hex("FFD9A8")
 local COINS = {
 	{ nom = "GrandeRonde", x = 0, z = 112, angle = 0, places = 6, cercle = 6.2, herbe = 22, lumiere = "guirlande", poteaux = 14, lucioles = 6 },
 	{ nom = "Balcon", x = -51.5, z = -95.5, angle = -115, places = 4, cercle = 5, herbe = 15, lucioles = 8 }, -- au pied de la grande roue
-	{ nom = "Lanterne", x = 117, z = -35, angle = 110, places = 3, cercle = 4.7, herbe = 10.5, lumiere = "lanterne" },
+	{ nom = "Lanterne", x = 117, z = -35.5, angle = 120, places = 3, cercle = 4.7, herbe = 10.5, lumiere = "lanterne" },
 	{ nom = "Lampions", x = 113, z = 30, angle = 43.8, places = 3, cercle = 4.7, herbe = 12, lumiere = "lampions", poteaux = 7 },
 	{ nom = "Lucioles", x = 50, z = -94, angle = 90, places = 2, cercle = 3.2, herbe = 10, lucioles = 8 }, -- de l'autre côté de la roue
 }

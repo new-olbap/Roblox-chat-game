@@ -39,9 +39,9 @@ local CHEMINS = {
 	{ nom = "Talents", largeur = 6, reperes = { { 56, 58 }, { 66, 70 }, { 72, 82 }, { 76, 90 } } },
 	{ nom = "GrandeRonde", largeur = 6, reperes = { { 0, 82 }, { 0, 104 } } },
 	{ nom = "Lampions", largeur = 6, reperes = { { 73, 9 }, { 90, 9 }, { 102, 14 }, { 108, 24 } } },
-	{ nom = "Lanterne", largeur = 6, reperes = { { 98, 12 }, { 110, 4 }, { 115, -10 }, { 116, -24 } } },
+	{ nom = "Lanterne", largeur = 6, reperes = { { 98, 12 }, { 110, 4 }, { 115, -10 }, { 111.5, -30.5 } } },
 	{ nom = "Balcon", largeur = 6, reperes = { { -24, -60 }, { -26, -74 }, { -34, -85 }, { -44, -91 } } },
-	{ nom = "Lucioles", largeur = 6, reperes = { { 24, -60 }, { 26, -74 }, { 34, -85 }, { 44, -91 } } },
+	{ nom = "Lucioles", largeur = 6, reperes = { { 24, -60 }, { 26, -74 }, { 34, -85.5 }, { 44, -92.5 } } },
 } :: { any }
 for _, c in CHEMINS do
 	c.ferme = c.ferme == true

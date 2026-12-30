@@ -84,7 +84,7 @@ for i = 0, 11 do
 	P(anneau, V(1.4, 0.3, 0.3), range * A(0, 0, i / 6 * pi) * CFrame.new(0, 2.5, 0), O.JAUNE, { neon = true, fantome = true })
 end
 
-local quai = P(carrousel, V(10, 1, 16), centre * CFrame.new(25, 0.5, 0), O.VIOLET, { nom = "Quai" })
+local quai = P(carrousel, V(10, 1, 16), centre * CFrame.new(26.2, 0.5, 0), O.VIOLET, { nom = "Quai" })
 O.invite(quai, "Monter", "Monter", "Carrousel (gratuit)")
 O.lumiere(ampoule(carrousel, 0.6, centre * CFrame.new(12, 14.5, 6), O.CHAUD), O.CHAUD, 46, 1.2)
 
