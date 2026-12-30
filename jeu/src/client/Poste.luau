@@ -114,6 +114,7 @@ local sortie = Interface.bouton(Interface.gui, "Quitter", false, Poste.quitter, 
 	Size = UDim2.fromOffset(110, 48),
 	Visible = false,
 })
+Poste.sortie = sortie
 Interface.ecouter(function(entree)
 	if entree.KeyCode == Enum.KeyCode.ButtonB and sortie.Visible and not Interface.occupee() then
 		Poste.quitter()

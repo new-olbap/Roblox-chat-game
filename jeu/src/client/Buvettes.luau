@@ -136,8 +136,8 @@ function APPAREILS.Gaufre(place, bouge)
 	end
 end
 
-for i, plat in PLATS do
-	local buvette = decor["Buvette" .. i]
+for i = 1, Buvettes.STANDS do
+	local plat, buvette = PLATS[i], decor["Buvette" .. i]
 	local auvent = Anim.groupe(buvette.Auvent, buvette.Auvent.Pivot.CFrame)
 	local enseigne = Anim.groupe(buvette.Enseigne, buvette.Enseigne.Pivot.CFrame)
 	animer(buvette.Comptoir.Position, function(heure, simple)
@@ -215,7 +215,8 @@ CollectionService:GetInstanceAddedSignal("Gourmandise"):Connect(function(objet)
 end)
 
 -- 3. Commander : une fenêtre par buvette. Avec une gourmandise en main, il faut appuyer deux fois.
-for i, plat in PLATS do
+for i = 1, Buvettes.STANDS do
+	local plat = PLATS[i]
 	local fenetre = Interface.fenetre(plat.nom)
 	local texte = Interface.texte(fenetre.corps, "", { Size = UDim2.new(1, -16, 0, 72), LayoutOrder = 1 })
 	local boutons: { [string]: TextButton } = {}
@@ -420,9 +421,9 @@ local ACTIONS = {
 for rang, action in ACTIONS do -- 95 pixels : les trois tiennent entre le manche et le saut du plus petit téléphone
 	Interface.bouton(rangee, action[1], rang == 1, action[2], { LayoutOrder = rang, Size = UDim2.fromOffset(95, 52), TextSize = 16 })
 end
-for _, attribut in { "BuvettePlat", "Activite" } do
+for _, attribut in { "BuvettePlat", "Activite", "FeuGrille" } do -- FeuGrille : elle est encore au-dessus du feu de camp
 	player:GetAttributeChangedSignal(attribut):Connect(function()
-		rangee.Visible = player:GetAttribute("BuvettePlat") ~= nil and player:GetAttribute("Activite") == nil
+		rangee.Visible = player:GetAttribute("BuvettePlat") ~= nil and player:GetAttribute("Activite") == nil and player:GetAttribute("FeuGrille") == nil
 		if not rangee.Visible then
 			choix.fermer()
 		end

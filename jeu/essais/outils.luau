@@ -41,9 +41,38 @@ function O.monterRoue(sim: any, nom: string, choix: string?)
 	end
 	sim.avancer(0.4)
 end
+-- Une partie déjà commencée : ni tickets de bienvenue ni première partie de tir offerte. Le reste vient de « d ».
+function O.garde(sim: any, id: number, d: any)
+	local garde = { bienvenue = true, tirOffert = true, pieces = 40, tickets = 0, porte = {} } :: any
+	for cle, valeur in d or {} do
+		garde[cle] = valeur
+	end
+	sim.magasin.Joueurs_v1 = sim.magasin.Joueurs_v1 or {}
+	sim.magasin.Joueurs_v1["j_" .. id] = garde
+end
+-- De grandes ailes, comme on en achète dans la boutique de Roblox.
+function O.ailes(sim: any, nom: string): any
+	local ailes
+	sim.serveur.jouer(function(env)
+		ailes = env.Instance.new("Accessory")
+		local poignee, plume, attache, soudure = env.Instance.new("Part"), env.Instance.new("Part"), env.Instance.new("Attachment"), env.Instance.new("Weld")
+		ailes.Name, ailes.AccessoryType, poignee.Name, attache.Name = "Ailes", rbx.Enum.AccessoryType.Back, "Handle", "BodyBackAttachment"
+		poignee.Size, plume.Size = V(0.2, 0.2, 0.2), V(8, 3, 0.2)
+		soudure.Part0, soudure.Part1 = poignee, plume
+		attache.Parent, soudure.Parent, poignee.Parent, plume.Parent = poignee, plume, ailes, ailes
+	end)
+	sim.serveur.parCle["humanoid:" .. nom]:AddAccessory(ailes)
+	return ailes
+end
 -- Un message envoyé au serveur sans passer par l'écran : un joueur sans appareil, ou un tricheur.
 function O.envoyer(sim: any, nom: string, ...: any)
 	sim.serveur.tirer(sim.serveur.jeu.ReplicatedStorage.Reseau.Action, "OnServerEvent", sim.serveur.parCle["joueur:" .. nom], ...)
+end
+-- Tout le monde touche à sa manette : personne ne devient absent au milieu d'un long essai.
+function O.actifs(sim: any)
+	for _, joueur in sim.serveur.jeu:GetService("Players"):GetPlayers() do
+		O.envoyer(sim, joueur.Name, "Actif")
+	end
 end
 -- Le dernier message reçu par ce joueur.
 function O.dernierMessage(sim: any, nom: string): string

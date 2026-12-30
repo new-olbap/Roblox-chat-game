@@ -2,10 +2,15 @@
 local rbx = require("@lune/roblox")
 local O = require("./outils")
 local Tir = require("../src/commun/Tir") :: any
-local DEBUT = (require("../src/commun/Config") :: any).PIECES_DEPART
+local Config = require("../src/commun/Config") :: any
+local DEBUT = Config.PIECES_DEPART
 local tireur = (require("../scenes/tir") :: any).tireur
 local V, V2, Enum = rbx.Vector3.new, rbx.Vector2.new, rbx.Enum
 local Entree, Touche = Enum.UserInputType, Enum.KeyCode
+
+local function tickets(score: number, duel: boolean?): number
+	return Tir.tickets(Config.TIR, score, duel == true)
+end
 
 local essais = {}
 local function essai(nom: string, f: () -> string?)
@@ -29,6 +34,7 @@ local function nouveau(...: string): (any, ...any)
 	local sim, clients = O.nouveau(), {}
 	sim.pas = 1 / 30
 	for i, nom in { ... } do
+		O.garde(sim, 10 + i) -- leur première partie, offerte, est déjà jouée : voir essais/argent.luau
 		clients[i] = sim.arriver(nom, { id = 10 + i })
 	end
 	sim.avancer(0.5)
@@ -90,9 +96,8 @@ essai("règles : vitesse, séries, piège, tickets", function()
 		assert(points == cas[4], `{cas[1]} points en {cas[2]} s, série {cas[3]} : {points} au lieu de {cas[4]}`)
 	end
 	for score = 1, Tir.SCORE_PARFAIT do
-		assert(Tir.tickets(score) >= Tir.tickets(score - 1), "un meilleur score ne donne jamais moins")
+		assert(tickets(score) >= tickets(score - 1), "un meilleur score ne donne jamais moins")
 	end
-	assert(Tir.tickets(0) == 0 and Tir.tickets(1e9) == Tir.TICKETS_MAX)
 	return nil
 end)
 
@@ -128,10 +133,10 @@ essai("cibles : 100 programmes sans doublon, de plus en plus rapides, et des tic
 					score += if serie > 0 then Tir.points(base, j[2], serie) else 0
 				end
 			end
-			totaux[k] += Tir.tickets(score) / 100
+			totaux[k] += tickets(score) / 100
 		end
 	end
-	for k, attendu in { 6, 12, 18, 25 } do
+	for k, attendu in { 9, 12, 16, 20 } do
 		assert(math.abs(totaux[k] - attendu) < 2.5, `joueur {k} : {totaux[k]} tickets, environ {attendu} voulus`)
 	end
 	return string.format("%.0f, %.0f, %.0f et %.0f tickets", table.unpack(totaux))
@@ -192,13 +197,13 @@ essai("partie entière au doigt : 20 pièces une seule fois, score calculé à l
 	assert(juges > 30 and bandeau and #coups == juges and series[1] and series[2] and series[3], "séries x1, x2 et x3")
 	sim.avancer(0.6)
 	assert(#fins == 1 and fins[1][1] == score and fins[1][3] == 0, "le score du serveur est celui calculé à la main")
-	local tickets = O.donner(sim, "Ana", "Tickets")
-	assert(tickets == Tir.tickets(score) and tickets >= 15, "tickets : " .. tickets)
+	local gagnes = O.donner(sim, "Ana", "Tickets")
+	assert(gagnes == tickets(score) and gagnes >= 14, "tickets : " .. gagnes)
 	assert(#fetes == 1 and fetes[1][1] == "Ligne2" and #O.emissions(sim, ana) == 4, "confettis et cloche")
 	assert(not O.fenetre(ana), "la fenêtre attend un instant")
 	sim.avancer(1)
 	local _, textes = O.fenetre(ana)
-	assert(textes and textes["+" .. tickets] and textes[tostring(score)] and textes["Rejouer (20 pièces)"] and textes["Quitter"], "fenêtre de fin")
+	assert(textes and textes["+" .. gagnes] and textes[tostring(score)] and textes["Rejouer (20 pièces)"] and textes["Quitter"], "fenêtre de fin")
 
 	-- Rejouer en double appui : une seule partie payée.
 	local pieces = O.donner(sim, "Ana", "Pieces") -- une minute a pu passer
@@ -212,8 +217,8 @@ essai("partie entière au doigt : 20 pièces une seule fois, score calculé à l
 	assert(O.donner(sim, "Ana", "Pieces") == pieces, "partie pas commencée : pièces rendues")
 	assert((O.corps(sim.serveur, "Ana").Position - avant).Magnitude < 0.01, "il retrouve sa position")
 	sim.partir("Ana")
-	assert(sim.magasin.Joueurs_v1.j_11.records.Tir == score and sim.magasin.Joueurs_v1.j_11.tickets == tickets, "record et tickets gardés")
-	return `{juges} cibles, {score} points, {tickets} tickets`
+	assert(sim.magasin.Joueurs_v1.j_11.records.Tir == score and sim.magasin.Joueurs_v1.j_11.tickets == gagnes, "record et tickets gardés")
+	return `{juges} cibles, {score} points, {gagnes} tickets`
 end)
 
 essai("piège et tir dans le vide : la série casse, jamais sous zéro ; un score de 0 n'est pas félicité", function()
@@ -271,6 +276,7 @@ essai("piège et tir dans le vide : la série casse, jamais sous zéro ; un scor
 	sim.toucher("Ana", O.bouton(ana, "Quitter"))
 
 	-- Zoé, qui n'a encore aucun record, ne tire pas du tout.
+	O.garde(sim, 20)
 	local zoe = sim.arriver("Zoé", { id = 20 })
 	sim.avancer(0.5)
 	local fins, fetes = ecouter(zoe, "TirFin"), ecouter(zoe, "TirFete")
@@ -278,7 +284,7 @@ essai("piège et tir dans le vide : la série casse, jamais sous zéro ; un scor
 	d = depart(sim, 1)
 	jusqua(sim, d + Tir.DUREE + 2)
 	local _, textes = O.fenetre(zoe)
-	assert(textes and textes["0"] and textes["+0"] and #fins == 1 and #fetes == 0 and O.donner(sim, "Zoé", "Tickets") == 0, "0 point, 0 ticket, pas de fête")
+	assert(textes and textes["0"] and textes["+5"] and #fins == 1 and #fetes == 0 and O.donner(sim, "Zoé", "Tickets") == 5, "0 point : les 5 tickets du minimum, pas de fête")
 	for texte in textes do
 		assert(not texte:find("Bien joué") and not texte:find("record !") and not texte:find("gagne"), texte)
 	end
@@ -350,6 +356,7 @@ essai("duel : départ ensemble, mêmes cibles, scores vus par tous, un gagnant ;
 	end)
 	assert(finsAna[1][1] > finsBen[1][1] and finsAna[1][4] == "Tu gagnes le duel !" and finsBen[1][4] == "Ana gagne le duel.")
 	assert(O.carte(clo).StandTir.Ecran.Gui.Texte.Text == "Ana gagne !" and #fetes >= 1)
+	assert(O.donner(sim, "Ben", "Tickets") == tickets(finsBen[1][1], true) and O.donner(sim, "Ana", "Tickets") == tickets(finsAna[1][1], true), "3 tickets de plus en duel, pour les deux")
 	return `{#vues[1]} cibles en 30 s, {finsAna[1][1]} à {finsBen[1][1]}`
 end)
 
@@ -381,7 +388,7 @@ essai("partir quand on veut : bouton, mort, réapparition, déconnexion, avant e
 	sim.serveur.parCle["humanoid:Ana"].Health = 0
 	sim.avancer(0.2)
 	pieces(vraies - 20, "partie commencée")
-	assert(O.donner(sim, "Ana", "Tickets") == Tir.tickets(score) and O.donner(sim, "Ana", "Activite") == nil, "tickets déjà gagnés")
+	assert(O.donner(sim, "Ana", "Tickets") == tickets(score) and O.donner(sim, "Ana", "Activite") == nil, "tickets déjà gagnés")
 	sim.reapparaitre("Ana")
 	verifierRendu(sim, ana, "Ana", 3)
 	assert(O.donner(sim, "Ben", "Activite") == "Tir", "Ben continue")
@@ -394,7 +401,7 @@ essai("partir quand on veut : bouton, mort, réapparition, déconnexion, avant e
 	sim.partir("Ben")
 	sim.avancer(1)
 	local garde = sim.magasin.Joueurs_v1.j_12
-	assert(scoreBen > 60 and garde.tickets == Tir.tickets(scoreBen) and garde.records.Tir == scoreBen, "tickets et record enregistrés au départ")
+	assert(scoreBen > 60 and garde.tickets == tickets(scoreBen) and garde.records.Tir == scoreBen, "tickets et record enregistrés au départ")
 	assert(inviteDe(sim, 2).Enabled and ligneDe(sim.serveur, 2):GetAttribute("Tireur") == nil)
 	jusqua(sim, d + Tir.DUREE + 2)
 	assert(O.carte(sim.serveur).StandTir.Ecran.Gui.Texte.Text ~= "DUEL", "le panneau ne reste pas sur « DUEL »")
@@ -420,8 +427,8 @@ essai("le serveur s'arrête pendant l'attente ou en pleine partie : rien n'est p
 		sim.partir("Ana") -- Roblox ne renvoie les joueurs qu'après
 		sim.avancer(2)
 		local garde = sim.magasin.Joueurs_v1.j_11
-		assert(garde.pieces == (if seconde < 0 then DEBUT else DEBUT - Tir.PRIX), `{seconde} s : {garde.pieces} pièces`)
-		assert(garde.tickets == Tir.tickets(score), `{seconde} s : {garde.tickets} tickets pour {score} points`)
+		assert(garde.pieces == (if seconde < 0 then DEBUT else DEBUT - Config.TIR.prix), `{seconde} s : {garde.pieces} pièces`)
+		assert(garde.tickets == (if seconde < 0 then 0 else tickets(score)), `{seconde} s : {garde.tickets} tickets pour {score} points`)
 	end
 	return nil
 end)
@@ -633,9 +640,7 @@ end)
 
 essai("les autres voient le tir ; un corps devant la caméra s'efface, ses propres ailes aussi ; on peut arriver en pleine partie", function()
 	local sim, ana, ben = nouveau("Ana", "Ben")
-	local ailes = sim.serveur.jeu.ServerStorage.Accessoires.Ailes:Clone()
-	ailes.AccessoryType = rbx.Enum.AccessoryType.Back -- ailes de la boutique de Roblox : jusqu'à 10 studs de large
-	sim.serveur.parCle["humanoid:Ana"]:AddAccessory(ailes)
+	O.ailes(sim, "Ana") -- celles de la boutique de Roblox vont jusqu'à 10 studs de large
 	jouer(sim, "Ana", 2)
 	local l = ligneDe(sim.serveur, 2)
 	O.corps(ben, "Ben").CFrame = l.Vue.CFrame * rbx.CFrame.new(0, 0, -3)

@@ -81,6 +81,8 @@ local function convertir(v: any): any
 	return v
 end
 
+local Ecran = {} :: any -- « Ecran.vue » : filmer.luau y met de quoi numéroter chaque scène 3D posée dans l'interface
+
 -- « ordre » reçoit chaque objet gardé, dans l'ordre de l'arbre.
 local function noeud(objet: any, ordre: { any }): any
 	local classe = lire(objet, "ClassName")
@@ -92,6 +94,7 @@ local function noeud(objet: any, ordre: { any }): any
 	for nom in PROPRIETES[classe]:gmatch("%S+") do
 		p[nom] = convertir(lire(objet, nom))
 	end
+	p.vue = if classe == "ViewportFrame" and Ecran.vue then Ecran.vue(objet) else nil
 	-- L'ancienne propriété Font change FontFace dans Roblox, pas dans Lune.
 	local ancienne = p.FontFace and p.FontFace.famille == "LegacyArial" and lire(objet, "Font")
 	if ancienne then
@@ -115,8 +118,6 @@ local function accrochees(client: any, classe: string): { any }
 	end
 	return t
 end
-
-local Ecran = {}
 
 -- Où est une pièce, une attache ou un modèle ; nil pour le reste
 function Ecran.ou(objet: any): any
@@ -143,7 +144,8 @@ function Ecran.interface(client: any): (any, { any })
 			table.insert(guis, n)
 		end
 	end
-	return { c = "PlayerGui", n = "PlayerGui", p = {}, e = if #guis > 0 then guis else nil }, ordre
+	local tactile = lire(client.jeu:GetService("GuiService"), "TouchControlsEnabled") -- faux : le jeu a caché le manche et le saut
+	return { c = "PlayerGui", n = "PlayerGui", p = { TouchControlsEnabled = tactile }, e = if #guis > 0 then guis else nil }, ordre
 end
 
 -- Les écrans du décor : { gui, piece, face, largeurPx, hauteurPx, arbre }

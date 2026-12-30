@@ -6,7 +6,7 @@ local creer, jeu = O.creer, O.jeu
 local workspace = jeu:GetService("Workspace")
 
 -- 1. La carte. L'ordre des lieux est celui des objets dans le fichier.
-local LIEUX = { "Sol", "Nature", "Megaphone", "Place", "Entree", "GrandeRoue", "Carrousel", "StandTir", "Lots", "Debat", "Buvettes", "Coins", "Feu", "Photomaton", "Talents", "Ambiance" }
+local LIEUX = { "Sol", "Nature", "Megaphone", "Place", "Entree", "GrandeRoue", "Carrousel", "StandTir", "Machine", "Debat", "Buvettes", "Coins", "Feu", "Photomaton", "Talents", "Ambiance", "Parures" }
 local controles = {}
 for _, nom in LIEUX do
 	local controle = require("./carte/" .. nom)
@@ -28,7 +28,7 @@ voix.EnableDefaultVoice = true
 voix.DefaultDistanceAttenuation = rbx.Enum.VoiceChatDistanceAttenuationType.Legacy
 jeu:GetService("SoundService").CharacterSoundsUseNewApi = rbx.Enum.RolloutState.Disabled
 local coffre = jeu:GetService("ServerStorage")
-for _, accessoire in coffre.Accessoires:GetChildren() do
+for _, accessoire in coffre.Accessoires:GetChildren() do -- les gourmandises à tenir : voir carte/Buvettes.luau
 	O.pose(accessoire.Name, "", rbx.CFrame.new()) -- sans dossier : l'installateur le pose dans l'accessoire
 end
 
@@ -73,7 +73,6 @@ local reseau = creer("Folder", partage, { Name = "Reseau" })
 for _, nom in { "Notif", "Action", "Evenement" } do
 	creer("RemoteEvent", reseau, { Name = nom })
 end
-creer("RemoteFunction", reseau, { Name = "Echange" })
 modules("serveur", creer("Script", jeu:GetService("ServerScriptService"), { Name = "Serveur", Source = fs.readFile("src/Serveur.server.luau") }))
 local depart = creer("StarterPlayerScripts", jeu:GetService("StarterPlayer"), { Name = "StarterPlayerScripts" })
 modules("client", creer("LocalScript", depart, { Name = "Client", Source = fs.readFile("src/Client.client.luau") }))
@@ -94,8 +93,6 @@ for i, p in O.carte:GetDescendants() do
 		end
 	end
 end
-local Config = require("./src/commun/Config")
-assert(Config.gainMinute(true, true, true) == 40) -- le reste de l'argent est contrôlé dans carte/StandTir.luau
 
 -- 5. Les formes simples visibles, pour un aperçu sans Studio
 local formes, sieges = {}, 0

@@ -23,7 +23,8 @@ Buvettes.ENTRE_OFFRES = 5 -- s
 Buvettes.REFUS = 2 -- après tant de refus ou de silences de la même personne…
 Buvettes.TREVE = 600 -- … on ne peut plus rien lui proposer pendant tant de secondes
 
--- Une buvette par plat, de Decor/Buvette1 à Buvette4. « cle » : le nom des modèles, avec « Maison » au bout pour la version décorée.
+-- Une buvette pour chacun des premiers plats, de Decor/Buvette1 à Buvette4. « cle » : le nom des modèles, avec « Maison » au bout pour la version décorée.
+Buvettes.STANDS = 4
 Buvettes.PLATS = {
 	{
 		cle = "Barbapapa",
@@ -69,6 +70,7 @@ Buvettes.PLATS = {
 		bravo = "Magnifique ! Fais-la goûter à quelqu'un.",
 		rate = "Pas mal ! Elle est un peu tordue, mais elle est bonne.",
 	},
+	{ cle = "Guimauve", une = "une guimauve grillée", ta = "ta guimauve", sa = "sa guimauve" }, -- pas à vendre : serveur/Feu.luau
 }
 
 -- Le geste en cours, « t » secondes après le début. Rien pendant l'entrée, ni une fois fini.

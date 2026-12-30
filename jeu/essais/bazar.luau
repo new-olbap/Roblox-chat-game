@@ -166,11 +166,6 @@ local function bazar(graine: number, duree: number): string
 			client.jouer(function(env)
 				local reseau = env.game:GetService("ReplicatedStorage").Reseau
 				reseau.Action:FireServer(message, table.unpack(valeurs))
-				if tire(4) == 1 then
-					env.task.spawn(function()
-						reseau.Echange:InvokeServer(valeurs[1])
-					end)
-				end
 			end)
 		end,
 		function(nom, client)
@@ -245,7 +240,7 @@ local function bazar(graine: number, duree: number): string
 				if O.siegeDe(client, nom) then
 					sim.sauter(nom)
 				end
-				local fermer = O.bouton(client, "Fermer")
+				local fermer = O.bouton(client, "Retour") or O.bouton(client, "Fermer") -- une fiche de la boutique ramène à la liste
 				if fermer then
 					sim.toucher(nom, fermer)
 				end

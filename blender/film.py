@@ -16,11 +16,14 @@ Le JSON est dans le repère Roblox. Un cadre = les 12 nombres de CFrame:GetCompo
   neuves    formes simples visibles, sans attribut Modele : créées par les scripts, ou restées de la carte (dalles du
             débat, lignes de tir, arrivée) : forme, neon, couleur ; images = par image : c, s = taille, t = transparence,
             k = couleur
-  copies    modèles Blender : modele, couleur ; images = par image : c = point posé (comme O.pose), e = échelle
+  copies    modèles Blender : modele, couleur ; images = par image : c = point posé (comme O.pose), e = échelle,
+            v = ses pièces visibles, k = la couleur de « Var »
   joueurs   couleur du haut ; images = par image : le cadre de chaque membre R15
   gerbes    particules : quand = secondes après la première image, position, couleur, nombre, vitesse, duree, taille,
             trainee, chute
   surfaces  écrans : cadre et taille de la pièce, face, id ; ids = par image, si l'écran change pendant le film (0 : éteint)
+  vues      les scènes 3D posées dans l'interface (ViewportFrame) : images, cameras (rapport = largeur / hauteur), joueurs et
+            neuves comme ci-dessus, une « image » par scène. Rendues sans fond dans ../jeu/sortie/vues_<nom>/001.png…
 """
 
 import json
@@ -125,14 +128,21 @@ def neuve(g, formes):
 
 def copie(g):
     assert g["modele"] in gabarits, f"copie d'un modèle inconnu : {g['modele']}"
-    objets = poser(g["modele"], I, (g.get("couleur") or "FFFFFF").upper())
+    objets = [(o, o.data.name.split(".")[0].partition("__")[2]) for o in poser(g["modele"], I, (g.get("couleur") or "FFFFFF").upper())]
+    change = len({v.get("k") for v in g["images"].values()}) > 1
+    transparentes = {k for v in g["images"].values() for k, t in v["t"].items() if t}
+    matieres = {o: matiere_propre(o) for o, cle in objets if cle in transparentes or change and cle == "Var"}
 
     def bouger(n):
         v = en(g["images"], n)
-        for o in objets:
-            o.hide_render = not v
+        for o, cle in objets:
+            o.hide_render = not v or cle not in v["v"] and cle not in ("Disque", "Coeur")  # ces deux-là perdent leur nom
             if v:
                 o.matrix_world = CC @ cadre(v["c"]) @ E(v["e"]) @ INV
+                if o in matieres and change and cle == "Var" and v.get("k"):
+                    teindre(matieres[o], v["k"].upper(), False, v["t"].get(cle, 0))
+                elif o in matieres:
+                    matieres[o].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 1 - v["t"].get(cle, 0)
 
     return bouger
 
@@ -263,6 +273,47 @@ def surface(s, dossier):
     return bouger
 
 
+def rendre_vues(vues, dossier, formes):
+    """Les scènes 3D de l'interface : sans décor ni fond, éclairées de face comme par Roblox, pour que ecran.mjs les pose à leur place."""
+    avant = set(decor.objects)
+    acteurs = [neuve(g, formes) for g in vues["neuves"]] + [joueur(j["rang"], j) for j in vues["joueurs"]]
+    scene = S.copy()
+    for c in list(scene.collection.children):
+        scene.collection.children.unlink(c)
+    for o in list(scene.collection.objects):
+        scene.collection.objects.unlink(o)
+    for o in set(decor.objects) - avant:
+        scene.collection.objects.link(o)
+        decor.objects.unlink(o)
+    scene.world = bpy.data.worlds.new("Vues")
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.8, 0.77, 0.86, 1)
+    soleil = bpy.data.objects.new("Face", bpy.data.lights.new("Face", "SUN"))
+    soleil.data.energy = 2.2
+    soleil.data.use_shadow = False
+    soleil.matrix_world = V(CC @ V((0.4, -0.7, 1))).to_track_quat("-Z", "Y").to_matrix().to_4x4()
+    oeil = bpy.data.objects.new("Oeil", bpy.data.cameras.new("Oeil"))
+    for o in (soleil, oeil):
+        scene.collection.objects.link(o)
+    scene.camera = oeil
+    scene.compositing_node_group = None
+    scene.render.film_transparent = True
+    scene.render.resolution_percentage = 100
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.resolution_y = 480
+    scene.cycles.samples = 16
+    for n in range(1, vues["images"] + 1):
+        for bouger in acteurs:
+            bouger(n)
+        vue = vues["cameras"][n - 1]
+        oeil.matrix_world = CC @ cadre(vue["c"])
+        oeil.data.sensor_fit = "VERTICAL"
+        oeil.data.angle = math.radians(vue["f"])
+        scene.render.resolution_x = round(480 * vue["rapport"])
+        scene.render.filepath = f"{dossier}/{n:03d}.png"
+        bpy.ops.render.render(write_still=True, scene=scene.name)
+
+
 def filmer(nom, images, rapide, poses, modeles):
     film = json.load(open(f"{SORTIE}/film_{nom}.json", encoding="utf8"))
     hors = [n for n in images if not 1 <= n <= film["images"]]
@@ -294,6 +345,8 @@ def filmer(nom, images, rapide, poses, modeles):
     S.cycles.samples = 4
     S.cycles.max_bounces = 3
     CAMERA.data.sensor_fit = "VERTICAL"
+    if (film.get("vues") or {}).get("images"):
+        rendre_vues(film["vues"], f"{SORTIE}/vues_{nom}", formes)
     for n in images or range(1, film["images"] + 1):
         for bouger in acteurs:
             bouger(n)

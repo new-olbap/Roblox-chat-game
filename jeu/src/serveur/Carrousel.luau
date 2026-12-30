@@ -2,6 +2,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Commun.Config)
 local Regles = require(ReplicatedStorage.Commun.Carrousel)
 local Noyau = require(script.Parent.Noyau)
 local Poses = require(script.Parent.Poses)
@@ -143,8 +144,8 @@ Noyau.ecouter("CarrouselAnneau", function(player, t)
 	for gagnant, c in if ensemble >= Regles.ENSEMBLE then carnets else {} do
 		if c.bons > 0 and not payes[gagnant] then
 			payes[gagnant] = true
-			Noyau.gagner(gagnant, 0, Regles.TICKETS)
-			Noyau.notifier(gagnant, `Gagné ensemble ! +{Regles.TICKETS} tickets`)
+			local tickets = Noyau.gagnerDuJour(gagnant, "Carrousel", Config.CARROUSEL.tickets, Config.CARROUSEL.parJour)
+			Noyau.notifier(gagnant, if tickets > 0 then `Gagné ensemble ! +{tickets} tickets` else "Gagné ensemble ! Tu as déjà tous tes tickets du jour ici.")
 		end
 	end
 end)

@@ -14,7 +14,7 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	import.Parent = ws
 	for nom, b in boites do
 		local p = rbx.Instance.new("MeshPart")
-		p.Name, p.Anchored = nom, true
+		p.Name, p.Anchored = nom .. (if ech < 1 then "_Node" else ""), true -- l'import de Studio ajoute parfois un bout au nom
 		p.Size = V(b[2][1] - b[1][1], b[2][2] - b[1][2], b[2][3] - b[1][3]) * ech
 		p.CFrame = tour * CFrame.new(V(b[1][1] + b[2][1], b[1][2] + b[2][2], b[1][3] + b[2][3]) / 2 * ech)
 		p.Parent = import
@@ -41,6 +41,11 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	double:Destroy()
 	local total = lancer(module.Source, env)()
 	assert(fs.readFile("../README.md"):find(`Terminé : {total} pièces posées`, 1, true), `README.md doit annoncer « Terminé : {total} pièces posées »`)
+	local morceaux = 0
+	for _ in boites do
+		morceaux += 1
+	end
+	assert(fs.readFile("../README.md"):find(`Il y a {morceaux} morceaux`, 1, true), `README.md doit annoncer « Il y a {morceaux} morceaux »`)
 	-- Chaque pièce posée doit être là où Blender la place.
 	local attendu = {}
 	for _, pose in poses.poses do
@@ -78,7 +83,9 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 	end
 	assert(pire < 0.05, "pièce mal placée de " .. pire)
 	assert(ws.Carte.StandTir.Lignes.Ligne1.Cibles.Cible1.Disque and ws.Carte.Attractions.GrandeRoue.Cabines.Cabine1.Pivot)
-	for _, acc in jeu:GetService("ServerStorage").Accessoires:GetChildren() do assert(#acc:GetChildren() >= 3 or acc.Name == "Halo") end
+	for _, acc in jeu:GetService("ServerStorage").Accessoires:GetChildren() do assert(#acc:GetChildren() >= 3) end
+	local guimauve = jeu:GetService("ServerStorage").Accessoires.Guimauve
+	assert(guimauve:FindFirstChild("Guimauve__Var") and guimauve:FindFirstChild("Guimauve__BraiseN"), "serveur/Feu.luau ne retrouve pas la guimauve")
 	fs.writeFile("sortie/FeteForaine_modeles.rbxl", rbx.serializePlace(jeu)) -- pour tester_jeu.luau
 	print(`échelle {ech} : {total} pièces, écart max {string.format("%.4f", pire)}, formes simples encore visibles : {restes}`)
 end

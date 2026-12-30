@@ -283,12 +283,14 @@ end)
 essai("annonces : 20 secondes avant et au début, jamais pendant une activité ou un manège", function()
 	local sim = O.nouveau()
 	sim.pas = 1 / 30
+	local debut = prochain(sim)
+	sim.heure = debut - 60 -- avant leur arrivée : sauter dix minutes ensuite les rendrait absents, et Ben perdrait sa place
 	local ana, ben, clo = sim.arriver("Ana"), sim.arriver("Ben"), sim.arriver("Clo")
 	O.monterRoue(sim, "Ben")
 	local fiche = sim.serveur.parCle["joueur:Clo"]
 	fiche:SetAttribute("Activite", "Essai")
 	sim.avancer(6) -- les messages de la roue s'effacent
-	local debut = prochain(sim)
+	assert(sim.heure < debut - 20.5)
 	sim.heure = debut - 20.5
 	sim.avancer(0.4)
 	assert(message(ana) == nil, "pas trop tôt")

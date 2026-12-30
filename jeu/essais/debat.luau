@@ -246,6 +246,16 @@ essai("on compte ceux qui ont voté les deux fois : pas qui part, meurt, s'assoi
 	return nil
 end)
 
+essai("on vote debout sur la dalle : un super saut compte encore, voler plus haut non", function()
+	local sim, debat = foire({ "Ben" })
+	for _, cas in { { 3, "A" }, { 15, "A" }, { 20 }, { 40 } } do
+		O.corps(sim.serveur, "Ben").CFrame = CFrame.new(debat.DalleA.Position + V(0, cas[1], 0))
+		sim.avancer(0.6)
+		egal(O.donner(sim, "Ben", "DebatCamp"), cas[2])
+	end
+	return nil
+end)
+
 essai("tout seul : « appelle quelqu'un ! », et la question reste jusqu'à ce qu'on soit deux", function()
 	local sim, debat = foire({ "Ben", "Clo" })
 	local ana = sim.arriver("Ana")
@@ -442,7 +452,9 @@ essai("un débat commence : les promeneurs sont prévenus dès l'arrivée dans l
 		end
 		assert(prevenu == (nom == "Ana"), `{nom} : {if prevenu then "prévenu" else "pas prévenu"}`)
 	end
-	egal(#sim.messages, 0) -- le serveur n'annonce rien à toute la carte
+	for _, m in sim.messages do
+		assert(not m.texte:match("débat"), "le serveur n'annonce rien à toute la carte") -- les tickets de bienvenue, si
+	end
 	return nil
 end)
 

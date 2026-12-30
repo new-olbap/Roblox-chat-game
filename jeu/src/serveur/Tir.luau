@@ -3,11 +3,13 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Commun.Config)
 local Tir = require(ReplicatedStorage.Commun.Tir)
 local Noyau = require(script.Parent.Noyau)
 local Poses = require(script.Parent.Poses)
 local stand = Workspace.Carte.StandTir
 
+local PRIX = Config.TIR.prix
 local ANNONCE = 0.4 -- s : une cible est annoncée avant de se lever, le temps que le message arrive partout
 local CADENCE = 0.2 -- s entre deux tirs
 local REACTION = 0.1 -- s : personne ne tire plus vite que ça après un lever
@@ -27,6 +29,7 @@ type Ligne = {
 	serie: number,
 	dernier: number, -- l'heure de son dernier tir
 	touchees: { [Tir.Lever]: boolean },
+	offerte: boolean?, -- rien payé : la première partie d'un compte
 	relacher: (() -> ())?,
 }
 local parJoueur: { [Player]: Ligne } = {}
@@ -46,10 +49,22 @@ local REPOS = panneau.Text
 local function afficher(l: Ligne)
 	local gui, joueur = l.modele.Ecran.Gui, l.joueur
 	gui.Nom.Text = if joueur then joueur.DisplayName else "Place libre"
-	gui.Score.Text = if joueur then `{l.score} pts` else `{Tir.PRIX} pièces`
+	gui.Score.Text = if joueur then `{l.score} pts` else `{PRIX} pièces`
 	gui.Serie.Text = if joueur then `x{Tir.multiplicateur(l.serie)}` else ""
 	l.modele:SetAttribute("Score", l.score)
 	l.modele:SetAttribute("Serie", l.serie)
+end
+
+-- La toute première partie d'un compte est offerte.
+local function payer(l: Ligne): boolean
+	local d = l.donnees
+	l.offerte = d ~= nil and not d.tirOffert
+	if d and l.offerte then
+		d.tirOffert = true
+		Noyau.publier(l.joueur :: Player)
+		return true
+	end
+	return Noyau.payer(l.joueur :: Player, PRIX)
 end
 
 local function mot(tickets: number): string
@@ -57,8 +72,8 @@ local function mot(tickets: number): string
 end
 
 -- Donne les tickets du score et garde le record. Vaut aussi pour une partie coupée au milieu.
-local function encaisser(l: Ligne): number
-	local d, tickets = l.donnees :: Noyau.Donnees, Tir.tickets(l.score)
+local function encaisser(l: Ligne, duel: boolean): number
+	local d, tickets = l.donnees :: Noyau.Donnees, Tir.tickets(Config.TIR, l.score, duel)
 	d.tickets += tickets
 	d.records.Tir = math.max(d.records.Tir or 0, l.score)
 	Noyau.publier(l.joueur :: Player)
@@ -87,7 +102,7 @@ local function terminer(m: Manche, duel: boolean)
 	for _, l in m.lignes do
 		local joueur, poste = l.joueur :: Player, l.poste :: Noyau.Poste
 		local ancien = (l.donnees :: Noyau.Donnees).records.Tir or 0
-		local tickets = encaisser(l)
+		local tickets = encaisser(l, duel)
 		local gagne = table.find(gagnants, l) ~= nil
 		l.etat = "finie"
 		local duelFini = if gagne and seul
@@ -158,11 +173,16 @@ end
 local function sortir(l: Ligne)
 	local joueur, m = l.joueur :: Player, l.manche
 	if l.etat == "attente" then
-		(l.donnees :: Noyau.Donnees).pieces += Tir.PRIX
+		local d = l.donnees :: Noyau.Donnees
+		if l.offerte then
+			d.tirOffert = nil
+		else
+			d.pieces += PRIX
+		end
 		Noyau.publier(joueur)
-		Noyau.notifier(joueur, `Partie annulée : tes {Tir.PRIX} pièces sont rendues.`)
+		Noyau.notifier(joueur, if l.offerte then "Partie annulée : ta partie offerte t'attend." else `Partie annulée : tes {PRIX} pièces sont rendues.`)
 	elseif l.etat == "jeu" then
-		Noyau.notifier(joueur, `Partie arrêtée : {mot(encaisser(l))}.`)
+		Noyau.notifier(joueur, `Partie arrêtée : {mot(encaisser(l, false))}.`)
 	end
 	local rang = m and table.find(m.lignes, l)
 	if m and rang then
@@ -185,7 +205,7 @@ end
 for _, modele in stand.Lignes:GetChildren() do
 	local sol = modele.Sol :: BasePart
 	local invite = sol:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
-	invite.ActionText = `Jouer ({Tir.PRIX} pièces)` -- la carte a gardé le prix du jour où elle a été fabriquée
+	invite.ActionText = `Jouer ({PRIX} pièces)` -- la carte a gardé le prix du jour où elle a été fabriquée
 	local l: Ligne = { modele = modele, invite = invite, etat = "libre", score = 0, serie = 0, dernier = 0, touchees = {} }
 	invite.Triggered:Connect(function(player)
 		if l.joueur then
@@ -203,7 +223,7 @@ for _, modele in stand.Lignes:GetChildren() do
 			return
 		end
 		parJoueur[player], l.poste, l.donnees = l, poste, Noyau.donnees[player]
-		if not Noyau.payer(player, Tir.PRIX) then
+		if not payer(l) then
 			poste.quitter()
 			return
 		end
@@ -229,7 +249,7 @@ end)
 
 Noyau.ecouter("TirRejouer", function(player)
 	local l = parJoueur[player]
-	if l and l.etat == "finie" and Noyau.payer(player, Tir.PRIX) then
+	if l and l.etat == "finie" and payer(l) then
 		entrer(l) -- l'état change tout de suite : un deuxième appui ne paie pas
 	end
 end)

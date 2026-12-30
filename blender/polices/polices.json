@@ -1,4 +1,14 @@
 {
 	"FredokaOne": { "400": "FredokaOne-400.ttf" },
-	"Nunito": { "800": "Nunito-800.ttf" }
+	"Nunito": { "800": "Nunito-800.ttf" },
+	"SourceSansPro": { "600": "SourceSansPro-600.ttf" },
+	"Montserrat": { "600": "Montserrat-600.ttf" },
+	"DenkOne": { "400": "DenkOne-400.ttf" },
+	"ComicNeueAngular": { "700": "ComicNeueAngular-700.ttf" },
+	"rbxassetid://12187365104": { "400": "Blaka-400.ttf" },
+	"PressStart2P": { "400": "PressStart2P-400.ttf" },
+	"Merriweather": { "400": "Merriweather-400.ttf" },
+	"Sarpanch": { "700": "Sarpanch-700.ttf" },
+	"GrenzeGotisch": { "600": "GrenzeGotisch-600.ttf" },
+	"Kalam": { "700": "Kalam-700.ttf" }
 }

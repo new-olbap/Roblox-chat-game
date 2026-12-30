@@ -8,9 +8,11 @@ local COULEURS = {
 	Chaud = "FFD29A", Fenetre = "C79A66", Fil = "B5487F", Herbe = "2B8A68", HerbeC = "329872",
 	Allee = "DDD2F7", Bord = "9C8BD0", Pave = "CBBCEE", Feuille = "35A877", Feuille2 = "4CC389", Feuille3 = "2A8F6B", Buche = "8A5230",
 	Terre = "B8937A", Pierre = "8F86B5", Braise = "FF7A2F", Rideau = "C22765", Rideau2 = "9C1C54", Planche = "C98A55", Rayure = "F3E6CF",
+	Argent = "C9CEDF", Rouge = "E0344B", Vitre = "DDEBFF", Lune = "9CC4FF", Givre = "E6F0FF",
+	PastelRose = "FFB3D1", PastelJaune = "FFE3A3", PastelVert = "B8F0C8", PastelBleu = "A8D8FF", PastelLilas = "D9C2FF",
 }
 local GARDER = { Centre = true, Pivot = true, Vue = true, Siege = true }
-local VISIBLES = { DalleA = true, DalleB = true, Arrivee = true, Sol = true, Ecran = true }
+local VISIBLES = { DalleA = true, DalleB = true, Arrivee = true, Sol = true, Ecran = true, Cable = true }
 
 -- « Parent = nil » et pas Destroy : Ctrl+Z dans Studio sait le défaire.
 return function()
@@ -93,6 +95,7 @@ return function()
 		local loin = copie.Name:match("^Immeuble") or copie.Name:match("^Cloture")
 		copie.CastShadow = not (neon or bouge or loin) and math.max(t.X, t.Y, t.Z) >= 5 and math.min(t.X, t.Y, t.Z) > 1
 		copie.Color = Color3.fromHex(if base == "Var" then couleur else COULEURS[base])
+		copie.Transparency = if base == "Vitre" then 0.86 else 0
 		copie.Material = if neon then Enum.Material.Neon else Enum.Material.SmoothPlastic
 		copie.Size = t
 		copie.CFrame = cf * CFrame.new(gabarit.position * ech) * gabarit.rotation
@@ -134,7 +137,7 @@ return function()
 		end
 	end
 
-	-- 5. Accessoires à porter.
+	-- 5. Les gourmandises à tenir.
 	for _, accessoire in game:GetService("ServerStorage").Accessoires:GetChildren() do
 		local poignee = accessoire.Handle
 		for _, enfant in accessoire:GetChildren() do
@@ -149,6 +152,7 @@ return function()
 		end
 		for _, gabarit in gabarits[accessoire.Name] do
 			local copie = copier(gabarit, poignee.CFrame, "FFFFFF", 1, accessoire)
+			copie.Name = `{accessoire.Name}__{gabarit.cle}` -- serveur/Feu.luau les cherche par leur nom : sans ce que l'import a pu y ajouter
 			copie.Anchored = false
 			copie.Massless = true
 			local soudure = Instance.new("Weld")

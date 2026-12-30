@@ -363,6 +363,44 @@ def spectacle():
     return bords(x, 0.01, 1.6)
 
 
+# Scène de talents : huit mesures à quatre temps, vives, qui tournent sans fin. La mélodie laisse des trous : on peut chanter par-dessus.
+GRILLE_TALENTS = "F Dm Bb C7 F Am Bb C7".split()
+MELODIE_TALENTS = """C5:.5 F5:.5 A5:1 G5:.5 F5:.5 D5:1 | -:1.5 F5:.5 A5:.5 C6:.5 A5:1 | D5:.5 F5:.5 Bb5:1 A5:.5 F5:.5 D5:1 | -:1.5 E5:.5 G5:.5 Bb5:.5 G5:1 |
+    C5:.5 F5:.5 A5:1 C6:.5 A5:.5 F5:1 | -:1.5 E5:.5 A5:.5 C6:.5 E5:1 | D5:.5 F5:.5 D6:1 C6:.5 Bb5:.5 A5:1 | G5:1 Bb5:.5 A5:.5 G5:.5 E5:.5 -:1"""
+
+
+def talents():
+    noire = 0.48
+    n = round(4 * noire * len(GRILLE_TALENTS) * F)
+    pistes = {nom: Piste(n / F + 2) for nom in ("marimba", "harpe", "basse", "nappe", "peaux", "mains", "grelots")}
+    for t, note, _ in lire(MELODIE_TALENTS):
+        pistes["marimba"].poser(marimba(hz(note)), t * noire, 1 + 0.12 * (t % 2 == 0), 0.15)
+    for m, nom in enumerate(GRILLE_TALENTS):
+        grave, legeres, tenues = ACCORDS[nom]
+        for note, place in zip(tenues.split(), (-0.5, 0.4, -0.2, 0.5)):
+            pistes["nappe"].poser(nappe(hz(note), 4 * noire - 0.3), 4 * m * noire, 1, place)
+        for t in range(4):
+            quand = (4 * m + t) * noire
+            pistes["peaux"].poser(timbale(hz("F2"), 0.22), quand, 1 if t % 2 == 0 else 0.55)
+            pistes["basse"].poser(basse(hz(grave) * (2 if t == 3 else 1), noire * 0.45), quand + (noire / 2 if t % 2 else 0))
+            for i, note in enumerate(legeres.split()):  # les accords tombent entre les temps : c'est ce qui donne envie de bouger
+                pistes["harpe"].poser(harpe(hz(note), 0.4), quand + noire / 2 + 0.006 * i, 1, -0.35)
+            if t % 2:  # on tape dans ses mains : trois claquements presque ensemble
+                for i, retard in enumerate((0, 0.011, 0.019)):
+                    clac = bruit(0.16, 700, 3800) * np.exp(-temps(0.16) / 0.022)[:, None]
+                    pistes["mains"].poser(bords(clac, 0.001, 0.05), quand + retard, 1, 0.3 * i - 0.3)
+            for k in (0, 0.5):
+                grelot = bruit(0.09, 3500, 6500) * np.exp(-temps(0.09) / 0.02)[:, None]
+                pistes["grelots"].poser(bords(grelot, 0.004, 0.03), quand + k * noire, 0.6 + 0.8 * k, 0.5)
+    niveaux = {"marimba": -19, "harpe": -26, "basse": -23, "nappe": -33, "peaux": -24, "mains": -28, "grelots": -36}
+    x, reponse = np.zeros((n, 2)), salle(0.9)
+    for nom, piste in pistes.items():
+        boucle = piste.x[:n].copy()
+        boucle[: len(piste.x) - n] += piste.x[n:]  # ce qui dépasse la fin se pose sur le début
+        x += resonner(doser(boucle, niveaux[nom]), reponse, 0.06 if nom in ("basse", "peaux") else 0.2, boucle=True)
+    return x
+
+
 # 4. Sons courts
 def timbale(f, duree):
     return frapper(f, duree, ((1, 1, 0.4), (1.5, 0.5, 0.22), (1.98, 0.3, 0.16), (2.44, 0.16, 0.1), (3.9, 0.1, 0.03)), attaque=0.004)
@@ -536,6 +574,35 @@ def pouf():
     return bords(0.6 * air, 0.012, 0.1) + 0.6 * cote(tourner(glisse(260, 110, 0.4, 0.05)) * np.exp(-t / 0.07))
 
 
+def crepitement():
+    """Le feu de camp : un souffle grave qui enfle et retombe, des petits « tic », et de temps en temps une bûche qui claque. 8 s en boucle."""
+    duree, n, reprise = 8, 8 * F, F
+    souffle = filtrer(bruit(duree + 1, 90, 480), 60)
+    entre = np.sin(np.pi / 2 * np.arange(reprise) / reprise)[:, None]
+    souffle[:reprise] = souffle[:reprise] * entre + souffle[n:] * entre[::-1]  # la fin glisse dans le début
+    t = temps(duree)
+    enfle = 1 + 0.25 * np.sin(TAU * t / 4 + 1) + 0.2 * np.sin(TAU * 3 * t / 8)  # des vagues qui tombent juste sur 8 s
+    p = Piste(duree + 1)
+    for quand in np.sort(alea.uniform(0, duree, 58)):
+        s = alea.uniform(0.004, 0.014)
+        tic = bruit(0.08, alea.uniform(700, 1600), alea.uniform(2600, 5200)) * np.exp(-temps(0.08) / s)[:, None]
+        p.poser(bords(tic, 0.0008, 0.02), quand, 0.12 + 0.6 * alea.random() ** 3, alea.uniform(-0.6, 0.6))
+    for quand in (1.3, 3.9, 6.4):
+        p.poser(frapper(alea.uniform(330, 470), 0.14, ((1, 1, 0.02), (2.7, 0.5, 0.012), (5.1, 0.25, 0.006))), quand, 0.4, alea.uniform(-0.4, 0.4))
+    x = p.x[:n] + 0.08 * souffle[:n] * enfle[:, None]
+    x[: len(p.x) - n] += p.x[n:]
+    return resonner(filtrer(x, 0, 7000), salle(0.25, 3500), 0.12, boucle=True)
+
+
+def declic():
+    """L'appareil photo : le volet s'ouvre, puis se ferme, et une petite note sourit."""
+    def volet(grave):
+        t = temps(0.12)
+        lame = bruit(0.12, 700, 3600) * np.exp(-t / 0.016)[:, None]
+        return bords(0.5 * lame + cote(tourner(glisse(grave, 0.7 * grave, 0.12, 0.03)) * np.exp(-t / 0.035)), 0.003, 0.03)
+    return poser(0.5, (0, volet(620), 1, -0.15), (0.09, volet(470), 0.9, 0.15), (0.1, boite(hz("C6"), 0.4), 0.3, 0))
+
+
 # Dans l'ordre de src/commun/Sons.luau, qui est aussi celui de l'aperçu
 TOUS = {
     "message": message, "bouton": bouton, "refus": refus, "rebours": rebours, "depart": depart, "gagne": gagne,
@@ -543,9 +610,11 @@ TOUS = {
     "feuArtifice": feu_artifice, "anneau": anneau, "fanfare": fanfare,
     "applaudir": applaudir, "rire": rire, "confettis": confettis, "vote": vote,
     "plop": plop, "croquer": croquer, "trinquer": trinquer, "pouf": pouf,
-    "musique": musique, "spectacle": spectacle,
+    "crepitement": crepitement, "declic": declic,
+    "musique": musique, "spectacle": spectacle, "talents": talents,
 }
-MUSIQUES = ("musique", "spectacle")
+MUSIQUES = ("musique", "spectacle", "talents")
+BOUCLES = ("musique", "talents", "crepitement")
 
 
 # 5. Fabrication et contrôle
@@ -568,6 +637,9 @@ def finir(nom, x):
     """Même force pour tous, aucune crête, aucun clic, rien de piquant."""
     if nom in MUSIQUES:
         return doser(x, -16)
+    if nom in BOUCLES:  # pas d'entrée en douceur : on entendrait un creux à chaque reprise
+        x = doser(x, -17, 0.2)
+        return x * min(1, 0.75 / np.abs(x).max())
     # Une pointe de petite salle pour que tous semblent venir du même endroit ; à peine pour « bouton », qui doit rester sec.
     x = resonner(filtrer(x, 40, 9000), salle(0.3, 4000), 0.04 if nom == "bouton" else 0.12)
     x = doser(bords(x, 0.0015, 0.04), -17, 0.2)
@@ -591,17 +663,18 @@ def controler(nom, x):
     retard = np.argmax(np.abs(y).max(1) > crete / 100) / F
     spectre = np.sum(np.abs(np.fft.rfft(y, axis=0)) ** 2, axis=1)
     aigu = decibels(spectre[np.fft.rfftfreq(len(y), 1 / F) > 8000].sum() / spectre.sum())
-    clic = couture(y) - couture(x) if nom == "musique" else decibels(max(np.abs(y[0]).max(), np.abs(y[-1]).max()) ** 2)
-    duree = {"musique": 60 <= secondes <= 90 and len(y) == len(x), "spectacle": len(y) == 30 * F}.get(nom, 0.1 <= secondes <= 1.2)
+    clic = couture(y) - couture(x) if nom in BOUCLES else decibels(max(np.abs(y[0]).max(), np.abs(y[-1]).max()) ** 2)
+    duree = {"musique": 60 <= secondes <= 90 and len(y) == len(x), "spectacle": len(y) == 30 * F, "crepitement": len(y) == len(x),
+             "talents": 8 <= secondes <= 16 and len(y) == len(x)}.get(nom, 0.1 <= secondes <= 1.2)
     refus = [quoi for quoi, bon in {
         "durée": duree,
         "crête au-dessus de -1 dB": crete <= 10 ** (-1 / 20),
         "force différente des autres": abs(force - (-16 if nom in MUSIQUES else -17)) < 1.6,
         "silence au début": retard < 0.02 or nom in MUSIQUES,
-        "clic": clic < (1.5 if nom == "musique" else -34),
+        "clic": clic < (1.5 if nom in BOUCLES else -34),
         "décalage continu": np.abs(y.mean(0)).max() < 0.001,
         "trop d'aigu": aigu < -20,
-        "trop lourd": poids <= (1536 if nom in MUSIQUES else 40),
+        "trop lourd": poids <= (1536 if nom in MUSIQUES else 160 if nom in BOUCLES else 40),
     }.items() if not bon]
     print(f"{nom:12s}{secondes:7.2f} s  crête {decibels(crete**2):5.1f}  force {force:5.1f}  début {1000 * retard:4.1f} ms"
           f"  aigu {aigu:6.1f}  clic {clic:6.1f}  {poids:6.1f} Ko  {'REFUSÉ : ' + ', '.join(refus) if refus else 'bon'}")
@@ -609,7 +682,7 @@ def controler(nom, x):
 
 
 def apercu():
-    """Tous les sons courts, un blanc entre eux, puis 25 s de musique et le spectacle."""
+    """Tous les sons courts, un blanc entre eux, puis 25 s de musique, le spectacle et la boucle des talents."""
     fichier = ICI.parent.parent / "apercus" / "sons.mp3"
     morceaux, instant = [], 0
     for nom in TOUS:

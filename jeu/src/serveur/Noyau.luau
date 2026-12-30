@@ -4,13 +4,20 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Commun.Config)
+local Lots = require(ReplicatedStorage.Commun.Lots)
 local Reseau = ReplicatedStorage.Reseau
 
 export type Donnees = {
 	pieces: number,
 	tickets: number,
-	lots: { [string]: boolean },
-	porte: string,
+	lots: { [string]: string }, -- « jeu » : gagné à la machine ; « robux » : acheté, ou reçu à la place d'un lot acheté. Un double rend des tickets seulement dans le premier cas
+	porte: { [string]: string }, -- le titre, la traînée et l'aura portés, par sorte ; vide : rangé
+	attente: string?, -- lot tiré et payé, boule pas encore ouverte
+	eclipse: number?, -- dernière fois que ce joueur a lancé l'Éclipse
+	choix: { [string]: string }?, -- modèles choisis dans la boutique, avant de payer
+	actif: number, -- minutes de jeu sans être absent, toutes visites comprises
+	bienvenue: boolean?, -- tickets de bienvenue déjà donnés
+	tirOffert: boolean?, -- première partie de tir déjà jouée
 	recus: { string },
 	records: { [string]: number },
 	reglages: { [string]: boolean }, -- vide tant que le joueur n'a rien choisi
@@ -106,8 +113,17 @@ end
 
 -- 3. Argent
 function Noyau.possede(player: Player, cle: string): boolean
+	if cle == "Fly" and Noyau.possede(player, "VIP") then
+		return true -- le VIP contient le Fly
+	end
 	local d = Noyau.donnees[player]
-	return (d ~= nil and d.lots[cle] == true) or player:GetAttribute("Pass_" .. cle) == true
+	return (d ~= nil and d.lots[cle] ~= nil) or player:GetAttribute("Pass_" .. cle) == true
+end
+
+-- Vitesse et super saut : à tout le monde, après assez de minutes de jeu actif. Chacun peut les couper dans les réglages.
+function Noyau.avantage(player: Player, reglage: "SansVitesse" | "SansSaut"): boolean
+	local d = Noyau.donnees[player]
+	return d ~= nil and d.actif >= Config.MINUTES_AVANTAGES and not d.reglages[reglage]
 end
 
 -- À quelle vitesse ce joueur marche. Occupé, il ne marche pas : ancré, son corps courrait sur place.
@@ -115,7 +131,7 @@ function Noyau.vitesse(player: Player): number
 	if player:GetAttribute("Activite") then
 		return 0
 	end
-	return if Noyau.possede(player, "Vitesse") then Config.VITESSE.rapide else Config.VITESSE.normale
+	return if Noyau.avantage(player, "SansVitesse") then Config.VITESSE.rapide else Config.VITESSE.normale
 end
 
 function Noyau.publier(player: Player)
@@ -125,14 +141,16 @@ function Noyau.publier(player: Player)
 	end
 	player:SetAttribute("Pieces", d.pieces)
 	player:SetAttribute("Tickets", d.tickets)
-	player:SetAttribute("Porte", d.porte)
+	player:SetAttribute("Actif", math.min(d.actif, Config.MINUTES_AVANTAGES))
+	player:SetAttribute("TirOffert", d.tirOffert ~= true)
+	for sorte, lot in d.porte do
+		player:SetAttribute(sorte, lot) -- « Titre », « Trainee », « Aura » : chaque appareil les dessine
+	end
 	for cle, valeur in d.reglages do
 		player:SetAttribute(cle, valeur)
 	end
-	for _, lot in Config.LOTS do
-		if lot.genre ~= "pieces" then
-			player:SetAttribute("Lot_" .. lot.cle, Noyau.possede(player, lot.cle))
-		end
+	for _, lot in Lots.TOUS do
+		player:SetAttribute(Lots.attribut(lot), Noyau.possede(player, lot))
 	end
 end
 

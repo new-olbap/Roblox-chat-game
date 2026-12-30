@@ -413,16 +413,20 @@ function Interface.fenetre(titre: string, fermee: (() -> ())?, sortie: (() -> ()
 		end
 	end
 	if not sortie then
-		local croix = Interface.bouton(cadre, "Fermer", false, fenetre.fermer, {
+		Interface.bouton(cadre, "Fermer", false, fenetre.fermer, {
 			AnchorPoint = Vector2.new(1, 0),
 			Position = UDim2.new(1, -12, 0, 8),
 			Size = UDim2.fromOffset(96, 48),
 			SelectionOrder = 2,
 		})
-		cadre:GetPropertyChangedSignal("Visible"):Connect(function()
-			croix.Modal = cadre.Visible -- à la première personne, Roblox retient la souris au milieu de l'écran : « Modal » la libère
-		end)
 	end
+	cadre:GetPropertyChangedSignal("Visible"):Connect(function()
+		for _, objet in cadre:GetDescendants() do
+			if objet:IsA("TextButton") then
+				objet.Modal = cadre.Visible -- à la première personne, Roblox retient la souris au milieu de l'écran : « Modal » la libère
+			end
+		end
+	end)
 	return fenetre
 end
 

@@ -105,8 +105,8 @@ end
 for _, coin in Workspace.Carte.Coins:GetChildren() do
 	animer(coin)
 end
-for _, objet in Workspace.Carte.Coins:GetDescendants() do
-	if objet:IsA("Seat") then
+for _, objet in Workspace.Carte:GetDescendants() do -- il y en a aussi autour de la machine à pince
+	if objet:IsA("Seat") and objet.Parent.Name:match("^Coussin") then
 		suivreCoussin(objet)
 	end
 end

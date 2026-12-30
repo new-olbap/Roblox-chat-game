@@ -16,7 +16,7 @@ De la plus utile à la moins utile. C'est un avis, pas une mesure : le vrai test
 - **Réputation** : un commentaire donne +25, +100 ou +500. Plus il en donne, plus il coûte de pièces.
 - **Skins** : enregistrer ses tenues et en changer en jeu.
 - **Anti-troll** : bouton signaler sur les bios, les commentaires et les pancartes. Tous ces textes passent par le filtre de Roblox.
-- **Game Pass** : Vitesse, Super saut, Pièces x2, VIP et les deux packs de pièces sont prêts ; il reste à les créer chez Roblox et à coller leurs numéros dans `Config`. À faire : Commandes amusantes, Monture, Pancarte, Danses, Effets, Soutien.
+- **Boutique** : Fly, VIP, titres, traînées et auras sont prêts ; il reste à les créer chez Roblox et à coller leurs numéros dans `Config` (voir le README). À construire : Chapeau de magicien, Commandes amusantes, Monture, Pancarte, Danses, Soutien.
 - **Plus tard** : autos tamponneuses, maison hantée, montagnes russes. Leur place est gardée sur la carte.
 
 À respecter : dessin original, pas de réseaux sociaux affichés, pas de rencontre amoureuse, et la boutique ne s'ouvre jamais toute seule.

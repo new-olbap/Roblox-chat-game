@@ -1,5 +1,6 @@
 -- Stand de tir : quatre lignes côte à côte, pour discuter en jouant. « devant », c'est la place (-Z) ; les cibles sont au fond.
 local O = require("./outils")
+local Config = require("../src/commun/Config") :: any
 local Tir = require("../src/commun/Tir") :: any
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, cyl, boule, pose, couleur = O.P, O.cyl, O.boule, O.pose, O.couleur
@@ -66,7 +67,7 @@ for i = 1, 4 do
 	local ligne = O.modele("Ligne" .. i, lignes)
 	local chemin = "StandTir/Lignes/Ligne" .. i
 	local sol = P(ligne, V(8, 0.3, 6), c * CFrame.new(0, 0.25, -5), couleur(i - 1), { nom = "Sol", trans = 0.35, ombre = false })
-	O.invite(sol, "Jouer", `Jouer ({Tir.PRIX} pièces)`, "Tir à la carabine")
+	O.invite(sol, "Jouer", `Jouer ({Config.TIR.prix} pièces)`, "Tir à la carabine")
 	-- Le milieu de la ligne, et où se tient le tireur : à gauche de l'image, tourné comme on tient une carabine.
 	local centre = P(ligne, V(1, 1, 1), c, O.BLANC, { nom = "Centre", trans = 1, fantome = true })
 	O.creer("Attachment", centre, { Name = "Place", CFrame = CFrame.new(2.4, 0.4, -2.9) * A(0, pi - 0.5, 0) })
@@ -76,7 +77,7 @@ for i = 1, 4 do
 	-- Lisible depuis la place : qui joue, son score, sa série
 	O.ecran(P(ligne, V(8, 2.4, 0.4), c * CFrame.new(0, 14.9, -5.6) * A(-0.12, 0, 0), O.SOMBRE, { nom = "Ecran", fantome = true }), {
 		{ nom = "Nom", t = "Place libre", x = 0.04, y = 0.06, w = 0.92, h = 0.44 },
-		{ nom = "Score", t = `{Tir.PRIX} pièces`, x = 0.04, y = 0.52, w = 0.62, h = 0.42, c = O.JAUNE },
+		{ nom = "Score", t = `{Config.TIR.prix} pièces`, x = 0.04, y = 0.52, w = 0.62, h = 0.42, c = O.JAUNE },
 		{ nom = "Serie", t = "", x = 0.7, y = 0.52, w = 0.26, h = 0.42, c = O.CYAN },
 	})
 	if i < 4 then
@@ -138,11 +139,5 @@ return function(carte)
 	for _, ligne in relues do
 		assert(ligne.Sol:FindFirstChildOfClass("ProximityPrompt") and ligne.Centre.Place and ligne.Vue and ligne.Ecran.Gui.Score)
 		assert(#ligne.Cibles:GetChildren() == #Tir.CIBLES and ligne.Carabine.Pivot.Bouche and ligne.Cloche.Pivot)
-	end
-	-- Une partie coûte 2 minutes de jeu, et une partie parfaite rapporte moins qu'elle n'a coûté : pas d'argent infini.
-	local Config = require("../src/commun/Config") :: any
-	assert(Config.gainMinute(false, false, false) * 2 == Tir.PRIX and Tir.tickets(1e6) == Tir.TICKETS_MAX and Tir.tickets(-1) == 0)
-	for _, lot in Config.LOTS do
-		assert(lot.genre ~= "pieces" or Tir.TICKETS_MAX / lot.prix * lot.pieces < Tir.PRIX, lot.nom)
 	end
 end

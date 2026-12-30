@@ -383,6 +383,10 @@ essai("abus de signalements : 3 en 10 minutes au plus, et 2 que personne ne suit
 		sim.arriver(nom)
 	end
 	sim.heure += VIEUX
+	local function attendre() -- dix minutes, mais sans devenir absents : un absent ne compte pas dans les votes
+		sim.heure += Megaphone.ATTENTE
+		O.actifs(sim)
+	end
 	-- Un tour, avec ces signaleurs ; rend les réponses qu'ils ont lues.
 	local function tour(...: string): string
 		monter(sim, "Ana")
@@ -400,13 +404,13 @@ essai("abus de signalements : 3 en 10 minutes au plus, et 2 que personne ne suit
 	assert(tour("Ben", "Clo") == "noté, noté" and tour("Ben", "Clo") == "noté, noté" and tour("Ben", "Clo") == "noté, noté")
 	local quatre = tour("Ben")
 	assert(quatre == "dans 10 min", "le quatrième en 10 minutes ne compte pas : " .. quatre)
-	sim.heure += Megaphone.ATTENTE
+	attendre()
 	assert(tour("Ben") == "noté" and tour("Ben", "Clo") == "noté, noté", "suivi une fois : son compteur repart de zéro")
-	sim.heure += Megaphone.ATTENTE
+	attendre()
 	assert(tour("Ben") == "noté" and tour("Ben") == "noté")
 	local trois = tour("Ben")
 	assert(trois == "dans 10 min", "deux signalements que personne n'a suivis : " .. trois)
-	sim.heure += Megaphone.ATTENTE
+	attendre()
 	assert(tour("Ben") == "noté", "dix minutes après, il peut de nouveau signaler")
 	return nil
 end)

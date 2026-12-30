@@ -12,13 +12,13 @@ local Noyau = require(script.Parent.Noyau)
 local debat = Workspace.Carte.Debat
 local dalles = { A = debat.DalleA, B = debat.DalleB }
 
--- Il faut être vivant, debout et sans activité.
+-- Il faut être vivant, debout, sans activité et pas absent. À moins de 16 studs au-dessus : un super saut compte encore, voler plus haut non.
 local function campDe(player: Player): string?
 	local corps = Noyau.racine(player)
-	if corps and Noyau.libre(player) then
+	if corps and Noyau.libre(player) and not player:GetAttribute("Absent") then
 		for camp, dalle in dalles do
 			local p = dalle.CFrame:PointToObjectSpace(corps.Position)
-			if math.abs(p.X) < dalle.Size.X / 2 and math.abs(p.Z) < dalle.Size.Z / 2 then
+			if math.abs(p.X) < dalle.Size.X / 2 and math.abs(p.Z) < dalle.Size.Z / 2 and p.Y < 16 then
 				return camp
 			end
 		end

@@ -109,6 +109,7 @@ local film = {
 	surfacesArbres = {},
 	ecrans = {},
 	ecranParImage = {},
+	vues = { images = 0, cameras = {}, joueurs = {}, neuves = {} } :: any,
 }
 
 -- 2. Les objets. Une liste ne commence qu'au premier changement : les images d'avant reçoivent la valeur de départ.
@@ -165,7 +166,10 @@ local function noterCopie(objet: any, n: number)
 	local bas, haut = V(table.unpack(boite[1])), V(table.unpack(boite[2]))
 	local echelle = objet.Size.Magnitude / (haut - bas).Magnitude
 	local centre = ((bas + haut) / 2 - V(table.unpack(origines[modele]))) * echelle
-	copie.images[tostring(n)] = { c = cadre(objet.CFrame * CFrame.new(-centre)), e = nombre(echelle) }
+	local image = copie.images[tostring(n)] or { v = {}, t = {} }
+	image.c, image.e, image.v[cle], image.t[cle] = cadre(objet.CFrame * CFrame.new(-centre)), nombre(echelle), true, nombre(objet.Transparency)
+	image.k = if cle == "Var" then objet.Color:ToHex() else image.k
+	copie.images[tostring(n)] = image
 end
 
 -- 3. Les joueurs. Tant que le simulateur ne donne pas les 15 membres d'un corps R15, on les déduit : debout, ou assis les genoux pliés.
@@ -218,6 +222,42 @@ local function noterJoueurs(n: number)
 	for _, j in film.joueurs do
 		j.images[n] = j.images[n] or {} -- il est parti
 	end
+end
+
+-- Les scènes 3D posées dans l'interface (ViewportFrame) : un petit film à part, dont chaque « image » est une scène différente.
+local vues, dansVues = {}, {}
+function Ecran.vue(objet: any): number?
+	local camera, taille = objet.CurrentCamera, objet.AbsoluteSize
+	if not camera or taille.Y == 0 then
+		return nil -- sa taille arrive au tour suivant
+	end
+	local corps, formes = {}, {}
+	for _, o in objet:GetDescendants() do
+		if o:IsA("Model") and o:FindFirstChild("UpperTorso") then
+			corps[o.Name] = membres(o)
+		elseif o:IsA("BasePart") and o.Transparency < 1 and not (MEMBRES[o.Name] and o.Parent:FindFirstChild("UpperTorso")) then
+			table.insert(formes, { forme = if o.ClassName == "Part" then o.Shape.Name else "Block", c = cadre(o.CFrame), s = point(o.Size), t = nombre(o.Transparency), k = o.Color:ToHex() })
+		end
+	end
+	local vue = { c = cadre(camera.CFrame), f = nombre(camera.FieldOfView), rapport = nombre(taille.X / taille.Y) }
+	local texte = serde.encode("json", { vue, corps, formes })
+	if not vues[texte] then
+		film.vues.images += 1
+		local n = film.vues.images
+		vues[texte], film.vues.cameras[n] = n, vue
+		for qui, m in corps do
+			if not dansVues[qui] then
+				local rang = table.find(film.joueurs, parNom[qui]) or #film.joueurs + 1
+				dansVues[qui] = { rang = rang - 1, couleur = HAUTS[(rang - 1) % #HAUTS + 1], images = {} }
+				table.insert(film.vues.joueurs, dansVues[qui])
+			end
+			dansVues[qui].images[tostring(n)] = m
+		end
+		for _, f in formes do
+			table.insert(film.vues.neuves, { forme = f.forme, neon = false, couleur = f.k, images = { [tostring(n)] = f } })
+		end
+	end
+	return vues[texte]
 end
 
 -- 4. La caméra. Celle du jeu est derrière le joueur, à 12,5 studs, un peu au-dessus : comme juste après son arrivée.

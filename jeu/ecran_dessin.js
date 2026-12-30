@@ -5,6 +5,7 @@
 'use strict'
 
 const mots = (t) => new Set(t.split(' '))
+const VUES = {} // numéro → image d'un ViewportFrame, remplies par ecran.mjs
 const VISIBLES = mots('Frame TextLabel TextButton TextBox ImageLabel ImageButton ScrollingFrame CanvasGroup ViewportFrame VideoFrame')
 const TEXTES = mots('TextLabel TextButton TextBox')
 const TOUCHES = mots('TextButton ImageButton TextBox')
@@ -631,8 +632,9 @@ function peindre(ctx, n, k) {
 		ctx.strokeRect(r.x - bord / 2, r.y - bord / 2, r.l + bord, r.h + bord)
 	}
 	if (trans < 1) remplir(v(n, 'BackgroundColor3'), trans)
-	// Les images du jeu ne sont pas sur ce disque : un rectangle neutre à leur place
-	if (n.p.Image || n.c === 'ViewportFrame' || n.c === 'VideoFrame') remplir('9A9AB8', 1 - 0.6 * (1 - v(n, 'ImageTransparency')))
+	// Les images du jeu ne sont pas sur ce disque : un rectangle neutre à leur place. Une scène 3D, elle, a été rendue par Blender.
+	if (VUES[n.p.vue]) ctx.drawImage(VUES[n.p.vue], r.x, r.y, r.l, r.h)
+	else if (n.p.Image || n.c === 'ViewportFrame' || n.c === 'VideoFrame') remplir('9A9AB8', 1 - 0.6 * (1 - v(n, 'ImageTransparency')))
 	for (const o of ombres) if (o.p.Inset) ombrer(ctx, o, r, coin, u)
 	if (n.p.ClipsDescendants && !n.angle) {
 		ctx.save()
@@ -740,7 +742,7 @@ function dessiner(arbre, o) {
 	const ctx = toile.getContext('2d')
 	const guis = poser(arbre, o.L, o.H, o.camera)
 	for (const g of guis) if (!parDessus(g)) peindreSuite(ctx, suiteDe(g), o.k)
-	if (o.telephone) dessinerCommandes(ctx, o.L, o.H, o.k)
+	if (o.telephone && arbre.p.TouchControlsEnabled !== false) dessinerCommandes(ctx, o.L, o.H, o.k)
 	for (const g of guis) if (parDessus(g)) peindreSuite(ctx, suiteDe(g), o.k)
 	dessinerBarre(ctx, o.k)
 	return toile
@@ -828,7 +830,7 @@ function verifier(arbre, W, H) {
 		if (!touche || decor) return
 		if (Math.min(b.l, b.h) < 47.5) noter('bouton de moins de 48 px', `${Math.round(b.l)}x${Math.round(b.h)}`)
 		if (n.vue.y < BARRE - 1) noter('bouton sous la barre du haut', `de ${Math.ceil(BARRE - n.vue.y)} px`)
-		if (W <= 1024) { // téléphone ou tablette : le pouce gauche tient le manche, le droit saute
+		if (W <= 1024 && arbre.p.TouchControlsEnabled !== false) { // téléphone ou tablette : le pouce gauche tient le manche, le droit saute
 			for (const [nom, c] of Object.entries(commandes(W, H))) {
 				const d = c.r - Math.hypot(c.x - borne(c.x, n.vue.x, n.vue.x + n.vue.l), c.y - borne(c.y, n.vue.y, n.vue.y + n.vue.h))
 				if (d > 1) noter(`bouton ${n.dessus ? 'sur' : 'sous'} ${nom === 'manche' ? 'le manche' : 'le bouton de saut'}`, `de ${Math.ceil(d)} px`)

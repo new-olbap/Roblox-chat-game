@@ -58,19 +58,19 @@ local function confier(player: Player, objet: Tool, depuis: Vector3, servi: numb
 	end
 end
 
-local function servir(player: Player, numero: number, maison: boolean, depuis: Vector3): Tool
+local function servir(player: Player, numero: number, maison: boolean, depuis: Vector3, servi: number?): Tool
 	local objet = ServerStorage.Accessoires[PLATS[numero].cle .. (if maison then "Maison" else "")]:Clone() :: Tool
 	objet:SetAttribute("Plat", numero)
 	objet:SetAttribute("Reste", Buvettes.BOUCHEES)
 	objet:SetAttribute("Morceaux", #objet:GetChildren()) -- chaque appareil attend de les avoir tous
-	confier(player, objet, depuis, Workspace:GetServerTimeNow())
+	confier(player, objet, depuis, servi or Workspace:GetServerTimeNow())
 	return objet
 end
 
--- Celle dont le joueur peut se servir maintenant : vivant, sans activité, et vraiment dans sa main.
+-- Celle dont le joueur peut se servir maintenant : vivant, sans activité, vraiment dans sa main, et retirée du feu de camp.
 local function tenue(player: Player): Tool?
 	local objet = enMain[player]
-	return if objet and vivant(player) and objet.Parent == player.Character then objet else nil
+	return if objet and vivant(player) and objet.Parent == player.Character and not objet:GetAttribute("FeuGrille") then objet else nil
 end
 
 local function suivre(player: Player)
@@ -107,7 +107,7 @@ end
 
 -- 2. Commander. Rend la buvette, ou rien si la demande ne tient pas debout.
 local function commande(player: Player, numero: any, remplacer: any): any
-	local buvette = type(numero) == "number" and PLATS[numero] and Workspace.Carte.Decor["Buvette" .. numero]
+	local buvette = type(numero) == "number" and numero <= Buvettes.STANDS and PLATS[numero] and Workspace.Carte.Decor["Buvette" .. numero]
 	if not buvette or Noyau.tropVite(player, "BuvetteCommande", 0.5) or not Noyau.pret(player) then
 		return nil
 	end
@@ -359,4 +359,4 @@ Players.PlayerRemoving:Connect(function(player)
 	end
 end)
 
-return nil
+return { servir = servir, jeter = jeter } -- pour le feu de camp

@@ -40,6 +40,8 @@ COUL = {
     "Chaud": "FFD29A", "Fenetre": "C79A66", "Fil": "B5487F", "Herbe": "2B8A68", "HerbeC": "329872",
     "Allee": "DDD2F7", "Bord": "9C8BD0", "Pave": "CBBCEE", "Feuille": "35A877", "Feuille2": "4CC389", "Feuille3": "2A8F6B", "Buche": "8A5230",
     "Terre": "B8937A", "Pierre": "8F86B5", "Braise": "FF7A2F", "Rideau": "C22765", "Rideau2": "9C1C54", "Planche": "C98A55", "Rayure": "F3E6CF",
+    "Argent": "C9CEDF", "Rouge": "E0344B", "Vitre": "DDEBFF", "Lune": "9CC4FF", "Givre": "E6F0FF",
+    "PastelRose": "FFB3D1", "PastelJaune": "FFE3A3", "PastelVert": "B8F0C8", "PastelBleu": "A8D8FF", "PastelLilas": "D9C2FF",
 }  # fmt: skip
 ECLAT = 1.05  # force d'un néon
 CC = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # Roblox -> Blender
@@ -368,6 +370,8 @@ def materiau(hexa, neon):
     p = x.node_tree.nodes["Principled BSDF"].inputs
     p["Base Color"].default_value = c
     p["Roughness"].default_value = 0.45
+    if hexa == COUL["Vitre"]:
+        p["Alpha"].default_value = 0.14  # la seule matière qui laisse voir à travers : pareil dans InstallerModeles.luau
     if neon:
         p["Emission Color"].default_value = c
         p["Emission Strength"].default_value = ECLAT

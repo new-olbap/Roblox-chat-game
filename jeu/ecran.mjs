@@ -53,6 +53,10 @@ async function surfaces(page, nom, film) {
 
 async function images(page, nom, film, numeros, telephone) {
 	fs.mkdirSync(`sortie/final_${nom}`, { recursive: true })
+	for (let i = 1; fs.existsSync(`sortie/vues_${nom}/${numero(i)}.png`); i++) { // les scènes 3D de l'interface
+		await page.evaluate(async ([i, vue]) => { VUES[i] = await createImageBitmap(await (await fetch(vue)).blob()) },
+			[i, 'data:image/png;base64,' + fs.readFileSync(`sortie/vues_${nom}/${numero(i)}.png`, 'base64')])
+	}
 	let sansFond = 0
 	for (const i of numeros) {
 		const fichier = `sortie/film_${nom}/${numero(i)}.png`, fond = fs.existsSync(fichier) && 'data:image/png;base64,' + fs.readFileSync(fichier, 'base64')

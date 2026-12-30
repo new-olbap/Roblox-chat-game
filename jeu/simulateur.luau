@@ -26,13 +26,14 @@
 --                                              au prochain achat, au retour du joueur, ou à sim.relancerAchats("Ana")
 -- PANNES
 --   sim.magasinEnPanne = true                  ou "apres" : c'est écrit, mais l'appel échoue. sim.magasinLatence = 0.3 : secondes d'attente
---   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.passEnPanne = true   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.siegeTardif = true (« Seated » arrive avant SeatPart)   sim.motsFiltres = { "mot à cacher" }
+--   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.passEnPanne = true   sim.prixEnPanne = true   sim.horsVente = { id, … } (articles retirés de la vente)   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.siegeTardif = true (« Seated » arrive avant SeatPart)   sim.motsFiltres = { "mot à cacher" }
+--   sim.capture = "refusee", "muette" (jamais de réponse) ou "panne"   sim.partageInterdit = true   sim.corpsEnPanne = true (CreateHumanoidModelFromUserIdAsync)
 --
 -- CE QUI S'EST PASSÉ
 --   sim.magasin.NomDuMagasin[cle]              les valeurs gardées, à lire ou à écrire (avec une portée : sim.magasin["nom/portée"])
 --   sim.sons { heure, monde, son } (lancé par le serveur : une ligne par monde)   sim.avertissements (des textes)
 --   sim.emissions { heure, monde, gerbe, nombre } (particules ; Clear : nombre = 0)
---   sim.messages { joueur, texte } (FireClient, Kick, DisplaySystemMessage)   sim.demandes { joueur, genre, id } (achats, invitations)
+--   sim.messages { joueur, texte } (FireClient, Kick, DisplaySystemMessage)   sim.demandes { joueur, genre, id } (achats, invitations, images partagées)
 --
 -- UN MONDE : sim.serveur, sim.clientDe.Ana ou chacun de sim.clients. Le même objet y a un exemplaire différent, comme en vrai.
 --   jeu (game), joueur, camera, nom (nil : serveur), assisSur[humanoid] = siège, parCle["joueur:Ana"], ["perso:Ana"], ["humanoid:Ana"]
@@ -45,7 +46,7 @@
 --
 -- FIDÈLE : la recopie serveur → joueurs, les corps R15 (articulations, soudures, objets tenus, IKControl, assis), les Tween, la caméra,
 -- les rayons et volumes sur boîtes orientées, les commandes, la voix (fils, portée, RmsLevel), les sauvegardes et les achats.
--- PAS SIMULÉ : gravité, chocs, Touched, s'asseoir en marchant sur un siège ; animations mises en ligne ; largeur des textes et mise en
+-- PAS SIMULÉ : gravité, chocs, Touched, s'asseoir en marchant sur un siège ; animations (on sait seulement laquelle joue) ; largeur des textes et mise en
 -- page des listes (UIListLayout, AutomaticSize ne changent pas AbsoluteSize) ; durée d'un son (1 s, sauf si l'essai écrit TimeLength) ;
 -- GetMouse, OrderedDataStore, requêtes HTTP, MemoryStore, MessagingService, TeleportService. Une méthode absente le dit : vérifie-la
 -- dans la doc de Roblox avant de l'ajouter. Lune refuse « 2 * vecteur » : écris « vecteur * 2 ».
@@ -115,6 +116,8 @@ local ENUMS_RECENTS: { [string]: { [string]: number } } = {
 	GradientTileMode = { Clamp = 0, Repeat = 1, Mirror = 2 },
 	GradientType = { Linear = 0, Radial = 1, Conical = 2, Elliptical = 3 },
 	StepFrequency = { Hz60 = 0, Hz30 = 1, Hz15 = 2, Hz10 = 3, Hz5 = 4, Hz1 = 5 },
+	ScreenshotCaptureResult = { Success = 0, OtherError = 1, NoDeviceSupport = 2, NoSpaceOnDevice = 3 },
+	CoreGuiType = { PlayerList = 0, Health = 1, Backpack = 2, Chat = 3, All = 4, EmotesMenu = 5, SelfView = 6, Captures = 7, AvatarSwitcher = 8, ExperienceShop = 9 },
 }
 local CLASSES_RECENTES = { UIShadow = "UIComponent", ParticleEmitter2D = "Instance" }
 local PROPS_RECENTES = {
@@ -444,7 +447,7 @@ local function verifierEnum(v, m)
 		item = e:FromValue(v)
 	elseif typeDe(v) == "EnumItem" then
 		item = rawget(e, v.Name)
-		item = if item == v then item else nil
+		item = if item == v or item == interner(v) then item else nil -- un essai donne ceux de Lune, le jeu ceux d'ici
 	end
 	return item or refuser(v, m)
 end
@@ -1497,7 +1500,7 @@ do
 			lire = function(o)
 				local total = 0
 				for _, q in assemblage(o) do
-					total += volume(q) * 0.7
+					total += if lire(q, "Anchored") then math.huge else volume(q) * 0.7 -- infinie si une seule pièce est fixée
 				end
 				return total
 			end,
@@ -3623,6 +3626,14 @@ METHODES.Players = {
 		local o = joueurParId(p[1].monde, id) or erreur(`le simulateur ne connaît que les joueurs présents ({id})`)
 		return o.props.Name
 	end,
+	CreateHumanoidModelFromUserIdAsync = function(p, id) -- présent ou non : le même corps pour tous
+		local monde = p[1].monde
+		patienter(monde, 0.5)
+		if monde.sim.corpsEnPanne or type(id) ~= "number" then
+			erreur("CreateHumanoidModelFromUserIdAsync a échoué")
+		end
+		return construireCorps(monde).p
+	end,
 	GetUserIdFromNameAsync = function(p, nom)
 		local o = enfant(p[1], nom) or erreur(`le simulateur ne connaît que les joueurs présents ({nom})`)
 		return o.props.UserId
@@ -3867,6 +3878,10 @@ end
 
 -- 10. Messages entre serveur et joueurs, données gardées, achats ----------------------------------------------------
 
+local function unJoueur(p: any, nom: string): any
+	local o = interne(p)
+	return if o and o.classe.nom == "Player" then o else erreur(`{nom} attend un joueur`)
+end
 do
 	-- Roblox recopie les tables, et un objet arrive comme son double chez l'autre (nil s'il n'y existe pas).
 	local function traduire(v: any, vers: any): any
@@ -3906,10 +3921,6 @@ do
 			s.file = s.file or {}
 			table.insert(s.file, table.pack(...))
 		end
-	end
-	local function unJoueur(p: any, nom: string): any
-		local o = interne(p)
-		return if o and o.classe.nom == "Player" then o else erreur(`{nom} attend un joueur`)
 	end
 	local function envoyerA(o: any, client: any, ...: any)
 		local d = double(o, client) or erreur(`{chemin(o)} n'existe pas chez {client.nom}`)
@@ -4055,6 +4066,9 @@ do
 	local function noter(monde: any, magasin: any, cle: string, valeur: any, ids: any, meta: any): any
 		verifierGardable(valeur, cle)
 		verifierGardable(ids or {}, "UserIds")
+		if #(ids or {}) > 4 then
+			erreur(`DataStore : {#ids} comptes déclarés avec « {cle} », Roblox en accepte 4 et refuse toute la sauvegarde (erreur 512)`)
+		end
 		verifierGardable(meta or {}, "métadonnées")
 		local neuve = magasin[cle] == nil
 		magasin[cle] = copie(valeur)
@@ -4183,8 +4197,13 @@ METHODES.MarketplaceService = {
 		end
 		return table.find(p[1].monde.sim.passDe[id] or {}, pass) ~= nil
 	end,
-	GetProductInfoAsync = function(_, id)
-		return { ProductId = id, Name = `Produit {id}`, Description = "", PriceInRobux = 1, IsForSale = true }
+	GetProductInfoAsync = function(p, id)
+		local sim = p[1].monde.sim
+		if sim.prixEnPanne then
+			erreur("GetProductInfoAsync : Roblox ne répond pas")
+		end
+		local vendu = not table.find(sim.horsVente, id)
+		return { ProductId = id, Name = `Produit {id}`, Description = "", PriceInRobux = if vendu then 1 else nil, IsForSale = vendu }
 	end,
 }
 METHODES.SocialService = {
@@ -4346,6 +4365,45 @@ local PARTICULES = {
 	end,
 }
 METHODES.ParticleEmitter, METHODES.ParticleEmitter2D = PARTICULES, PARTICULES
+-- Les animations : seulement laquelle joue. Le corps ne bouge pas, et rien n'arrive chez les autres joueurs (Roblox, lui, recopie).
+METHODES.Animator = {
+	LoadAnimation = function(p, animation)
+		local o, a = p[1], interne(animation)
+		if not a or not a.classe.est.Animation then
+			erreur("LoadAnimation attend une Animation")
+		elseif not o.jeu then
+			erreur("LoadAnimation : l'Animator doit être dans le Workspace")
+		end
+		local piste = nouveau(o.monde, classe("AnimationTrack"), lire(a, "Name"))
+		piste.props.Animation, piste.props.IsPlaying = animation, false
+		o.pistes = o.pistes or {}
+		table.insert(o.pistes, piste)
+		if #o.pistes > 256 then
+			erreur("LoadAnimation : plus de 256 pistes sur le même corps, Roblox ne jouerait plus rien")
+		end
+		return piste.p
+	end,
+	GetPlayingAnimationTracks = function(p)
+		local jouees = {}
+		for _, piste in p[1].pistes or {} do
+			if piste.props.IsPlaying then
+				table.insert(jouees, piste.p)
+			end
+		end
+		return jouees
+	end,
+}
+METHODES.AnimationTrack = {
+	Play = function(p)
+		p[1].props.IsPlaying = true
+	end,
+	Stop = function(p)
+		if p[1].props.IsPlaying then
+			p[1].props.IsPlaying = false
+			tirer(p[1], "Stopped")
+		end
+	end,
+}
 DEFAUTS.ParticleEmitter2D = { Enabled = true }
 DEFAUTS.UIShadow = { Enabled = true, ShowBehindParent = true, ZIndex = -1 }
 DEFAUTS.UIGradient = { Enabled = true, Scale = 1 }
@@ -4468,6 +4526,7 @@ METHODES.StarterGui = {
 	end,
 }
 -- Le filtre de Roblox : ici il ne change que les mots de sim.motsFiltres, pour vérifier que le texte y passe bien.
+local LETTRES = { FredokaOne = 0.45, Montserrat = 0.46, ComicNeueAngular = 0.5, Blaka = 0.35, PressStart2P = 1, Merriweather = 0.42, Sarpanch = 0.41, GrenzeGotisch = 0.28, Kalam = 0.3 }
 METHODES.TextService = {
 	FilterStringAsync = function(p, texte, _, _)
 		local o = nouveau(p[1].monde, classe("TextFilterResult"))
@@ -4476,6 +4535,16 @@ METHODES.TextService = {
 		end
 		o.texte = texte
 		return o.p
+	end,
+	-- La largeur est approchée : celle d'une lettre moyenne, mesurée sur ../blender/polices. sim.policesEnPanne : Roblox n'arrive pas à les charger.
+	GetTextBoundsAsync = function(p, demande)
+		local o = p[1].monde.sim.policesEnPanne and erreur("police indisponible") or interne(demande)
+		local lettre = LETTRES[lire(o, "Font").Family:match("(%w+)%.json$") or "Blaka"] or 0.38
+		return V2((utf8.len(lire(o, "Text")) or 0) * lettre * lire(o, "Size"), lire(o, "Size") * 1.25)
+	end,
+	GetFamilyInfoAsync = function(p, famille)
+		patienter(p[1].monde, 0.1) -- elle se télécharge : la réponse arrive quand le jeu est déjà lancé
+		return if p[1].monde.sim.policesEnPanne then erreur("police indisponible") else { Name = famille, Faces = {} }
 	end,
 }
 METHODES.TextFilterResult = {
@@ -4501,8 +4570,44 @@ METHODES.ContentProvider = {
 	end,
 }
 METHODES.PolicyService = {
-	GetPolicyInfoForPlayerAsync = function()
-		return { AreAdsAllowed = false, ArePaidRandomItemsRestricted = false, IsPaidItemTradingAllowed = true, AllowedExternalLinkReferences = {} }
+	GetPolicyInfoForPlayerAsync = function(p)
+		return {
+			AreAdsAllowed = false,
+			ArePaidRandomItemsRestricted = false,
+			IsPaidItemTradingAllowed = true,
+			IsContentSharingAllowed = not p[1].monde.sim.partageInterdit,
+			AllowedExternalLinkReferences = {},
+		}
+	end,
+}
+local function estCapture(v: any): boolean
+	return interne(v) ~= nil and v:IsA("Capture")
+end
+METHODES.CaptureService = {
+	TakeScreenshotCaptureAsync = function(p, pret, options)
+		local monde = p[1].monde
+		local sim = monde.sim
+		if type(pret) ~= "function" or (options and options.UICaptureMode ~= E.UICaptureMode.All and options.UICaptureMode ~= E.UICaptureMode.None) then
+			erreur("TakeScreenshotCaptureAsync(fonction, { UICaptureMode = … })")
+		elseif sim.capture == "panne" then
+			erreur("la capture a échoué")
+		elseif sim.capture ~= "muette" then
+			local reussie = sim.capture ~= "refusee"
+			local prise = if reussie then nouveau(monde, classe("ScreenshotCapture"), "Capture").p else nil
+			plusTard(monde, 0.2, coroutine.create(pret), if reussie then E.ScreenshotCaptureResult.Success else E.ScreenshotCaptureResult.OtherError, prise)
+		end
+	end,
+	PromptShareCapture = function(p, contenu, donnees)
+		if type(contenu) ~= "table" or not estCapture(contenu.Object) or type(donnees) ~= "string" then
+			erreur("PromptShareCapture(Content.fromObject(capture), texte, accepté, refusé)")
+		end
+		table.insert(p[1].monde.sim.demandes, { joueur = p[1].monde.nom, genre = "partage", id = contenu.Object })
+	end,
+	PromptSaveCapturesToGallery = function(p, prises, reponse)
+		if type(prises) ~= "table" or not estCapture(prises[1]) or type(reponse) ~= "function" then
+			erreur("PromptSaveCapturesToGallery({ capture }, fonction)")
+		end
+		table.insert(p[1].monde.sim.demandes, { joueur = p[1].monde.nom, genre = "galerie", id = prises[1] })
 	end,
 }
 METHODES.HapticEffect = { Play = function() end, Stop = function() end }
@@ -4514,7 +4619,8 @@ do
 end
 for nom in
 	ensemble("FireServer InvokeServer OnClientEvent OnClientInvoke BindToRenderStep UnbindFromRenderStep PreRender RenderStepped PlayLocalSound Select "
-		.. "SetCore GetCore SetCoreGuiEnabled BindAction BindActionAtPriority UnbindAction DisplaySystemMessage InputBegan InputChanged InputEnded")
+		.. "SetCore GetCore SetCoreGuiEnabled BindAction BindActionAtPriority UnbindAction DisplaySystemMessage InputBegan InputChanged InputEnded "
+		.. "TakeScreenshotCaptureAsync PromptShareCapture PromptSaveCapturesToGallery")
 do
 	COTES[nom] = "joueur"
 end
@@ -4617,6 +4723,11 @@ do
 	do
 		COMMUN[nom] = (rbx :: any)[nom]
 	end
+	COMMUN.Content = complete(rbx.Content, {
+		fromObject = function(objet) -- celui de Lune n'accepte pas les objets du simulateur
+			return table.freeze({ Object = objet })
+		end,
+	})
 	for _, nom in { "ColorSequence", "NumberSequence" } do
 		local point = (rbx :: any)[nom .. "Keypoint"].new
 		COMMUN[nom] = {
@@ -4906,6 +5017,8 @@ return function(fichier: string, options: { magasin: any }?): any
 		magasinLatence = 0,
 		amisEnPanne = false,
 		passEnPanne = false,
+		prixEnPanne = false,
+		horsVente = {},
 		amisLatence = 0,
 		seatPartBloque = false,
 		emissions = {},

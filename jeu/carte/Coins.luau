@@ -10,14 +10,16 @@ local LUEUR = O.hex("FFD9A8")
 
 -- x, z : le milieu. angle : vers où le cercle est ouvert, en degrés (0 : vers la grande roue).
 -- cercle : du milieu aux coussins. herbe : rayon de la nappe. poteaux : du milieu à ceux des fils de lumière.
--- lucioles : combien (elles ne montent pas à 3 studs).
+-- lucioles : combien (elles ne montent pas à 3 studs). terre : rayon d'une clairière de terre, où sont posés les coussins.
 local COINS = {
 	{ nom = "GrandeRonde", x = 0, z = 112, angle = 0, places = 6, cercle = 6.2, herbe = 22, lumiere = "guirlande", poteaux = 14, lucioles = 6 },
 	{ nom = "Balcon", x = -51.5, z = -95.5, angle = -115, places = 4, cercle = 5, herbe = 15, lucioles = 8 }, -- au pied de la grande roue
 	{ nom = "Lanterne", x = 116.3, z = -35.5, angle = 120, places = 3, cercle = 4.7, herbe = 10.5, lumiere = "lanterne" },
 	{ nom = "Lampions", x = 113, z = 30, angle = 43.8, places = 3, cercle = 4.7, herbe = 12, lumiere = "lampions", poteaux = 7 },
 	{ nom = "Lucioles", x = 50, z = -94, angle = 90, places = 2, cercle = 3.2, herbe = 10, lucioles = 8 }, -- de l'autre côté de la roue
+	{ nom = "Feu", x = -94, z = 98.5, angle = -49.6, places = 8, cercle = 8, herbe = 21, terre = 12.6, lumiere = "feu" }, -- la clairière et les flammes : Feu.luau
 }
+local DESSUS = 0.44 -- le haut de la clairière, en studs
 
 -- Un point de l'herbe : « tour » de 0 à 1 autour du milieu (0 : au fond, 0,5 : l'entrée), « rayon » en studs. Son avant regarde le milieu.
 local function autour(c: any, tour: number, rayon: number, y: number?): any
@@ -26,16 +28,6 @@ end
 -- Le i-ème nombre d'une suite bien étalée entre 0 et 1 : semer « au hasard » sans jamais faire de paquet.
 local function etale(i: number, pas: number): number
 	return i * pas % 1
-end
-
-local function coussin(c: any, i: number, cadre: any)
-	local nom = "Coussin" .. i
-	local modele, couleur = O.modele(nom, c.lieu), O.couleur(i - 1)
-	pose("Coussin", `Coins/{c.nom}/{nom}`, cadre, couleur)
-	O.cyl(modele, 3.4, 1.5, cadre * CFrame.new(0, 0.75, 0), couleur, { fantome = true })
-	-- Roblox tient un joueur assis 1,5 stud au-dessus du haut du siège : ici, posé sur le coussin écrasé (1,5 x 0,72 = 1,08).
-	local siege = O.siegeLibre(modele, V(2.4, 1, 2.4), cadre * CFrame.new(0, 0.5, 0))
-	O.invite(siege, "Asseoir", "S'asseoir", "Coussin").MaxActivationDistance = 5 -- assis, on ne voit pas celles des voisins
 end
 
 -- Des poteaux derrière les passages, jamais derrière un joueur assis : sa caméra ne voit pas de poteau.
@@ -67,6 +59,9 @@ local LUMIERES = {
 		O.cyl(c.lieu, 1.4, 1.6, c.cadre * CFrame.new(0, 0.8, 0), O.CHAUD, { neon = true })
 		return 2.5
 	end,
+	feu = function()
+		return 4 -- au milieu des flammes
+	end,
 }
 
 for rang, c in COINS :: { any } do
@@ -82,17 +77,22 @@ for rang, c in COINS :: { any } do
 	for i = 0, 8 do
 		O.cyl(c.lieu, c.herbe * 0.66, y / 2, autour(c, i / 9, c.herbe * 0.67, -y * 0.75), BORD, { nom = "Herbe", fantome = true, ombre = false })
 	end
+	if c.terre then
+		pose("Clairiere", c.chemin, sol)
+		O.cyl(c.lieu, c.terre * 2, DESSUS, sol * CFrame.new(0, DESSUS / 2, 0), O.hex("B8937A"), { nom = "Terre", ombre = false })
+	end
 
 	-- 2. Les coussins
 	for i = 1, c.places do
-		coussin(c, i, autour(c, (i - (c.places + 1) / 2) * c.pas, c.cercle))
+		O.coussin(c.lieu, c.chemin, i, autour(c, (i - (c.places + 1) / 2) * c.pas, c.cercle, if c.terre then DESSUS - y else 0))
 	end
 
 	-- 3. Touffes et fleurs, derrière les coussins et jamais devant l'entrée. Une fleur sur trois plantes.
-	local flore, bout = O.modele("Flore", c.lieu), math.min(c.herbe, 15) -- plus loin, on toucherait la clôture
+	local flore, bout = O.modele("Flore", c.lieu), if c.terre then c.herbe - 3 else math.min(c.herbe, 15) -- plus loin, on toucherait la clôture
+	local debut = if c.terre then c.terre + 1 else c.cercle + 2.4
 	for n = 1, math.round(bout * 1.1) do
 		local i = n + rang * 7 -- d'autres places et d'autres couleurs dans chaque coin
-		local rayon = c.cercle + 2.4 + etale(i, 0.7549) * (bout - c.cercle - 3.6)
+		local rayon = debut + etale(i, 0.7549) * (bout - 1.2 - debut)
 		local pied = autour(c, (etale(i, 0.618) - 0.5) * 0.8, rayon) * A(0, i, 0)
 		if i % 3 == 0 then
 			local couleur = if i % 5 == 0 then O.BLANC else O.couleur(i // 3)

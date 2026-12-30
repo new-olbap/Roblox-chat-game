@@ -4,8 +4,8 @@ local Workspace = game:GetService("Workspace")
 local Noyau = require(script.Parent.Noyau)
 local Sieges = require(script.Parent.Sieges)
 
-for _, siege in Workspace.Carte.Coins:GetDescendants() do
-	if not siege:IsA("Seat") then
+for _, siege in Workspace.Carte:GetDescendants() do -- il y en a aussi autour de la machine à pince
+	if not siege:IsA("Seat") or not siege.Parent.Name:match("^Coussin") then
 		continue
 	end
 	local coussin = siege.Parent :: Model

@@ -20,7 +20,7 @@
 --    - invisibles : celles qui bloquent le passage, celles qui ont un enfant (invite, lumière…), et Centre, Pivot,
 --      Vue, Siege. Le reste est supprimé, comme les textes des panneaux. Joueurs et clics traversent les modèles.
 -- 5. Ce qui bouge ensemble va dans un même Model, forme simple et pose (voir GrandeRoue : Tourne, Cabines).
---    Ce qui se porte va dans ServerStorage.Accessoires, avec une pièce « Handle » et sans O.pose (voir Lots).
+--    Ce qui se porte va dans ServerStorage.Accessoires, avec une pièce « Handle » et sans O.pose (voir Buvettes).
 -- 6. À la fin du fichier : return function(carte) … end, un contrôle rejoué sur la carte fabriquée, ou return nil.
 -- 7. Pour voir : construire.luau, modeles.py apercus borne, tester_installateur.luau, tester_jeu.luau, dans cet ordre.
 local rbx = require("@lune/roblox")
@@ -223,8 +223,8 @@ function O.auvent(parent: any, cadre: any, largeur: number, profondeur: number, 
 	end
 end
 -- Banc de trois places. « chemin » : le dossier de Carte où va son modèle.
-function O.banc(parent: any, chemin: string, cadre: any, couleur: any)
-	O.pose("Banc", chemin, cadre, couleur)
+function O.banc(parent: any, chemin: string, cadre: any, couleur: any, modele: string?)
+	O.pose(modele or "Banc", chemin, cadre, couleur)
 	P(parent, V(9, 0.8, 2.6), cadre * CFrame.new(0, 1.6, 0), couleur)
 	P(parent, V(9, 2.4, 0.6), cadre * CFrame.new(0, 3.4, 1.2), couleur)
 	for _, x in { -3.6, 3.6 } do
@@ -233,6 +233,16 @@ function O.banc(parent: any, chemin: string, cadre: any, couleur: any)
 	for _, x in { -3, 0, 3 } do
 		O.siegeLibre(parent, V(2.4, 0.3, 2.2), cadre * CFrame.new(x, 2.1, -0.1))
 	end
+end
+-- Gros coussin rond : on s'y assoit en marchant dessus ou avec son bouton. Il s'écrase tout seul (client/Coins.luau trouve tous les « Coussin1, 2… »).
+function O.coussin(parent: any, chemin: string, i: number, cadre: any)
+	local nom = "Coussin" .. i
+	local modele, couleur = O.modele(nom, parent), O.couleur(i - 1)
+	O.pose("Coussin", `{chemin}/{nom}`, cadre, couleur)
+	O.cyl(modele, 3.4, 1.5, cadre * CFrame.new(0, 0.75, 0), couleur, { fantome = true })
+	-- Roblox tient un joueur assis 1,5 stud au-dessus du haut du siège : ici, posé sur le coussin écrasé (1,5 x 0,72 = 1,08).
+	local siege = O.siegeLibre(modele, V(2.4, 1, 2.4), cadre * CFrame.new(0, 0.5, 0))
+	O.invite(siege, "Asseoir", "S'asseoir", "Coussin").MaxActivationDistance = 5 -- assis, on ne voit pas celles des voisins
 end
 
 -- 7. Emplacements des modèles Blender : { modèle, dossier dans Carte, cadre, couleur des pièces « Var », échelle }

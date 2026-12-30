@@ -68,7 +68,13 @@ end)
 
 essai("stands : tournés vers un chemin, et leur comptoir est à deux pas", function()
 	local carte = O.carte(O.nouveau().serveur)
-	local stands, pire = { StandTir = carte.StandTir.Ecran, Lots = carte.Lots.Comptoir, Debat = carte.Debat.Ecran }, 0
+	local stands, pire = {
+		StandTir = carte.StandTir.Ecran,
+		Debat = carte.Debat.Ecran,
+		Photomaton = carte.Photomaton.Entree,
+		Feu = carte.Coins.Feu.Lueur,
+		Talents = carte.Talents.Centre,
+	}, 0
 	for i = 1, 4 do
 		stands["Buvette" .. i] = carte.Decor["Buvette" .. i].Comptoir
 	end

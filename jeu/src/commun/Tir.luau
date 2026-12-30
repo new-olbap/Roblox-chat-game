@@ -3,13 +3,11 @@
 local Tir = {}
 
 -- Tout ce que tu peux changer. Les durées sont en secondes, les tailles en studs.
-Tir.PRIX = 20 -- pièces la partie, soit 2 minutes de jeu
 Tir.DUREE = 45
 Tir.ATTENTE = 5 -- un adversaire peut encore arriver…
 Tir.REBOURS = 3 -- … puis « 3, 2, 1 »
 Tir.GARDE = 15 -- à la fin, la place reste gardée ce temps-là pour rejouer
-Tir.TICKETS_MAX = 25
-Tir.SCORE_PARFAIT = 2200 -- le score qui donne tous les tickets
+Tir.SCORE_PARFAIT = 2200 -- le score qui donne tous les tickets (prix et tickets : voir Config.TIR)
 Tir.TICKETS_FETE = 15 -- confettis et cloche à partir de là, ou pour un record, ou pour un duel gagné
 Tir.SERIES = { 6, 12 } -- points x2 à partir de 6 touches de suite, x3 à partir de 12
 Tir.AIDE = 1.35 -- au doigt et à la manette, une cible compte un peu plus large que son dessin (1 : aucune aide)
@@ -48,9 +46,11 @@ function Tir.points(base: number, reaction: number, serie: number): number
 	return math.round(base * (1.5 - 0.5 * math.clamp(reaction - 0.3, 0, 1)) * Tir.multiplicateur(serie))
 end
 
--- Les premiers points comptent plus que les derniers : un débutant repart avec environ 6 tickets, un joueur moyen 12, un bon 18.
-function Tir.tickets(score: number): number
-	return math.floor(Tir.TICKETS_MAX * math.clamp(score / Tir.SCORE_PARFAIT, 0, 1) ^ 0.62)
+-- « gains » : Config.TIR. Les premiers points comptent plus que les derniers : un débutant repart avec environ 9 tickets, un joueur moyen 12, un bon 16.
+-- Même sans toucher une cible, on repart avec le minimum : à 20 pièces la partie, ça ne vaut pas la peine de tricher avec.
+function Tir.tickets(gains: { minimum: number, maximum: number, duel: number }, score: number, duel: boolean): number
+	local part = math.clamp(score / Tir.SCORE_PARFAIT, 0, 1) ^ 0.62
+	return math.floor(gains.minimum + (gains.maximum - gains.minimum) * part) + (if duel then gains.duel else 0)
 end
 
 -- Toutes les cibles d'une manche, tirées au sort d'avance. « heure » : depuis le départ. « glisse » : de combien elle se déplace.

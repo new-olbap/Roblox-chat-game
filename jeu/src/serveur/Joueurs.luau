@@ -5,12 +5,11 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Commun.Config)
-local Style = require(ReplicatedStorage.Commun.Style)
 local Noyau = require(script.Parent.Noyau)
+local Pseudo = require(script.Parent.Pseudo)
 local donnees = Noyau.donnees
 local racine, possede, publier, notifier = Noyau.racine, Noyau.possede, Noyau.publier, Noyau.notifier
 
@@ -74,7 +73,7 @@ local function partir(player: Player)
 	donnees[player] = nil
 	if sauvable[player] then
 		departs += 1
-		for essai = 1, 4 do
+		for essai = 1, 10 do -- le dernier après 45 s : bien avant que le verrou expire
 			if acces(player, "rendre", d) ~= "erreur" then
 				break
 			end
@@ -106,7 +105,7 @@ end
 local function charger(player: Player)
 	local lu, valeur = prendre(player)
 	local d: Noyau.Donnees =
-		{ pieces = Config.PIECES_DEPART, tickets = 0, lots = {}, porte = "", recus = {}, records = {}, reglages = {}, jour = {}, album = {} }
+		{ pieces = Config.PIECES_DEPART, tickets = 0, lots = {}, porte = {}, recus = {}, records = {}, reglages = {}, jour = {}, album = {}, actif = 0 }
 	for cle, v in if type(valeur) == "table" then valeur else {} do
 		(d :: any)[cle] = v
 	end
@@ -115,42 +114,24 @@ local function charger(player: Player)
 		d.reglages.AnimReduites = (d :: any).animReduites
 		;(d :: any).animReduites = nil
 	end
+	if type(d.porte) ~= "table" then
+		d.porte, d.lots = {}, {} -- les lots de l'ancien comptoir n'existent plus
+	end
+	local nouveau = not d.bienvenue
+	if nouveau then
+		d.bienvenue = true
+		d.tickets += Config.TICKETS_BIENVENUE
+	end
 	donnees[player] = d
 	sauvable[player] = lu -- lecture ratée : ne jamais écraser la vraie sauvegarde
+	if nouveau and player.Parent then
+		notifier(player, `Bienvenue ! {Config.TICKETS_BIENVENUE} tickets offerts.`)
+	end
 	if not player.Parent then
 		partir(player)
 	elseif not lu then
 		notifier(player, "Sauvegarde indisponible : ta partie ne sera pas gardée.")
 	end
-end
-
-local function badgeVip(perso: Model, actif: boolean)
-	local tete = perso:FindFirstChild("Head")
-	if not tete then
-		return
-	end
-	local ancien = tete:FindFirstChild("BadgeVIP")
-	if ancien then
-		ancien:Destroy()
-	end
-	if not actif then
-		return
-	end
-	local gui = Instance.new("BillboardGui")
-	gui.Name = "BadgeVIP"
-	gui.Size = UDim2.fromOffset(60, 22)
-	gui.StudsOffset = Vector3.new(0, 3.2, 0)
-	gui.MaxDistance = 60
-	local texte = Instance.new("TextLabel")
-	texte.Size = UDim2.fromScale(1, 1)
-	texte.BackgroundColor3 = Color3.fromRGB(255, 205, 60)
-	texte.TextColor3 = Color3.fromRGB(60, 35, 0)
-	texte.FontFace = Font.new(Style.policeTitre, (Enum.FontWeight :: any)[Style.graisseTitre])
-	texte.TextScaled = true
-	texte.Text = "VIP"
-	Instance.new("UICorner").Parent = texte
-	texte.Parent = gui
-	gui.Parent = tete
 end
 
 function Joueurs.appliquer(player: Player)
@@ -162,19 +143,7 @@ function Joueurs.appliquer(player: Player)
 	end
 	humanoid.WalkSpeed = Noyau.vitesse(player)
 	humanoid.UseJumpPower = true
-	humanoid.JumpPower = if possede(player, "Saut") then Config.SAUT.haut else Config.SAUT.normal
-	badgeVip(perso, possede(player, "VIP"))
-	for _, enfant in perso:GetChildren() do
-		if enfant:GetAttribute("Lot") then
-			enfant:Destroy()
-		end
-	end
-	local modele = d.porte ~= "" and ServerStorage.Accessoires:FindFirstChild(d.porte)
-	if modele then
-		local copie = modele:Clone()
-		copie:SetAttribute("Lot", true)
-		humanoid:AddAccessory(copie)
-	end
+	humanoid.JumpPower = if Noyau.avantage(player, "SansSaut") then Config.SAUT.haut else Config.SAUT.normal
 end
 
 -- Demande à Roblox s'il a ce pass : à chaque apparition, car un essai gratuit finit, et après un achat.
@@ -211,7 +180,10 @@ local function surPersonnage(player: Player, perso: Model)
 	for _, objet in perso:GetDescendants() do
 		traverser(objet)
 	end
-	perso:WaitForChild("Humanoid", 10)
+	local humanoid = perso:WaitForChild("Humanoid", 10) :: Humanoid?
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None -- client/Pseudo.luau dessine le nom à la place de Roblox
+	end
 	perso:WaitForChild("Head", 10)
 	-- L'apparence peut ne jamais finir de charger : on n'attend pas plus de 8 s.
 	local limite = os.clock() + 8
@@ -228,12 +200,28 @@ local function surPersonnage(player: Player, perso: Model)
 	end
 end
 
+-- « f » est appelée une fois pour chaque joueur, dès que sa partie est chargée.
+local arrivees: { (Player) -> () } = {}
+function Joueurs.arrive(f: (Player) -> ())
+	table.insert(arrivees, f)
+	for player in donnees do
+		task.spawn(f, player)
+	end
+end
+
 local function surArrivee(player: Player)
 	player.CharacterAdded:Connect(function(perso)
 		surPersonnage(player, perso)
 	end)
+	if player.Character then -- déjà là avant ce script : son nom Roblox se cache sans attendre la sauvegarde
+		task.spawn(surPersonnage, player, player.Character)
+	end
 	charger(player)
 	publier(player)
+	Pseudo.publier(player)
+	for _, f in if donnees[player] then arrivees else {} do
+		task.spawn(f, player)
+	end
 	if player.Character then
 		surPersonnage(player, player.Character)
 	end
@@ -262,22 +250,43 @@ local function estAccompagne(player: Player): boolean
 		return false
 	end
 	for _, autre in Players:GetPlayers() do
-		if autre ~= player and Noyau.pres(autre, moi.Position, Config.DISTANCE_ENSEMBLE) then
+		if autre ~= player and not autre:GetAttribute("Absent") and Noyau.pres(autre, moi.Position, Config.DISTANCE_ENSEMBLE) then
 			return true
 		end
 	end
 	return false
 end
 
+-- « PiecesAbsent » : ce qu'il a gagné depuis qu'il est absent, dit à son retour.
+Joueurs.arrive(function(player)
+	player:GetAttributeChangedSignal("Absent"):Connect(function()
+		local gagnees = player:GetAttribute("PiecesAbsent")
+		player:SetAttribute("PiecesAbsent", nil)
+		if gagnees and not player:GetAttribute("Absent") then
+			notifier(player, `Pendant ton absence : +{gagnees} pièces`)
+		end
+	end)
+end)
+
 task.spawn(function()
 	while true do
 		task.wait(60)
 		for player, d in donnees do
-			local ensemble = estAccompagne(player)
-			local gain = Config.gainMinute(ensemble, possede(player, "VIP"), possede(player, "DoublePieces"))
+			local absent = player:GetAttribute("Absent") == true
+			local ensemble = not absent and estAccompagne(player)
+			local gain = Config.PIECES_PAR_MINUTE[if absent then "absent" elseif ensemble then "ensemble" else "seul"]
 			d.pieces += gain
+			if absent then
+				player:SetAttribute("PiecesAbsent", (player:GetAttribute("PiecesAbsent") or 0) + gain)
+			else
+				d.actif += 1
+				notifier(player, `+{gain} pièces` .. (if ensemble then " (bonus à plusieurs)" else ""), true)
+			end
 			publier(player)
-			notifier(player, `+{gain} pièces` .. (if ensemble then " (bonus à plusieurs)" else ""), true)
+			if not absent and d.actif == Config.MINUTES_AVANTAGES then
+				Joueurs.appliquer(player)
+				Noyau.dire(player, "Avantages") -- la petite fête : voir client/Avantages.luau
+			end
 			task.delay(math.random() * 50, Joueurs.sauver, player) -- chacun à son instant, et le verrou est renouvelé
 		end
 	end
@@ -289,6 +298,7 @@ Noyau.ecouter("Reglage", function(player, cle, valeur)
 	if d and table.find(Config.REGLAGES, cle) and type(valeur) == "boolean" then
 		d.reglages[cle] = valeur
 		publier(player)
+		Joueurs.appliquer(player) -- la vitesse et le saut changent tout de suite
 	end
 end)
 

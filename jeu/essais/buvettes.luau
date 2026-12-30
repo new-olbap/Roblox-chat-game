@@ -218,7 +218,8 @@ end)
 
 -- 4. Préparer
 essai("préparer : 2 gestes réussis sur 3 donnent la version maison, plus grande et décorée", function()
-	for numero, plat in Buvettes.PLATS do
+	for numero = 1, Buvettes.STANDS do
+		local plat = Buvettes.PLATS[numero]
 		local sim = fete(numero, { "Ana", "Ben" })
 		local ana = sim.clientDe.Ana
 		local avant = O.corps(sim.serveur, "Ana").Position

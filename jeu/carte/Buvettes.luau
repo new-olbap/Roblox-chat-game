@@ -1,19 +1,25 @@
 -- Quatre buvettes entre les pôles : un comptoir, deux places pour cuisiner, et les gourmandises qu'on tient en main.
 local rbx = require("@lune/roblox")
 local O = require("./outils")
-local PLATS = require("../src/commun/Buvettes").PLATS
+local Buvettes = require("../src/commun/Buvettes")
+local PLATS = Buvettes.PLATS :: any
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, pose = O.P, O.pose
 local CREME, DORE, BOIS, NOIR = O.hex("FFE9C7"), O.DORE, O.hex("B9703F"), O.hex("17122E")
 local FANTOME = { fantome = true }
 local HAUT = 3.95 -- le dessus du comptoir
 
--- 1. Les gourmandises : des objets à tenir (Tool). L'origine est là où la main serre. Chaque bloc : { taille, place, couleur, forme? }
+-- 1. Les gourmandises : des objets à tenir (Tool). L'origine est là où la main serre. Chaque bloc : { taille, place, couleur, forme?, nom? }
 local BLOCS = {
 	Barbapapa = { { V(0.2, 1.3, 0.2), V(0, 0.1, 0), O.BLANC }, { V(1.5, 1.5, 1.5), V(0, 1.4, 0), O.ROSE, "Ball" } },
 	Popcorn = { { V(1.1, 1.2, 1.1), V(0, 0.1, -0.6), O.ROSE }, { V(1, 0.4, 1), V(0, 0.9, -0.6), CREME } },
 	Crepe = { { V(1.3, 1.5, 0.25), V(0, 0.7, 0), DORE }, { V(0.7, 0.9, 0.35), V(0, 0, 0), O.CYAN } },
 	Gaufre = { { V(1.2, 1.5, 0.3), V(0, 0.7, 0), BOIS }, { V(1.25, 0.7, 0.4), V(0, 0, 0), O.VIOLET } },
+	Guimauve = { -- deux pièces ont le nom de celles du modèle : serveur/Feu.luau les colore et les éteint, avec ou sans modèles
+		{ V(0.16, 3.4, 0.16), V(0, -0.5, 0), BOIS },
+		{ V(0.8, 0.95, 0.8), V(0, 1.5, 0), O.BLANC, "Block", "Guimauve__Var" },
+		{ V(1, 1, 1), V(0, 1.5, 0.7), O.hex("FF7A2F"), "Ball", "Guimauve__BraiseN" },
+	},
 }
 local MAISON = { -- en plus, sur la version décorée : chantilly, fraise, étoile en sucre
 	{ V(0.9, 0.9, 0.9), V(0, 1.7, -0.1), O.BLANC, "Ball" },
@@ -25,7 +31,7 @@ local function montrer(parent: any, cle: string, maison: boolean, cadre: any, ec
 	local e = echelle * (if maison then GRANDIT else 1)
 	for _, liste in { BLOCS[cle], if maison then MAISON else nil } do
 		for _, b in liste do
-			local p = P(parent, b[1] * e, cadre * CFrame.new(b[2] * e), b[3], { forme = b[4], fantome = true })
+			local p = P(parent, b[1] * e, cadre * CFrame.new(b[2] * e), b[3], { nom = b[5], forme = b[4], fantome = true })
 			if chacun then
 				chacun(p)
 			end
@@ -46,9 +52,9 @@ local function gerbe(poignee: any, nom: string, couleur: any, props: { [string]:
 		g[cle] = valeur
 	end
 end
-local coffre = O.jeu:GetService("ServerStorage").Accessoires
-for _, plat in PLATS do
-	for _, maison in { false, true } do
+local coffre = O.creer("Folder", O.jeu:GetService("ServerStorage"), { Name = "Accessoires" })
+for i, plat in PLATS do
+	for _, maison in if i <= Buvettes.STANDS then { false, true } else { false } do
 		local objet = O.creer("Tool", coffre, {
 			Name = plat.cle .. (if maison then "Maison" else ""),
 			CanBeDropped = false,
@@ -175,16 +181,17 @@ end
 -- 4. Contrôle : tout ce que les scripts vont chercher
 return function(carte, jeu)
 	for i, plat in PLATS do
-		local b = carte.Decor["Buvette" .. i]
-		assert(b.Comptoir.Commander and b.Auvent.Pivot and b.Enseigne.Pivot)
-		for k = 1, 2 do
+		local stand = i <= Buvettes.STANDS
+		local b = if stand then carte.Decor["Buvette" .. i] else nil
+		assert(not stand or b.Comptoir.Commander and b.Auvent.Pivot and b.Enseigne.Pivot)
+		for k = 1, if stand then 2 else 0 do
 			local place = b["Place" .. k]
 			assert(place.Centre and place.Vue and place.Bouge.Pivot)
 			assert(place:FindFirstChild("MainDroite", true) and place:FindFirstChild("MainGauche", true))
 			assert(plat.cle ~= "Popcorn" or place.Grain6.Pivot)
 			assert(plat.cle ~= "Crepe" or place.Galette.Pivot)
 		end
-		for _, fin in { "", "Maison" } do
+		for _, fin in if stand then { "", "Maison" } else { "" } do
 			local objet = jeu:GetService("ServerStorage").Accessoires[plat.cle .. fin]
 			assert(objet.ClassName == "Tool" and objet:HasTag("Gourmandise") and objet.Handle.Miettes and objet.Handle.Etincelles)
 			assert(not objet.CanBeDropped and objet.ManualActivationOnly)

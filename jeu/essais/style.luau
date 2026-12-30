@@ -99,28 +99,42 @@ essai("enseigne : la couleur de l'attraction remplace toutes les étoiles, et se
 	return nil
 end)
 
-essai("écran : boutons d'au moins 48 pixels, textes d'au moins 16, 100 lumières au plus", function()
+essai("écran : boutons d'au moins 48 pixels, textes d'au moins 16, 105 lumières au plus", function()
 	local ana = O.nouveau().arriver("Ana")
 	local gui = ana.joueur.PlayerGui.Fete
 	assert(gui.DisplayOrder == 10)
 	assert(gui.ZIndexBehavior.Name == "Sibling", "sinon chaque fenêtre cache son propre contenu")
-	local titre = O.menu(ana)["Boutique (Robux)"]
-	assert(titre.TextColor3 == rbx.Color3.fromHex(Style.titre.couleur) and gui.Haut.ZIndex > titre.Parent.Parent.ZIndex, "un message passe devant une fenêtre")
-	local boutons, lumieres = 0, 0
+	local titre = O.menu(ana)["Boutique"]
+	assert(titre.TextColor3 == rbx.Color3.fromHex(Style.titre.couleur) and gui.Haut.ZIndex > titre.Parent.ZIndex, "un message passe devant une fenêtre")
+	local boutons, lumieres, fenetres = 0, 0, {} -- une seule fenêtre à la fois : on compte la plus chargée, plus tout ce qui n'est pas une fenêtre
 	for _, o in gui:GetDescendants() do
 		if o:IsA("TextButton") then
 			local minimum = o:FindFirstChildOfClass("UISizeConstraint").MinSize
 			assert(minimum.X >= 48 and minimum.Y >= 48, o.Text .. " : trop petit pour un doigt")
 			boutons += 1
 		end
-		assert(not (o:IsA("TextButton") or o:IsA("TextLabel")) or o.TextSize >= 16, "texte trop petit")
-		lumieres += if o:IsA("UIShadow") and o.Enabled then 1 else 0
+		assert(not (o:IsA("TextButton") or o:IsA("TextLabel")) or o.Text == "" or o.TextSize >= 16, "texte trop petit : " .. o:GetFullName())
+		if o:IsA("UIShadow") and o.Enabled then
+			local haut = o
+			while haut.Parent ~= gui do
+				haut = haut.Parent
+			end
+			if haut:FindFirstChildOfClass("ScrollingFrame") then
+				fenetres[haut] = (fenetres[haut] or 0) + 1
+			else
+				lumieres += 1
+			end
+		end
 	end
-	assert(lumieres <= 100, `{lumieres} lumières allumées si tout était ouvert`)
-	return `{boutons} boutons, {lumieres} lumières si tout était ouvert à la fois`
+	local pire = 0
+	for _, n in fenetres do
+		pire = math.max(pire, n)
+	end
+	assert(pire + lumieres <= 100, `{pire} lumières dans une fenêtre, et {lumieres} ailleurs`)
+	return `{boutons} boutons, au plus {pire} lumières dans une fenêtre et {lumieres} ailleurs`
 end)
 
--- La fenêtre de la boutique porte le même texte que son bouton : on cherche donc dans le menu de gauche.
+-- Une fenêtre peut porter le même texte que son bouton : on cherche donc dans le menu de gauche.
 local function boutonDuMenu(client: any, contenu: string): any
 	for _, o in client.joueur.PlayerGui.Fete.Menu:GetChildren() do
 		if o:IsA("TextButton") and o.Text == contenu then
@@ -133,7 +147,7 @@ end
 essai("bouton : appuyé, sa lumière s'éteint, il se creuse et son texte descend ; relâché, tout revient", function()
 	local sim = O.nouveau()
 	local ana = sim.arriver("Ana")
-	local bouton = boutonDuMenu(ana, "Lots et boutique")
+	local bouton = boutonDuMenu(ana, "Mes récompenses")
 	local function etat(): (number, number, number)
 		local dehors, dedans = 0, 0
 		for _, o in bouton:GetChildren() do
@@ -161,8 +175,8 @@ essai("manette : ouvrir une fenêtre choisit un bouton, B la ferme ; au doigt et
 	local function appuyerSurB()
 		sim.entree("Ana", { KeyCode = rbx.Enum.KeyCode.ButtonB })
 	end
-	local ouvrir = boutonDuMenu(ana, "Lots et boutique")
-	local boutique = O.menu(ana)["Boutique (Robux)"].Parent.Parent
+	local ouvrir = ana.joueur.PlayerGui.Fete.Menu:FindFirstChild("Boutique", true) -- le petit sac, sans texte
+	local boutique = O.menu(ana)["Boutique"].Parent
 	sim.toucher("Ana", ouvrir)
 	assert(boutique.Visible and GuiService.SelectedObject == nil, "à la souris")
 	sim.materiel("Ana", "Gamepad")

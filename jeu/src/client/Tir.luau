@@ -6,11 +6,13 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
+local Config = require(ReplicatedStorage.Commun.Config)
 local Tir = require(ReplicatedStorage.Commun.Tir)
 local Anim = require(script.Parent.Anim)
 local Interface = require(script.Parent.Interface)
 local Liaison = require(script.Parent.Liaison)
 local Poste = require(script.Parent.Poste)
+local Pseudo = require(script.Parent.Pseudo)
 local Sons = require(script.Parent.Sons)
 local player = Players.LocalPlayer
 local stand = Workspace.Carte.StandTir
@@ -155,7 +157,7 @@ local function animer(l: Ligne, t: number, simple: boolean)
 	end
 
 	-- La carabine monte à l'épaule du tireur, suit ce qu'il vise et recule un instant à chaque tir.
-	local tete = tireur and tireur.Character and tireur.Character:FindFirstChild("Head") :: BasePart?
+	local tete = tireur and tireur.Character and Pseudo.tete(tireur.Character)
 	if tete then
 		l.epaule = l.centre:PointToObjectSpace(tete.Position) + EPAULE
 	end
@@ -186,6 +188,15 @@ for rang, modele in stand.Lignes:GetChildren() do
 		animer(l, t, simple)
 	end)
 end
+
+-- La toute première partie est offerte : chacun lit son prix à lui.
+local function ecrirePrix()
+	for nom in lignes do
+		stand.Lignes[nom].Sol.Jouer.ActionText = if player:GetAttribute("TirOffert") then "Jouer (partie offerte)" else `Jouer ({Config.TIR.prix} pièces)`
+	end
+end
+player:GetAttributeChangedSignal("TirOffert"):Connect(ecrirePrix)
+ecrirePrix()
 
 Liaison.ecouter("TirLever", function(noms, cible, place, heure, duree, glisse)
 	for _, nom in noms do
@@ -316,7 +327,7 @@ for i, nom in { "Score", "Record", "Tickets" } do
 	nombres[nom] = Interface.titre(case, "", { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 52), TextSize = 38 })
 end
 local phrase = Interface.texte(fin.corps, "", { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 46) }) -- tout tient sans défiler sur le plus petit téléphone
-Interface.bouton(fin.pied, `Rejouer ({Tir.PRIX} pièces)`, true, function()
+Interface.bouton(fin.pied, `Rejouer ({Config.TIR.prix} pièces)`, true, function()
 	Liaison.envoyer("TirRejouer")
 end, { LayoutOrder = 1, Size = UDim2.fromOffset(210, 48) })
 Interface.bouton(fin.pied, "Quitter", false, Poste.quitter, { LayoutOrder = 2, Size = UDim2.fromOffset(120, 48) })

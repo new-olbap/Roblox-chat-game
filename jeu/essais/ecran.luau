@@ -30,6 +30,11 @@ essai("aperçu de l'écran : seulement ce qui est visible, et chaque objet à so
 	local ana = O.nouveau().arriver("Ana")
 	local corps, joueur = O.corps(ana, "Ana"), ana.joueur.PlayerGui
 	joueur:ClearAllChildren()
+	for _, objet in ana.jeu.Workspace:GetDescendants() do
+		if objet:IsA("BillboardGui") then
+			objet:Destroy() -- ceux de la carte : les soldes de la machine, la question du feu
+		end
+	end
 	creer(ana, "ScreenGui", { Name = "Jeu", Parent = joueur }, {
 		creer(ana, "Frame", { Name = "Ouverte" }, { creer(ana, "TextLabel", { Name = "Titre", Font = rbx.Enum.Font.FredokaOne }), creer(ana, "Sound", {}) }),
 		creer(ana, "Frame", { Name = "Fermee", Visible = false }, { creer(ana, "TextLabel", {}) }),

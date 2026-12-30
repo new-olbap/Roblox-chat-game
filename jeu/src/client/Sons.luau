@@ -66,9 +66,9 @@ function Sons.jouer(nom: string, piece: BasePart?)
 end
 
 -- Une musique. Rend le son, pour l'arrêter, changer son volume ou sa place (TimePosition : rejoindre un spectacle commencé) ;
--- rien s'il n'y a pas encore de fichier.
-function Sons.musique(nom: string, piece: BasePart?): Sound?
-	return lancer(nom, "Musique", piece)
+-- rien s'il n'y a pas encore de fichier. groupe : « Sons » pour un bruit sans fin, comme le feu, qui n'est pas une musique.
+function Sons.musique(nom: string, piece: BasePart?, groupe: string?): Sound?
+	return lancer(nom, groupe or "Musique", piece)
 end
 
 local function regler()

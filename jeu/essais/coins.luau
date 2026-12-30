@@ -14,6 +14,7 @@ local PREVU = {
 	Lanterne = { 116.3, -35.5, 3, 4.7, 10.5, V(-0.866, 0, 0.5) },
 	Lampions = { 113, 30, 3, 4.7, 12, V(-0.692, 0, -0.722) },
 	Lucioles = { 50, -94, 2, 3.2, 10, V(-1, 0, 0) },
+	Feu = { -94, 98.5, 8, 8, 21, V(0.762, 0, -0.648) },
 }
 -- Les terrains gardés pour plus tard : x et z du milieu, largeur, profondeur. Maison hantée, autos tamponneuses, montagnes russes.
 local LIBRES = { { -96, -82, 56, 50 }, { 93, -78.5, 62, 57 }, { 0, -119, 240, 14 } }
@@ -73,7 +74,7 @@ local function regarder(client: any, x: number, z: number)
 	client.camera.Focus = CFrame.new(x, 4, z)
 end
 
-essai("cinq coins à leur place, tournés vers le milieu, terrains gardés libres", function()
+essai("six coins à leur place, tournés vers le milieu, terrains gardés libres", function()
 	local sim = O.nouveau()
 	local carte = O.carte(sim.serveur)
 	local total, sieges = 0, {}
@@ -98,7 +99,8 @@ essai("cinq coins à leur place, tournés vers le milieu, terrains gardés libre
 			ouverture = math.min(ouverture, (-vers.Unit):Dot(p[6]) * -1)
 			table.insert(sieges, { nom, siege.Position })
 		end
-		assert(p[3] == 2 or ouverture > -0.75, nom .. " : l'entrée du cercle est libre du bon côté")
+		-- Au feu, l'angle est un peu plus serré, mais le cercle est plus grand : l'entrée est plus large que celle du grand coin.
+		assert(p[3] == 2 or ouverture > (if nom == "Feu" then -0.77 else -0.75), nom .. " : l'entrée du cercle est libre du bon côté")
 
 		local lumieres = 0
 		for _, objet in coin:GetDescendants() do
@@ -129,7 +131,7 @@ essai("cinq coins à leur place, tournés vers le milieu, terrains gardés libre
 			end
 		end
 	end
-	assert(total == 18 and #carte.Coins:GetChildren() == 5, "coussins : " .. total)
+	assert(total == 26 and #carte.Coins:GetChildren() == 6, "coussins : " .. total)
 	local proche = math.huge
 	for i, a in sieges do
 		for j = i + 1, #sieges do

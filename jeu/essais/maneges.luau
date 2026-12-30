@@ -69,7 +69,7 @@ essai("les joueurs se traversent, avec un accessoire ajouté plus tard et après
 		return n
 	end
 	local avant = pieces()
-	sim.serveur.parCle["humanoid:Ana"]:AddAccessory(sim.serveur.jeu.ServerStorage.Accessoires.Ailes:Clone())
+	O.ailes(sim, "Ana")
 	assert(avant > 1 and pieces() > avant)
 	sim.reapparaitre("Ana")
 	sim.avancer(1)

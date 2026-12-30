@@ -18,7 +18,6 @@ local Carrousel = {
 	REUSSI = 0.35, -- et pour « Réussi ! »
 	ECOUTE = 0.8, -- plus loin que ça, un appui ne compte pas : on n'a pas visé cet anneau
 	ENSEMBLE = 4, -- anneaux gagnés ensemble pour illuminer le carrousel
-	TICKETS = 3, -- pour chacun de ceux qui en ont attrapé au moins un
 	LUMIERE = 6, -- secondes d'illumination…
 	FONDU = 1, -- … dont celle-ci pour s'allumer, et autant pour s'éteindre
 }
