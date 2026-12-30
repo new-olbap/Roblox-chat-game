@@ -5,8 +5,9 @@ local CFrame, V, A = O.CFrame, O.V, O.A
 local P, cyl, pose = O.P, O.cyl, O.pose
 
 local decor = O.lieu("Decor")
-P(decor, V(620, 4, 620), CFrame.new(0, -2.5, 0), O.SOMBRE, { nom = "Sol", ombre = false }) -- la ville, un peu plus bas
-P(decor, V(300, 4, 300), CFrame.new(0, -2, 0), O.HERBE, { nom = "Sol" })
+local MILIEU = CFrame.new(0, 0, -20) -- le terrain va plus loin derrière la grande roue que devant l'entrée
+P(decor, V(800, 4, 800), MILIEU * CFrame.new(0, -2.5, 0), O.SOMBRE, { nom = "Sol", ombre = false }) -- la ville, un peu plus bas
+P(decor, V(372, 4, 372), MILIEU * CFrame.new(0, -2, 0), O.HERBE, { nom = "Sol" })
 pose("Pelouse", "Decor", CFrame.new())
 pose("Chemins", "Decor", CFrame.new())
 for _, c in CHEMINS do
@@ -20,18 +21,18 @@ for _, c in CHEMINS do
 end
 pose("Place", "Decor", CFrame.new())
 cyl(decor, 84, 0.2, CFrame.new(0, 0.1, 0), O.CHEMIN)
--- L'anneau rose est un disque qui dépasse sous un autre.
-cyl(decor, 46, 0.24, CFrame.new(0, 0.14, 0), O.ROSE)
+-- L'anneau rouge est un disque qui dépasse sous un autre.
+cyl(decor, 46, 0.24, CFrame.new(0, 0.14, 0), O.ROUGE)
 cyl(decor, 44.6, 0.28, CFrame.new(0, 0.16, 0), O.CHEMIN)
 
--- Clôture, et mur invisible juste derrière. Une ampoule tous les trois poteaux.
+-- Clôture, et mur invisible juste derrière. Une ampoule tous les trois poteaux. Le dernier poteau d'un côté est le premier du suivant.
 for i = 0, 3 do
-	local cote = A(0, i * math.pi / 2, 0)
-	P(decor, V(260, 60, 2), cote * CFrame.new(0, 30, -130), O.NUIT, { trans = 1, ombre = false, nom = "Limite" })
-	for j = -12, 12 do
-		local poteau = cote * CFrame.new(j * 10.4, 0, -128)
-		P(decor, V(1, 6, 1), poteau * CFrame.new(0, 3, 0), O.VIOLET)
-		if j < 12 then
+	local cote = MILIEU * A(0, i * math.pi / 2, 0)
+	P(decor, V(362, 60, 2), cote * CFrame.new(0, 30, -179), O.NUIT, { trans = 1, ombre = false, nom = "Limite" })
+	for j = -17, 17 do
+		local poteau = cote * CFrame.new(j * 10.4, 0, -17 * 10.4)
+		if j < 17 then
+			P(decor, V(1, 6, 1), poteau * CFrame.new(0, 3, 0), O.GRENAT)
 			pose("Cloture", "Decor", poteau)
 			P(decor, V(10.4, 0.5, 0.5), poteau * CFrame.new(5.2, 4.6, 0), O.FIL)
 			if j % 3 == 0 then
@@ -51,14 +52,14 @@ local function hasard(): number
 end
 for i = 0, 47 do
 	local angle = i / 48 * 2 * math.pi
-	local hauteur = 30 + hasard() * 55
-	local cadre = A(0, angle, 0) * CFrame.new(0, hauteur / 2 - 2, -(215 + hasard() * 25))
-	local genre = if hauteur < 48 then "A" elseif hauteur < 66 then "B" else "C"
-	pose("Immeuble" .. genre, "Decor", A(0, angle, 0) * CFrame.new(0, -2, -(215 + (i * 7) % 20)))
-	P(decor, V(24, hauteur, 16), cadre, O.SOMBRE, { ombre = false, fantome = true })
+	local hauteur = 40 + hasard() * 70
+	local cadre = MILIEU * A(0, angle, 0) * CFrame.new(0, hauteur / 2 - 2, -(290 + hasard() * 25))
+	local genre = if hauteur < 62 then "A" elseif hauteur < 86 then "B" else "C"
+	pose("Immeuble" .. genre, "Decor", MILIEU * A(0, angle, 0) * CFrame.new(0, -2, -(290 + (i * 7) % 20)), nil, 1.3)
+	P(decor, V(30, hauteur, 20), cadre, O.SOMBRE, { ombre = false, fantome = true })
 	for k = 1, 5 do
 		if (i * 7 + k * 3) % 10 < 3 then
-			local fenetre = cadre * CFrame.new((k % 3 - 1) * 6.5, hauteur / 2 - 6 - k * 4.5, 8.2)
+			local fenetre = cadre * CFrame.new((k % 3 - 1) * 8, hauteur / 2 - 6 - k * 5, 10.2)
 			P(decor, V(2.4, 2.4, 0.4), fenetre, FENETRE, { neon = true, fantome = true })
 		end
 	end

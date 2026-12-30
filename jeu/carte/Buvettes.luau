@@ -5,16 +5,16 @@ local Buvettes = require("../src/commun/Buvettes")
 local PLATS = Buvettes.PLATS :: any
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, pose = O.P, O.pose
-local CREME, DORE, BOIS, NOIR = O.hex("FFE9C7"), O.DORE, O.hex("B9703F"), O.hex("17122E")
+local CREME, DORE, BOIS, NOIR = O.hex("FFE9C7"), O.DORE, O.hex("A8623A"), O.hex("121833")
 local FANTOME = { fantome = true }
 local HAUT = 3.95 -- le dessus du comptoir
 
 -- 1. Les gourmandises : des objets à tenir (Tool). L'origine est là où la main serre. Chaque bloc : { taille, place, couleur, forme?, nom? }
 local BLOCS = {
-	Barbapapa = { { V(0.2, 1.3, 0.2), V(0, 0.1, 0), O.BLANC }, { V(1.5, 1.5, 1.5), V(0, 1.4, 0), O.ROSE, "Ball" } },
-	Popcorn = { { V(1.1, 1.2, 1.1), V(0, 0.1, -0.6), O.ROSE }, { V(1, 0.4, 1), V(0, 0.9, -0.6), CREME } },
-	Crepe = { { V(1.3, 1.5, 0.25), V(0, 0.7, 0), DORE }, { V(0.7, 0.9, 0.35), V(0, 0, 0), O.CYAN } },
-	Gaufre = { { V(1.2, 1.5, 0.3), V(0, 0.7, 0), BOIS }, { V(1.25, 0.7, 0.4), V(0, 0, 0), O.VIOLET } },
+	Barbapapa = { { V(0.2, 1.3, 0.2), V(0, 0.1, 0), O.BLANC }, { V(1.5, 1.5, 1.5), V(0, 1.4, 0), O.ROUGE, "Ball" } },
+	Popcorn = { { V(1.1, 1.2, 1.1), V(0, 0.1, -0.6), O.ROUGE }, { V(1, 0.4, 1), V(0, 0.9, -0.6), CREME } },
+	Crepe = { { V(1.3, 1.5, 0.25), V(0, 0.7, 0), DORE }, { V(0.7, 0.9, 0.35), V(0, 0, 0), O.CANARD } },
+	Gaufre = { { V(1.2, 1.5, 0.3), V(0, 0.7, 0), BOIS }, { V(1.25, 0.7, 0.4), V(0, 0, 0), O.GRENAT } },
 	Guimauve = { -- deux pièces ont le nom de celles du modèle : serveur/Feu.luau les colore et les éteint, avec ou sans modèles
 		{ V(0.16, 3.4, 0.16), V(0, -0.5, 0), BOIS },
 		{ V(0.8, 0.95, 0.8), V(0, 1.5, 0), O.BLANC, "Block", "Guimauve__Var" },
@@ -23,7 +23,7 @@ local BLOCS = {
 }
 local MAISON = { -- en plus, sur la version décorée : chantilly, fraise, étoile en sucre
 	{ V(0.9, 0.9, 0.9), V(0, 1.7, -0.1), O.BLANC, "Ball" },
-	{ V(0.4, 0.4, 0.4), V(0.2, 2.2, -0.1), O.ROSE, "Ball" },
+	{ V(0.4, 0.4, 0.4), V(0.2, 2.2, -0.1), O.ROUGE, "Ball" },
 	{ V(0.3, 0.3, 0.3), V(-0.3, 2, -0.3), O.JAUNE, "Block" },
 }
 local GRANDIT = 1.3 -- la version maison, à côté de la simple
@@ -84,7 +84,7 @@ local function mains(piece: any, cadre: any, droite: any, gauche: any)
 end
 local APPAREILS = {
 	Barbapapa = function(place, chemin, q)
-		O.cyl(place, 2.4, 0.6, q * CFrame.new(0, 0.3, 0), O.VIOLET, FANTOME)
+		O.cyl(place, 2.4, 0.6, q * CFrame.new(0, 0.3, 0), O.GRENAT, FANTOME)
 		pose("CuveBarbapapa", chemin, q)
 		local bouge, axe = O.modele("Bouge", place), q * CFrame.new(0, 0.75, 0)
 		pivot(bouge, axe)
@@ -96,7 +96,7 @@ local APPAREILS = {
 		O.cyl(place, 2, 0.4, q * CFrame.new(0, 0.2, 0), O.SOMBRE, FANTOME)
 		pose("Rechaud", chemin, q)
 		local bouge = O.modele("Bouge", place)
-		O.cyl(bouge, 2.2, 0.8, q * CFrame.new(0, 0.9, 0), O.ROSE, FANTOME)
+		O.cyl(bouge, 2.2, 0.8, q * CFrame.new(0, 0.9, 0), O.ROUGE, FANTOME)
 		mains(pivot(bouge, q), q, V(1.4, 1, 0.35), V(-1.4, 1, 0.35))
 		pose("MarmitePopcorn", chemin .. "/Bouge", q)
 		for i = 1, 6 do
@@ -120,7 +120,7 @@ local APPAREILS = {
 		pose("CrepeRonde", chemin .. "/Galette", c)
 	end,
 	Gaufre = function(place, chemin, q)
-		P(place, V(2.2, 0.5, 1.8), q * CFrame.new(0, 0.25, 0), O.VIOLET, FANTOME)
+		P(place, V(2.2, 0.5, 1.8), q * CFrame.new(0, 0.25, 0), O.GRENAT, FANTOME)
 		pose("Gaufrier", chemin, q)
 		local bouge, axe = O.modele("Bouge", place), q * CFrame.new(-1.05, 0.6, 0) -- la charnière : le couvercle s'ouvre comme un livre
 		mains(pivot(bouge, axe), q, V(1.35, 0.8, 0.5), V(-0.95, 0.2, 1.2))
@@ -131,10 +131,10 @@ local APPAREILS = {
 
 -- 3. Les stands
 local STANDS = {
-	{ x = -42, z = -73, couleur = O.ROSE, titre = "BARBE À PAPA" },
+	{ x = -42, z = -73, couleur = O.ROUGE, titre = "BARBE À PAPA" },
 	{ x = 42, z = -73, couleur = O.JAUNE, titre = "POP-CORN" },
-	{ x = -51, z = 83, couleur = O.CYAN, titre = "CRÊPES" },
-	{ x = 51, z = 83, couleur = O.VIOLET, titre = "GAUFRES" },
+	{ x = -51, z = 83, couleur = O.CANARD, titre = "CRÊPES" },
+	{ x = 51, z = 83, couleur = O.GRENAT, titre = "GAUFRES" },
 }
 local decor = O.lieu("Decor")
 for i, b in STANDS do
@@ -146,7 +146,7 @@ for i, b in STANDS do
 	local comptoir = P(buvette, V(14, 3.6, 2.4), cadre * CFrame.new(0, 1.8, 0), b.couleur, { nom = "Comptoir" })
 	O.invite(comptoir, "Commander", "Commander", plat.nom)
 	P(buvette, V(15, 0.5, 3.2), cadre * CFrame.new(0, HAUT - 0.25, 0), O.BLANC)
-	P(buvette, V(14, 11, 0.8), cadre * CFrame.new(0, 5.5, 8), O.VIOLET) -- mur du fond
+	P(buvette, V(14, 11, 0.8), cadre * CFrame.new(0, 5.5, 8), O.GRENAT) -- mur du fond
 	for _, x in { -7, 7 } do
 		P(buvette, V(0.8, 11, 8), cadre * CFrame.new(x, 5.5, 4), b.couleur)
 	end

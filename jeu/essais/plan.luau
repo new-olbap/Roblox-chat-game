@@ -118,7 +118,7 @@ essai("assis sur un banc ou un coussin : ni mur ni arbre entre la caméra et soi
 			table.insert(caches, p)
 		end
 	end
-	for _, lieu in { carte.Coins, carte.Nature, carte.Place } do
+	for _, lieu in { carte.Coins, carte.Nature, carte.Place, carte.Promenade, carte.Colline, carte.Etang } do
 		for _, siege in lieu:GetDescendants() do
 			if siege:IsA("Seat") then
 				sieges += 1
@@ -149,7 +149,7 @@ essai("sentiers des coins : tout droit jusqu'au milieu, sans toucher un coussin"
 				end
 			end
 			milieu /= #sieges
-			local bout = V(c.reperes[#c.reperes][1], milieu.Y, c.reperes[#c.reperes][2])
+			local bout = V(c.points[#c.points][1], milieu.Y, c.points[#c.points][2])
 			for pas = 0, 20 do
 				for _, siege in sieges do
 					local ecart = siege.CFrame:PointToObjectSpace(bout:Lerp(milieu, pas / 20)):Abs() - siege.Size / 2

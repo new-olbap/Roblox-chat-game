@@ -11,21 +11,21 @@ local stand = O.lieu("StandTir")
 local cadre = O.viser(V(88, 0, -22), V(0, 0, -22))
 pose("StandTir", "StandTir", cadre)
 P(stand, V(LARGEUR, 1, 20), cadre * CFrame.new(0, 0.3, 8), O.SOMBRE)
-P(stand, V(LARGEUR, 18, 1), cadre * CFrame.new(0, 9, 18), O.VIOLET)
+P(stand, V(LARGEUR, 18, 1), cadre * CFrame.new(0, 9, 18), O.GRENAT)
 for _, x in { -LARGEUR / 2, LARGEUR / 2 } do
-	P(stand, V(1, 18, 19), cadre * CFrame.new(x, 9, 8.5), O.ROSE)
+	P(stand, V(1, 18, 19), cadre * CFrame.new(x, 9, 8.5), O.ROUGE)
 	cyl(stand, 1, 17, cadre * CFrame.new(x, 8.5, -5), O.BLANC)
 end
-P(stand, V(LARGEUR, 3.4, 2.4), cadre * CFrame.new(0, 1.7, 0), O.ROSE)
+P(stand, V(LARGEUR, 3.4, 2.4), cadre * CFrame.new(0, 1.7, 0), O.ROUGE)
 P(stand, V(LARGEUR + 1, 0.5, 3.2), cadre * CFrame.new(0, 3.6, 0), O.BLANC)
 P(stand, V(LARGEUR, 0.4, 0.4), cadre * CFrame.new(0, 3.2, -1.5), O.DORE, { fantome = true })
-O.auvent(stand, cadre * CFrame.new(0, 0, 5), LARGEUR + 2, 24, 18.5, O.ROSE)
+O.auvent(stand, cadre * CFrame.new(0, 0, 5), LARGEUR + 2, 24, 18.5, O.ROUGE)
 
 -- L'enseigne est à part : ses néons battent quand quelqu'un gagne.
 local enseigne = O.modele("Enseigne", stand)
 local haut = cadre * CFrame.new(0, 24.6, -6)
 pose("EnseigneTir", "StandTir/Enseigne", haut)
-O.enseigne(P(enseigne, V(30, 6, 1), haut, O.SOMBRE), "STAND DE TIR", O.ROSE)
+O.enseigne(P(enseigne, V(30, 6, 1), haut, O.SOMBRE), "STAND DE TIR", O.ROUGE)
 for _, y in { -3.3, 3.3 } do
 	P(enseigne, V(31, 0.6, 1.4), haut * CFrame.new(0, y, 0), O.JAUNE, { neon = true })
 end
@@ -44,7 +44,7 @@ local function cible(parent: any, k: number, pied: any)
 	P(parent, V(0.3, Tir.CENTRE, 0.3), pied * CFrame.new(0, Tir.CENTRE / 2, 0.3), O.NUIT, DECOR)
 	if k <= 4 then
 		for i, part in { 1, 0.7, 0.4 } do
-			P(parent, V(0.3 + i * 0.1, r * 2 * part, r * 2 * part), milieu * A(0, pi / 2, 0), if i == 2 then O.BLANC elseif k == 4 then O.CYAN else O.ROSE, {
+			P(parent, V(0.3 + i * 0.1, r * 2 * part, r * 2 * part), milieu * A(0, pi / 2, 0), if i == 2 then O.BLANC elseif k == 4 then O.CANARD else O.ROUGE, {
 				nom = if i == 1 then "Disque" else nil,
 				forme = "Cylinder",
 				neon = i == 1,
@@ -78,7 +78,7 @@ for i = 1, 4 do
 	O.ecran(P(ligne, V(8, 2.4, 0.4), c * CFrame.new(0, 14.9, -5.6) * A(-0.12, 0, 0), O.SOMBRE, { nom = "Ecran", fantome = true }), {
 		{ nom = "Nom", t = "Place libre", x = 0.04, y = 0.06, w = 0.92, h = 0.44 },
 		{ nom = "Score", t = `{Config.TIR.prix} pièces`, x = 0.04, y = 0.52, w = 0.62, h = 0.42, c = O.JAUNE },
-		{ nom = "Serie", t = "", x = 0.7, y = 0.52, w = 0.26, h = 0.42, c = O.CYAN },
+		{ nom = "Serie", t = "", x = 0.7, y = 0.52, w = 0.26, h = 0.42, c = O.CANARD },
 	})
 	if i < 4 then
 		P(ligne, V(0.5, 7, 14), c * CFrame.new(5.5, 4, 10), O.SOMBRE)

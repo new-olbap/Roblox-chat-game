@@ -6,10 +6,10 @@
 --      local O = require("./outils")
 --      local coins = O.lieu("Coins")                        -- le dossier Carte.Coins
 --      local cf = O.viser(O.V(60, 0, 60), O.V(0, 0, 0))     -- au sol en (60, 0, 60), face à la place
---      local borne = O.P(coins, O.V(2, 4, 2), cf * O.CFrame.new(0, 2, 0), O.ROSE, { nom = "Borne" })
+--      local borne = O.P(coins, O.V(2, 4, 2), cf * O.CFrame.new(0, 2, 0), O.ROUGE, { nom = "Borne" })
 --      O.invite(borne, "Lire", "Lire", "Borne")
 -- 2. La pose, juste après. Elle mettra le modèle « Borne » dans Carte.Coins (« Coins/Nord » : un sous-dossier) :
---      O.pose("Borne", "Coins", cf, O.CYAN)                 -- CYAN : la couleur des pièces « Var » du modèle
+--      O.pose("Borne", "Coins", cf, O.CANARD)                 -- CANARD : la couleur des pièces « Var » du modèle
 -- 3. Le modèle, dans blender/pieces/Coins.py, dessiné autour du point posé (formes : voir blender/outils.py) :
 --      @modele
 --      def Borne(m):                                        # nom sans accent ni espace
@@ -18,7 +18,7 @@
 -- 4. Quand les modèles sont installés, il ne reste des formes simples que :
 --    - visibles : celles nommées Sol, Ecran, DalleA, DalleB ou Arrivee, avec leur texte (SurfaceGui) ;
 --    - invisibles : celles qui bloquent le passage, celles qui ont un enfant (invite, lumière…), et Centre, Pivot,
---      Vue, Siege. Le reste est supprimé, comme les textes des panneaux. Joueurs et clics traversent les modèles.
+--      Vue, Siege, Depart. Le reste est supprimé, comme les textes des panneaux. Joueurs et clics traversent les modèles.
 -- 5. Ce qui bouge ensemble va dans un même Model, forme simple et pose (voir GrandeRoue : Tourne, Cabines).
 --    Ce qui se porte va dans ServerStorage.Accessoires, avec une pièce « Handle » et sans O.pose (voir Buvettes).
 -- 6. À la fin du fichier : return function(carte) … end, un contrôle rejoué sur la carte fabriquée, ou return nil.
@@ -34,13 +34,13 @@ local O = { CFrame = CFrame, Enum = Enum, V = V, A = A } :: any
 function O.hex(code: string): any
 	return Color3.fromRGB(tonumber(code:sub(1, 2), 16), tonumber(code:sub(3, 4), 16), tonumber(code:sub(5, 6), 16))
 end
-O.ROSE, O.JAUNE, O.CYAN, O.VIOLET, O.BLANC = O.hex("FF2F92"), O.hex("FFE14D"), O.hex("21D4FD"), O.hex("8B5CFF"), O.hex("FFFFFF")
-O.NUIT, O.SOMBRE, O.CHEMIN = O.hex("3A3370"), O.hex("241C50"), O.hex("544A96")
-O.HERBE, O.ALLEE, O.FIL = O.hex("2B8A68"), O.hex("DDD2F7"), O.hex("B5487F")
+O.ROUGE, O.JAUNE, O.CANARD, O.GRENAT, O.BLANC = O.hex("D93A30"), O.hex("F2B33D"), O.hex("2E8C93"), O.hex("A8322C"), O.hex("FFF3DC")
+O.NUIT, O.SOMBRE, O.CHEMIN = O.hex("24336B"), O.hex("1A2450"), O.hex("9A5F49")
+O.HERBE, O.ALLEE, O.FIL = O.hex("3E8557"), O.hex("F0DDB8"), O.hex("A8493F")
 -- Le néon est réservé aux enseignes et à quelques contours. Tout le reste est mat, ou une ampoule de cette couleur chaude.
-O.CHAUD, O.DORE = O.hex("FFD29A"), O.hex("E9B44C")
-local FETE = { O.ROSE, O.JAUNE, O.CYAN, O.VIOLET }
--- Rose, jaune, cyan, violet, puis on recommence : pour alterner dans une boucle.
+O.CHAUD, O.DORE = O.hex("FFD29A"), O.hex("E3A63A")
+local FETE = { O.ROUGE, O.JAUNE, O.CANARD, O.GRENAT }
+-- Rouge, jaune, bleu canard, grenat, puis on recommence : pour alterner dans une boucle.
 function O.couleur(i: number): any
 	return FETE[i % 4 + 1]
 end

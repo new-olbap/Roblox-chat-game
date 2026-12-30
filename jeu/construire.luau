@@ -1,4 +1,4 @@
--- Fabrique FeteForaine.rbxl (carte + scripts), ../blender/poses.json (où vont les modèles, et les chemins) et apercu.json (les formes visibles).
+-- Fabrique FeteForaine.rbxl (carte + scripts), ../blender/poses.json (où vont les modèles, les chemins et les haies) et apercu.json (les formes visibles).
 -- La carte est dans jeu/carte, un fichier par lieu. Pour ajouter un objet, lis le début de carte/outils.luau.
 local fs, serde, rbx = require("@lune/fs"), require("@lune/serde"), require("@lune/roblox")
 local O = require("./carte/outils")
@@ -6,7 +6,7 @@ local creer, jeu = O.creer, O.jeu
 local workspace = jeu:GetService("Workspace")
 
 -- 1. La carte. L'ordre des lieux est celui des objets dans le fichier.
-local LIEUX = { "Sol", "Nature", "Megaphone", "Place", "Entree", "GrandeRoue", "Carrousel", "StandTir", "Machine", "Debat", "Buvettes", "Coins", "Feu", "Photomaton", "Talents", "Ambiance", "Parures" }
+local LIEUX = { "Sol", "Nature", "Promenade", "Colline", "Etang", "Labyrinthe", "Megaphone", "Place", "Entree", "GrandeRoue", "Carrousel", "StandTir", "Machine", "Debat", "Buvettes", "Coins", "Feu", "Photomaton", "Talents", "Ambiance", "Parures" }
 local controles = {}
 for _, nom in LIEUX do
 	local controle = require("./carte/" .. nom)
@@ -40,7 +40,7 @@ for _, p in O.poses do
 		table.insert(ordre, p[1])
 	end
 end
-fs.writeFile("../blender/poses.json", serde.encode("json", { poses = O.poses, origines = origines, ordre = ordre, chemins = require("./carte/chemins") }))
+fs.writeFile("../blender/poses.json", serde.encode("json", { poses = O.poses, origines = origines, ordre = ordre, chemins = require("./carte/chemins"), labyrinthe = require("./carte/labyrinthe_plan") }))
 local source = { "-- Généré par construire.luau\nreturn {\norigines = {" }
 for _, nom in ordre do
 	table.insert(source, `{nom}=\{{table.concat(origines[nom], ",")}},`)

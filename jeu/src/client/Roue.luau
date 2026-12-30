@@ -47,11 +47,11 @@ end, { lente = true, deLoin = true })
 -- les passagers, et deux derrière la roue. Vues d'en bas, elles sont toutes dans le ciel, autour de la roue.
 local gerbes: { ParticleEmitter } = {}
 for _, g in {
-	{ Vector3.new(-9, 32, 32), Color3.fromRGB(33, 212, 253) },
-	{ Vector3.new(26, 39, -12), Color3.fromRGB(33, 212, 253) },
-	{ Vector3.new(9, 34, 32), Color3.fromRGB(255, 47, 146) },
-	{ Vector3.new(-26, 39, -12), Color3.fromRGB(255, 47, 146) },
-	{ Vector3.new(0, 37, 34), Color3.fromRGB(255, 225, 77) },
+	{ Vector3.new(-9, 32, 32), Color3.fromRGB(70, 200, 205) },
+	{ Vector3.new(26, 39, -12), Color3.fromRGB(70, 200, 205) },
+	{ Vector3.new(9, 34, 32), Color3.fromRGB(255, 95, 70) },
+	{ Vector3.new(-26, 39, -12), Color3.fromRGB(255, 95, 70) },
+	{ Vector3.new(0, 37, 34), Color3.fromRGB(255, 200, 90) },
 } do
 	local point = Instance.new("Attachment")
 	point.Position = g[1]

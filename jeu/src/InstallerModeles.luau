@@ -2,16 +2,16 @@
 --   require(game.ServerStorage.InstallerModeles)()
 -- Remplace les formes simples par les modèles Blender. On peut le relancer sans risque.
 local COULEURS = {
-	Rose = "FF2F92", Jaune = "FFE14D", Cyan = "21D4FD", Violet = "8B5CFF", Blanc = "FFFFFF",
-	Sombre = "241C50", Nuit = "3A3370", Chemin = "544A96", Dalle = "6A5DB8", Metal = "5A5480",
-	Bois = "B9703F", Dore = "E9B44C", Creme = "FFE9C7", Noir = "17122E", Disque = "463C6E", Coeur = "FFFFFF",
-	Chaud = "FFD29A", Fenetre = "C79A66", Fil = "B5487F", Herbe = "2B8A68", HerbeC = "329872",
-	Allee = "DDD2F7", Bord = "9C8BD0", Pave = "CBBCEE", Feuille = "35A877", Feuille2 = "4CC389", Feuille3 = "2A8F6B", Buche = "8A5230",
-	Terre = "B8937A", Pierre = "8F86B5", Braise = "FF7A2F", Rideau = "C22765", Rideau2 = "9C1C54", Planche = "C98A55", Rayure = "F3E6CF",
-	Argent = "C9CEDF", Rouge = "E0344B", Vitre = "DDEBFF", Lune = "9CC4FF", Givre = "E6F0FF",
+	Rouge = "D93A30", Jaune = "F2B33D", Canard = "2E8C93", Grenat = "A8322C", Blanc = "FFF3DC",
+	Sombre = "1A2450", Nuit = "24336B", Chemin = "9A5F49", Dalle = "B4775C", Metal = "5B6488",
+	Bois = "A8623A", Dore = "E3A63A", Creme = "FFE9C7", Noir = "121833", Disque = "5B6488", Coeur = "FFFFFF",
+	Chaud = "FFD29A", Fenetre = "C79A66", Fil = "A8493F", Herbe = "3E8557", HerbeC = "48925F",
+	Allee = "F0DDB8", Bord = "BE9560", Pave = "E2C99B", Feuille = "4E9C5C", Feuille2 = "66B06B", Feuille3 = "3F8650", Buche = "7A4A2C",
+	Terre = "B98A62", Pierre = "9A9388", Braise = "FF7A2F", Rideau = "B32A2A", Rideau2 = "8A1F22", Planche = "C98A55", Rayure = "FFE9C7",
+	Eau = "2F7F9A", EauC = "4C9DB3", Argent = "C9CEDF", Vitre = "DDEBFF", Lune = "9CC4FF", Givre = "E6F0FF",
 	PastelRose = "FFB3D1", PastelJaune = "FFE3A3", PastelVert = "B8F0C8", PastelBleu = "A8D8FF", PastelLilas = "D9C2FF",
 }
-local GARDER = { Centre = true, Pivot = true, Vue = true, Siege = true }
+local GARDER = { Centre = true, Pivot = true, Vue = true, Siege = true, Depart = true }
 local VISIBLES = { DalleA = true, DalleB = true, Arrivee = true, Sol = true, Ecran = true, Cable = true }
 
 -- « Parent = nil » et pas Destroy : Ctrl+Z dans Studio sait le défaire.

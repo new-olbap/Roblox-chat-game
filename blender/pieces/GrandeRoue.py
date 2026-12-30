@@ -6,26 +6,26 @@ from outils import *
 @modele
 def RoueTourne(m):
     for d in (-5, 5):
-        m.anneau("Rose", 34, 0.55, T(0, 0, d), 72)
-        m.anneau("RoseN", 34.7, 0.24, T(0, 0, d * 1.06), 72, 6)
-        m.anneau("Violet", 24, 0.34, T(0, 0, d), 60, 6)
+        m.anneau("Rouge", 34, 0.55, T(0, 0, d), 72)
+        m.anneau("RougeN", 34.7, 0.24, T(0, 0, d * 1.06), 72, 6)
+        m.anneau("Grenat", 24, 0.34, T(0, 0, d), 60, 6)
         m.anneau("Blanc", 36, 0.24, T(0, 0, d), 60, 6)
         for i in range(24):  # aucun rayon ni croisillon à hauteur des yeux d'une cabine arrêtée en haut : la vue reste libre
             a = (i + 0.5) * pi / 12
             u = lambda r, b=a: (r * cos(b), r * sin(b), d)
-            m.tube("Blanc" if i % 2 else "Cyan", [u(2.4), u(34)], 0.26, seg=6)
+            m.tube("Blanc" if i % 2 else "Canard", [u(2.4), u(34)], 0.26, seg=6)
             m.tube("Blanc", [u(34), u(36, a + pi / 24)], 0.16, seg=5)
             m.tube("Blanc", [u(36, a + pi / 24), u(34, a + pi / 12)], 0.16, seg=5)
         s = 1 if d > 0 else -1
         M = T(0, 0, d) @ RX(s * pi / 2)
-        m.tour(["Rose", "Blanc"], [(6.4, -0.1), (6.2, 0.5), (3.2, 1.1)], M, 24)
+        m.tour(["Rouge", "Blanc"], [(6.4, -0.1), (6.2, 0.5), (3.2, 1.1)], M, 24)
         m.tour("Dore", [(6.5, -0.2), (6.7, 0.1), (6.4, 0.4)], M, 32)
         m.tour("Dore", [(3.3, 1), (3.1, 1.4), (1.6, 1.9), (0, 2)], M, 24)
         for a, x, y in cercle(6, 5):
             m.boule("ChaudN", 0.34, T(x, y, d + s * 0.75), 8, 6)
-    for i in range(12):  # relient les deux cercles violets, plus bas que le fond des cabines
+    for i in range(12):  # relient les deux cercles grenat, plus bas que le fond des cabines
         a = i * pi / 6
-        m.tube("Violet", [(24 * cos(a), 24 * sin(a), -5), (24 * cos(a), 24 * sin(a), 5)], 0.22, seg=6)
+        m.tube("Grenat", [(24 * cos(a), 24 * sin(a), -5), (24 * cos(a), 24 * sin(a), 5)], 0.22, seg=6)
     m.cyl("Dore", 1.7, 16, RX(pi / 2), 20)
 
 
@@ -42,20 +42,20 @@ def RoueSupport(m):
     for d in (-1, 1):
         for s in (-1, 1):
             a, b = V((0, 43, d * 8.2)), V((s * 20, 0, d * 11))
-            m.tube("Cyan", [a, a.lerp(b, 0.5), b], [0.95, 1.15, 1.4], seg=12)
-            m.tube("CyanN", [a + V((0, 0, d * 1.1)), b + V((0, 1, d * 1.5))], 0.18, seg=6)
-            m.tour("Violet", [(3, 0), (3, 1), (2.2, 1.6), (1.4, 2.2)], T(*b), 18)
+            m.tube("Canard", [a, a.lerp(b, 0.5), b], [0.95, 1.15, 1.4], seg=12)
+            m.tube("CanardN", [a + V((0, 0, d * 1.1)), b + V((0, 1, d * 1.5))], 0.18, seg=6)
+            m.tour("Grenat", [(3, 0), (3, 1), (2.2, 1.6), (1.4, 2.2)], T(*b), 18)
             m.tour("Dore", [(3.05, 0.9), (3.15, 1.1), (2.9, 1.3)], T(*b), 18)
             for t in (0.4, 0.75):
                 p = a.lerp(b, t)
                 m.boule("ChaudN", 0.45, T(p.x, p.y, p.z + d * 1.25), 8, 6)
         for t in (0.45, 0.78):
-            m.tube("Cyan", [tuple(V((0, 43, d * 8.2)).lerp(V((s * 20, 0, d * 11)), t)) for s in (-1, 1)], 0.6)
+            m.tube("Canard", [tuple(V((0, 43, d * 8.2)).lerp(V((s * 20, 0, d * 11)), t)) for s in (-1, 1)], 0.6)
         m.tour("Dore", [(2.6, -1.2), (2.8, 0), (2.4, 1.2), (0, 1.5)], T(0, 43, d * 8.4) @ RX(d * pi / 2), 24)
-    m.boite("Violet", 26, 1, 12, T(0, 0.52, 22), 0.3, 3)
+    m.boite("Grenat", 26, 1, 12, T(0, 0.52, 22), 0.3, 3)
     m.boite("Dalle", 24.8, 0.2, 10.8, T(0, 1.02, 22), 0.08)
-    m.boite("Cyan", 26.2, 0.24, 0.24, T(0, 0.75, 28), 0.08, 1)
-    m.boite("Violet", 12, 0.34, 1.2, T(0, 0.17, 28.7), 0.1)
+    m.boite("Canard", 26.2, 0.24, 0.24, T(0, 0.75, 28), 0.08, 1)
+    m.boite("Grenat", 12, 0.34, 1.2, T(0, 0.17, 28.7), 0.1)
     for s in (-1, 1):
         for z in (17, 22, 27):
             m.tour("Blanc", [(0.3, 1), (0.24, 4.3)], T(s * 12.4, 0, z), 10)
@@ -88,5 +88,5 @@ def Cabine(m):
 
 
 vue("roue", (26, 14, -42), (0, 34, -94), 22)
-lampe(0, 30, -74, (1, 0.55, 0.8), 12000, 20)
+lampe(0, 30, -74, (1, 0.72, 0.55), 12000, 20)
 lampe(0, 75, -94, (1, 0.88, 0.7), 230, 0)  # la cabine du haut : dans le jeu, chaque passager a sa lumière

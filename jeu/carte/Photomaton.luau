@@ -20,15 +20,15 @@ end
 
 -- 1. Les murs. Devant, 8,6 studs d'ouverture : le rideau reste tiré sur le côté, l'intérieur se voit toujours.
 P(cabine, V(12.9, 0.3, 6.9), a(0, 0.15, 0.1), O.DORE)
-P(cabine, V(12.4, 9, 0.3), a(0, 4.8, 3.2), O.CYAN)
+P(cabine, V(12.4, 9, 0.3), a(0, 4.8, 3.2), O.CANARD)
 for _, s in { -1, 1 } do
-	P(cabine, V(0.5, 9, 6.3), a(s * 6, 4.8, 0.1), O.CYAN)
+	P(cabine, V(0.5, 9, 6.3), a(s * 6, 4.8, 0.1), O.CANARD)
 end
-P(cabine, V(3, 9, 0.4), a(-4.75, 4.8, -2.95), O.CYAN) -- la grande bande de photos est dessus
-P(cabine, V(9.4, 1.5, 0.4), a(1.5, 8.55, -2.95), O.CYAN, FANTOME)
-P(cabine, V(13.6, 0.9, 7.6), a(0, 9.75, 0.1), O.VIOLET)
-P(cabine, V(1.1, 7.4, 0.5), a(5, 4, -2.5), O.hex("C22765"), FANTOME)
-P(cabine, V(11.5, 2, 2.4), a(0, 1.3, 1.8), O.VIOLET) -- la marche du second rang : Photo.MARCHE et Photo.RECUL
+P(cabine, V(3, 9, 0.4), a(-4.75, 4.8, -2.95), O.CANARD) -- la grande bande de photos est dessus
+P(cabine, V(9.4, 1.5, 0.4), a(1.5, 8.55, -2.95), O.CANARD, FANTOME)
+P(cabine, V(13.6, 0.9, 7.6), a(0, 9.75, 0.1), O.GRENAT)
+P(cabine, V(1.1, 7.4, 0.5), a(5, 4, -2.5), O.hex("B32A2A"), FANTOME)
+P(cabine, V(11.5, 2, 2.4), a(0, 1.3, 1.8), O.GRENAT) -- la marche du second rang : Photo.MARCHE et Photo.RECUL
 
 -- 2. Le mur du fond, où se dessine le fond choisi
 O.ecran(P(cabine, V(11.5, 8, 0.2), a(0, 5.2, 2.92), O.SOMBRE, { nom = "Ecran", fantome = true }), {})

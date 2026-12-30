@@ -5,7 +5,7 @@ local Regles = require("../src/commun/Feu")
 local CFrame, V, A = O.CFrame, O.V, O.A
 local pose = O.pose
 local feu, chemin = O.lieu("Coins").Feu, "Coins/Feu"
-local PIERRE, BUCHE, BRAISE = O.hex("8F86B5"), O.hex("8A5230"), O.hex("FF7A2F")
+local PIERRE, BUCHE, BRAISE = O.hex("9A9388"), O.hex("7A4A2C"), O.hex("FF7A2F")
 local FANTOME = { fantome = true }
 
 -- Le dessus de la clairière, au milieu. L'entrée est du côté -Z.
@@ -40,7 +40,7 @@ for i, f in {
 	local pied, taille = autour(f[2], f[3] * repos, 0.5) * A(f[5], 0, 0), f[4] * repos
 	O.P(flamme, V(0.2, 0.2, 0.2), pied, O.BLANC, { nom = "Pivot", trans = 1, fantome = true })
 	local haut = (if i == 1 then 4.8 else 2.8) * taille
-	O.cyl(flamme, (if i == 2 then 2.2 else 1.4) * taille, haut, pied * CFrame.new(0, haut / 2, 0), if i == 2 then O.hex("E9B44C") else BRAISE, { neon = true, fantome = true })
+	O.cyl(flamme, (if i == 2 then 2.2 else 1.4) * taille, haut, pied * CFrame.new(0, haut / 2, 0), if i == 2 then O.hex("E3A63A") else BRAISE, { neon = true, fantome = true })
 	pose(f[1], `{chemin}/Flammes/Flamme{i}`, pied, nil, taille)
 end
 

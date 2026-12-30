@@ -6,7 +6,7 @@ local Machine = require("../src/commun/Machine") :: any
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, cyl, boule, pose = O.P, O.cyl, O.boule, O.pose
 local pi = math.pi
-local ARGENT, ROUGE = O.hex("C9CEDF"), O.hex("E0344B")
+local ARGENT, ROUGE = O.hex("C9CEDF"), O.hex("D93A30")
 local DECOR = { fantome = true, ombre = false }
 
 local lieu = O.lieu("Machine")
@@ -18,10 +18,10 @@ cyl(lieu, 26, 0.2, cadre * CFrame.new(0, 0.1, 0), O.ALLEE, { nom = "Dalle", ombr
 for _, nom in { "MachinePince", "MachineBoules", "MachineVitre" } do
 	pose(nom, "Machine", cadre)
 end
-P(lieu, V(9.6, 3.6, 9.6), cadre * CFrame.new(0, 1.9, 0), O.VIOLET)
+P(lieu, V(9.6, 3.6, 9.6), cadre * CFrame.new(0, 1.9, 0), O.GRENAT)
 P(lieu, V(9, 7.4, 9), cadre * CFrame.new(0, 7.4, 0), O.BLANC, { trans = 0.8, ombre = false })
 for i = 0, 7 do
-	P(lieu, V(1.6, 0.5, 6), cadre * A(0, i * pi / 4, 0) * CFrame.new(0, 12.4, -2.9) * A(-0.5, 0, 0), if i % 2 == 0 then O.VIOLET else O.DORE, { fantome = true })
+	P(lieu, V(1.6, 0.5, 6), cadre * A(0, i * pi / 4, 0) * CFrame.new(0, 12.4, -2.9) * A(-0.5, 0, 0), if i % 2 == 0 then O.GRENAT else O.DORE, { fantome = true })
 end
 cyl(lieu, 12, 0.6, cadre * CFrame.new(0, 11.1, 0), O.DORE, { fantome = true })
 boule(lieu, 1.4, cadre * CFrame.new(0, 15.3, 0), O.DORE, { fantome = true })
@@ -102,7 +102,7 @@ local textes = Machine.textes(Config)
 local function panneau(x: number, lignes: { any })
 	local place = O.viser((cadre * CFrame.new(x, 5.6, -3)).Position, (cadre * CFrame.new(x * 0.25, 5.6, -17)).Position)
 	pose("PanneauMachine", "Machine", place)
-	P(lieu, V(9.4, 9.4, 0.4), place * CFrame.new(0, 0, 0.3), O.VIOLET)
+	P(lieu, V(9.4, 9.4, 0.4), place * CFrame.new(0, 0, 0.3), O.GRENAT)
 	for _, cote in { -3.6, 3.6 } do
 		P(lieu, V(0.6, 1.2, 0.6), place * CFrame.new(cote, -5, 0.3), O.DORE)
 	end
@@ -114,7 +114,7 @@ local function panneau(x: number, lignes: { any })
 	ecran.Gui.PixelsPerStud = 50 -- du texte plus petit que sur les autres écrans : plus net
 end
 
-local DOUX = O.hex("D9D2FF")
+local DOUX = O.hex("F0DDB8")
 local chances = { { nom = "Titre", t = "Les chances", x = 0.04, y = 0.03, w = 0.92, h = 0.13, c = O.JAUNE } }
 for _, s in Config.SORTES do
 	if s.chance == 0 then

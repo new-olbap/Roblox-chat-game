@@ -7,10 +7,10 @@ TOIT = [(21, 18), (17, 19.8), (12.5, 22.2), (8, 25.2), (4, 28.2), (1.4, 29.6)]  
 
 @modele
 def CarrouselBase(m):
-    m.tour(["Rose", "Rose", "Blanc"], [(22, 0), (22, 0.9), (21.4, 1.35)], seg=48)
+    m.tour(["Rouge", "Rouge", "Blanc"], [(22, 0), (22, 0.9), (21.4, 1.35)], seg=48)
     m.tour("Dore", [(21.4, 1.3), (21.7, 1.5), (21.2, 1.68), (0, 1.62)], seg=64)
     m.tour("Dore", [(22, 0.42), (22.2, 0.56), (22, 0.7)], seg=64)
-    m.boite("Violet", 10, 1, 16, T(26.2, 0.52, 0), 0.3, 3)
+    m.boite("Grenat", 10, 1, 16, T(26.2, 0.52, 0), 0.3, 3)
     m.boite("Dalle", 9, 0.2, 14.8, T(26.2, 1.02, 0), 0.08)
     for s in (-1, 1):
         m.tour("Dore", [(0.4, 1), (0.3, 4.4)], T(25.5, 0, s * 7.2), 10)
@@ -21,7 +21,7 @@ def CarrouselBase(m):
 def CarrouselTourne(m):
     m.tour(["Bois", "Creme"], [(20.6, 1.7), (20.6, 2.1), (0, 2.1)], seg=48)
     m.tour("Dore", [(20.6, 1.75), (20.9, 1.95), (20.6, 2.15)], seg=64)
-    m.tour(["Violet", "Rose"], [(4.4, 2), (4.4, 16.8)], seg=16)
+    m.tour(["Grenat", "Rouge"], [(4.4, 2), (4.4, 16.8)], seg=16)
     m.tour("Dore", [(4.4, 2), (5.1, 2.2), (5.1, 2.9), (4.4, 3.3)], seg=32)
     m.tour("Dore", [(4.4, 15), (5.2, 15.6), (5.6, 16.6), (4.4, 17)], seg=32)
     for a, x, z in cercle(8, 4.55, 0.5):
@@ -29,20 +29,20 @@ def CarrouselTourne(m):
         m.boite("Dore", 2.1, 6.6, 0.3, M @ T(0, 9, 0), 0.14)
         m.boite("Blanc", 1.5, 6, 0.36, M @ T(0, 9, 0.05), 0.12)
         m.etoile("Dore", 0.8, 0.3, M @ T(0, 13.6, 0.1))
-    m.tour(["Rose", "Blanc"], TOIT, seg=32)
+    m.tour(["Rouge", "Blanc"], TOIT, seg=32)
     m.tour("Creme", [(1.4, 29), (4, 27.8), (12.5, 21.8), (21, 17.6)], seg=32)
     m.tour("Dore", [(20.9, 17.7), (21.4, 18), (21.2, 18.4), (20.7, 18.3)], seg=64)
     m.tour("Dore", [(1.7, 29.3), (2.1, 29.8), (1, 30.4), (0.6, 31.6), (1.2, 32.2), (0.5, 33)], seg=20)
     m.boule("ChaudN", 1.1, T(0, 33.8, 0))
     m.tube("Dore", [(0, 34.8, 0), (0, 38, 0)], 0.12, seg=6)
-    m.extr("Rose", [(0, 0), (3, -0.9), (0, -1.8)][::-1], 0.12, T(0, 38, 0))
+    m.extr("Rouge", [(0, 0), (3, -0.9), (0, -1.8)][::-1], 0.12, T(0, 38, 0))
     n = 32
     for i in range(n):
         a = (i + 0.5) / n * 2 * pi
         l = 2 * 21 * tan(pi / n)
         M = RY(a) @ T(0, 17.9, 21.05)
         feston = [(l / 2, 0.1), (-l / 2, 0.1)] + [(-l / 2 + l * k / 8, -1.4 - 1.1 * sin(pi * k / 8)) for k in range(9)]
-        m.extr("Rose" if i % 2 else "Jaune", feston, 0.25, M)
+        m.extr("Rouge" if i % 2 else "Jaune", feston, 0.25, M)
         m.boule("Dore", 0.22, M @ T(0, -2.6, 0), 6, 4)
     for i in range(12):  # la barre de chaque cheval monte et descend dans ce fourreau
         r, haut = (11, 23) if i % 2 else (16.5, 19.92)  # son bout fin se cache entre le plafond et le toit
@@ -83,9 +83,9 @@ def Cheval(m):
         t = i / 7
         m.argile("Creme", [((0, 3.75 - t * 2.7, -2.15 + t * 0.95 + 0.25 * sin(t * 3)), 0.42 - 0.06 * t, (0.55, 1, 1))], grain=0.12, tris=60)
     m.tube("Creme", [(0, 0.7, 2.3), (0, 1, 3), (0.1, 0.4, 3.6), (0.15, -0.7, 3.7), (0.1, -1.6, 3.4)], [0.22, 0.42, 0.48, 0.36, 0.08], seg=8)
-    m.tour("Violet", [(1.12, -0.75), (1.2, 0), (1.12, 0.75)], T(0, 0.1, 0.35) @ RX(pi / 2), 20)
+    m.tour("Grenat", [(1.12, -0.75), (1.2, 0), (1.12, 0.75)], T(0, 0.1, 0.35) @ RX(pi / 2), 20)
     m.argile(
-        "Rose",
+        "Rouge",
         [((0, 1.12, 0.45), 0.72, (1.05, 0.42, 1.15)), ((0, 1.5, 1.25), 0.5, (1.2, 0.8, 0.4)), ((0, 1.4, -0.35), 0.32, (1, 0.8, 0.5))],
         grain=0.1,
         tris=500,
@@ -102,7 +102,7 @@ def Cheval(m):
         m.boule("Noir", 0.13, T(s * 0.45, 3.12, -2.95), 8, 6)
         m.etoile("Dore", 0.42, 0.16, T(s * 1.02, 0.35, 1.75) @ RY(pi / 2))
         # Étriers : la carte y pose les pieds du cavalier (jeu/carte/Carrousel.luau)
-        m.tube("Violet", [(s * 0.95, 1.1, 0.3), (s * 1.3, 0.75, 0.15), (s * 1.38, 0.5, 0.05)], 0.09, seg=4)
+        m.tube("Grenat", [(s * 0.95, 1.1, 0.3), (s * 1.3, 0.75, 0.15), (s * 1.38, 0.5, 0.05)], 0.09, seg=4)
         m.tube("Dore", [(s * 1.38, y, z) for y, z in ((0.5, 0.05), (0.15, -0.4), (-0.24, -0.45), (-0.24, 0.55), (0.15, 0.5))], 0.08, seg=4, ferme=True)
     # La barre va du dessous du plancher jusque dans son fourreau : ses bouts ne se voient jamais.
     m.tour("Dore", [(0.17, -5.1), (0.17, 12.7)], T(0, 0, -0.9), 8)

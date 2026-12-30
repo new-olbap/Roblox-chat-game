@@ -4,8 +4,8 @@ local O = require("./outils")
 local CFrame, V, A = O.CFrame, O.V, O.A
 local pose = O.pose
 local coins = O.lieu("Coins")
-local HERBE, HERBE_MOYENNE, HERBE_CLAIRE = O.hex("4DB389"), O.hex("43A67E"), O.hex("5FDCA4")
-local BORD = O.hex("3C9E78") -- entre l'herbe du coin et celle de la carte : on passe de l'une à l'autre en douceur
+local HERBE, HERBE_MOYENNE, HERBE_CLAIRE = O.hex("5DAA6A"), O.hex("55A062"), O.hex("86CC7E")
+local BORD = O.hex("4C955D") -- entre l'herbe du coin et celle de la carte : on passe de l'une à l'autre en douceur
 local LUEUR = O.hex("FFD9A8")
 
 -- x, z : le milieu. angle : vers où le cercle est ouvert, en degrés (0 : vers la grande roue).
@@ -13,9 +13,9 @@ local LUEUR = O.hex("FFD9A8")
 -- lucioles : combien (elles ne montent pas à 3 studs). terre : rayon d'une clairière de terre, où sont posés les coussins.
 local COINS = {
 	{ nom = "GrandeRonde", x = 0, z = 112, angle = 0, places = 6, cercle = 6.2, herbe = 22, lumiere = "guirlande", poteaux = 14, lucioles = 6 },
-	{ nom = "Balcon", x = -51.5, z = -95.5, angle = -115, places = 4, cercle = 5, herbe = 15, lucioles = 8 }, -- au pied de la grande roue
-	{ nom = "Lanterne", x = 116.3, z = -35.5, angle = 120, places = 3, cercle = 4.7, herbe = 10.5, lumiere = "lanterne" },
-	{ nom = "Lampions", x = 113, z = 30, angle = 43.8, places = 3, cercle = 4.7, herbe = 12, lumiere = "lampions", poteaux = 7 },
+	{ nom = "Balcon", x = -54, z = -97.5, angle = -90, places = 4, cercle = 5, herbe = 15, lucioles = 8 }, -- au pied de la grande roue
+	{ nom = "Lanterne", x = -157, z = -66, angle = -90, places = 3, cercle = 4.7, herbe = 10.5, lumiere = "lanterne" }, -- dans le petit bois
+	{ nom = "Lampions", x = 116.3, z = 30, angle = 0, places = 3, cercle = 4.7, herbe = 12, lumiere = "lampions", poteaux = 7 },
 	{ nom = "Lucioles", x = 50, z = -94, angle = 90, places = 2, cercle = 3.2, herbe = 10, lucioles = 8 }, -- de l'autre côté de la roue
 	{ nom = "Feu", x = -94, z = 98.5, angle = -49.6, places = 8, cercle = 8, herbe = 21, terre = 12.6, lumiere = "feu" }, -- la clairière et les flammes : Feu.luau
 }
@@ -36,7 +36,7 @@ local function guirlande(c: any, modele: string)
 	for i = 1, c.places - 1 do
 		local pied = autour(c, (i - c.places / 2) * c.pas, c.poteaux)
 		pose("Poteau", c.chemin, pied)
-		O.cyl(c.lieu, 0.5, 8.5, pied * CFrame.new(0, 4.25, 0), O.VIOLET)
+		O.cyl(c.lieu, 0.5, 8.5, pied * CFrame.new(0, 4.25, 0), O.GRENAT)
 		local haut = (pied * CFrame.new(0, 8.3, 0)).Position
 		if avant then
 			pose(modele, c.chemin, O.viser(avant, haut), nil, (haut - avant).Magnitude / 12)
@@ -79,7 +79,7 @@ for rang, c in COINS :: { any } do
 	end
 	if c.terre then
 		pose("Clairiere", c.chemin, sol)
-		O.cyl(c.lieu, c.terre * 2, DESSUS, sol * CFrame.new(0, DESSUS / 2, 0), O.hex("B8937A"), { nom = "Terre", ombre = false })
+		O.cyl(c.lieu, c.terre * 2, DESSUS, sol * CFrame.new(0, DESSUS / 2, 0), O.hex("B98A62"), { nom = "Terre", ombre = false })
 	end
 
 	-- 2. Les coussins

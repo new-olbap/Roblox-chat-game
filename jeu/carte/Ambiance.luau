@@ -1,4 +1,4 @@
--- Nuit de fête : ciel violet foncé, brume, léger halo autour des néons, ballons. src/client/Ambiance.luau fait flotter les ballons.
+-- Nuit de fête : ciel bleu nuit, brume, léger halo autour des néons, ballons. src/client/Ambiance.luau fait flotter les ballons.
 local O = require("./outils")
 local creer, hex = O.creer, O.hex
 local CFrame, V, A = O.CFrame, O.V, O.A
@@ -7,8 +7,8 @@ local pi = math.pi
 local lumieres = O.jeu:GetService("Lighting")
 lumieres.ClockTime = 0
 lumieres.Brightness = 1.2
-lumieres.Ambient = hex("7C78B8")
-lumieres.OutdoorAmbient = hex("8C8CC8") -- moins violet que le ciel : sinon l'herbe verte paraît noire
+lumieres.Ambient = hex("767CB0")
+lumieres.OutdoorAmbient = hex("8890C0") -- plus clair que le ciel : sinon l'herbe paraît noire
 lumieres.GlobalShadows = true
 lumieres.ExposureCompensation = 0.25
 lumieres.FogEnd = 100000
@@ -19,7 +19,7 @@ lumieres.PrioritizeLightingQuality = true
 creer("BloomEffect", lumieres, { Intensity = 0.35, Size = 20, Threshold = 2 })
 creer("ColorCorrectionEffect", lumieres, { Saturation = 0.12, Contrast = 0.06 })
 creer("Sky", lumieres, { StarCount = 1500, CelestialBodiesShown = true })
-creer("Atmosphere", lumieres, { Density = 0.22, Color = hex("4B2A8C"), Decay = hex("1A0E45"), Glare = 0, Haze = 1.6, Offset = 0 })
+creer("Atmosphere", lumieres, { Density = 0.22, Color = hex("2A4390"), Decay = hex("0A1436"), Glare = 0, Haze = 1.6, Offset = 0 })
 
 local ambiance = O.lieu("Ambiance")
 -- D'où vient la musique, et d'où partent les feux d'artifice.

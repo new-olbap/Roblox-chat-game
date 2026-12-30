@@ -25,7 +25,7 @@ def rideau(m, a, b, bas, haut, plis, creux=0.4, k="Rideau", ombre="Rideau2"):
 
 @modele
 def TalentsScene(m):
-    m.boite("Violet", 22, 1.5, 13, T(0, 0.75, 0), 0.2)
+    m.boite("Grenat", 22, 1.5, 13, T(0, 0.75, 0), 0.2)
     for i in range(10):
         m.boite("Planche", 21.4, 0.2, 1.2, T(0, 1.5, -5.62 + 1.25 * i), 0.05, 1)
     m.etoile("Dore", 2.3, 0.03, T(0, 1.6, -1.2) @ RX(pi / 2) @ RZ(pi))
@@ -60,7 +60,7 @@ def TalentsDecor(m):
     for k, b in toile.b.items():
         m.fusion(k, b)
     # Le fronton porte l'écran.
-    m.boite("Violet", 22.4, 4.8, 0.5, T(0, 11.1, -6.1), 0.2)
+    m.boite("Grenat", 22.4, 4.8, 0.5, T(0, 11.1, -6.1), 0.2)
     m.boite("Sombre", 13.6, 4.4, 0.3, T(0, 11.1, -6.35), 0.1, 1)
     X, Y, r = 6.75, 2.2, 0.5
     coins = ((X, Y, 0), (-X, Y, 1), (-X, -Y, 2), (X, -Y, 3))
@@ -70,7 +70,7 @@ def TalentsDecor(m):
         m.etoile("Dore", 1.5, 0.4, T(s * 9.3, 17.4, -6.4))
         m.cyl("Dore", 0.16, 2.2, T(s * 5, 15.4, -6.1), 8)
     m.cyl("Dore", 0.16, 21, T(0, 9.1, -5.3) @ RZ(pi / 2), 8)  # la tringle
-    m.enseigne("TALENTS", 15, 3.6, "RoseN", "Dore", T(0, 17.4, -6.4))
+    m.enseigne("TALENTS", 15, 3.6, "RougeN", "Dore", T(0, 17.4, -6.4))
     m.ampoule("ChaudN", 0.45, T(0, 10.6, -4.4))
 
 
@@ -87,7 +87,7 @@ def TalentsRideau(m):
 @modele
 def TalentsMicro(m):
     m.tour("Dore", [(0.62, 0), (0.62, 0.08), (0.14, 0.2), (0.07, 0.4), (0.07, 3.9)], seg=12)
-    m.tour("Violet", [(0, 3.76), (0.13, 3.8), (0.2, 4.2), (0.2, 4.26)], seg=12)
+    m.tour("Grenat", [(0, 3.76), (0.13, 3.8), (0.2, 4.2), (0.2, 4.26)], seg=12)
     m.boule("Dore", 0.27, T(0, 4.4, 0), 12, 8)
 
 

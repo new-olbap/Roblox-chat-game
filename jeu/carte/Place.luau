@@ -14,9 +14,9 @@ end
 
 for _, q in { { -31, 31 }, { 31, 31 }, { -31, -29 }, { 31, -29 } } do
 	local cadre = CFrame.new(q[1], 0, q[2])
-	pose("Table", "Place", cadre, if q[1] * q[2] > 0 then O.ROSE else O.CYAN)
+	pose("Table", "Place", cadre, if q[1] * q[2] > 0 then O.ROUGE else O.CANARD)
 	cyl(place, 4.6, 1.2, cadre * CFrame.new(0, 3, 0), O.BLANC)
-	cyl(place, 0.9, 2.6, cadre * CFrame.new(0, 1.3, 0), O.VIOLET)
+	cyl(place, 0.9, 2.6, cadre * CFrame.new(0, 1.3, 0), O.GRENAT)
 	for k = 0, 3 do
 		local tabouret = cadre * A(0, k * pi / 2, 0) * CFrame.new(0, 1, -4.4)
 		cyl(place, 2.4, 1.8, tabouret * CFrame.new(0, -0.1, 0), couleur(k))
@@ -35,7 +35,7 @@ for i = 0, 7 do
 	local sommet = pied * CFrame.new(0, 17, 0)
 	table.insert(sommets, sommet.Position)
 	pose("Lampadaire", "Place/Lampadaires/" .. nom, pied, O.CHAUD)
-	cyl(lampadaire, 0.9, 17, pied * CFrame.new(0, 8.5, 0), O.VIOLET)
+	cyl(lampadaire, 0.9, 17, pied * CFrame.new(0, 8.5, 0), O.GRENAT)
 	O.lumiere(O.ampoule(lampadaire, 2.2, sommet * CFrame.new(0, 0.8, 0), O.CHAUD), O.CHAUD, 34, 1)
 	-- Le faisceau attend le spectacle dans le globe, minuscule : personne ne le voit, même dans Studio.
 	local faisceau = O.modele("Faisceau", lampadaire)

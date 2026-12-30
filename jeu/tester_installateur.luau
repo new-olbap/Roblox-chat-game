@@ -25,7 +25,7 @@ for _, essai in { { 1, CFrame.new() }, { 0.28, CFrame.new(40, 7, -12) * CFrame.A
 		require = function() return poses end }
 	-- Un .fbx plus récent que la carte doit être refusé : sinon tout est posé de travers, sans un mot.
 	local intrus = rbx.Instance.new("MeshPart")
-	intrus.Name, intrus.Parent = "Nouveau__Rose", import
+	intrus.Name, intrus.Parent = "Nouveau__Rouge", import
 	local ok, refus = pcall(lancer(module.Source, env))
 	assert(not ok and tostring(refus):match("Nouveau est inconnu de cette carte"), "carte plus vieille que le .fbx")
 	intrus:Destroy()

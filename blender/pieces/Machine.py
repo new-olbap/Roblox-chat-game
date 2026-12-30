@@ -41,13 +41,13 @@ def MachineSol(m):
 @modele
 def MachinePince(m):
     # Le socle, entre deux bandes dorées, et le plancher sous les boules
-    manchon(m, "Violet", [(0.7, 4.7, 1.25), (3.4, 4.7, 1.25)])
+    manchon(m, "Grenat", [(0.7, 4.7, 1.25), (3.4, 4.7, 1.25)])
     manchon(m, "Dore", [(0.2, 5.05, 1.4), (0.62, 5.05, 1.4), (0.82, 4.7, 1.25)])
     manchon(m, "Dore", [(3.3, 4.7, 1.25), (3.42, 4.95, 1.4), (3.78, 4.95, 1.4), (3.9, 4.55, 1.6)])
     m.ajoute("Nuit", [(x, 3.86, z) for x, z in carre(4.6, 1.6)], [list(range(24))])
     for M in COTES:
         # Les commandes : une tablette arrondie, bordée d'or
-        m.boite("Violet", 4.2, 0.9, 1.2, M @ T(0, 2.95, -5), 0.35, 3)
+        m.boite("Grenat", 4.2, 0.9, 1.2, M @ T(0, 2.95, -5), 0.35, 3)
         m.boite("Dore", 5.6, 0.3, 1.9, M @ T(0, 3.42, -5.4), 0.14)
         m.boite("Nuit", 5.2, 0.36, 1.6, M @ T(0, 3.64, -5.4), 0.16)
         m.etoile("Dore", 0.95, 0.16, M @ T(1.1, 1.75, -4.72))
@@ -60,16 +60,16 @@ def MachinePince(m):
         m.tour("Noir", [(0, 3.92), (0.72, 3.92)], M @ T(TROU[0], 0, TROU[1]), 14)
         # Un montant doré à chaque coin
         m.tube("Dore", [(4.06, 3.8, -4.06), (4.06, 11, -4.06)], 0.2, M, 8)
-    # Le toit de chapiteau, rayé violet et or, et ses festons
+    # Le toit de chapiteau, rayé grenat et or, et ses festons
     m.tour("Nuit", [(0, 10.95), (5.9, 10.95)], seg=32)
-    raies = ["Violet", "Violet", "Dore", "Dore"]
+    raies = ["Grenat", "Grenat", "Dore", "Dore"]
     m.tour(raies, [(5.7, 10.95), (6.2, 11), (6.35, 11.3), (5.9, 11.9), (4.5, 12.75), (2.8, 13.6), (1.3, 14.4), (0.5, 15)], seg=32)
     demi = [(cos(k * pi / 6) * 1.2, -0.72 * sin(k * pi / 6)) for k in range(7)]
     for i in range(16):
-        m.extr("Dore" if i % 2 else "Violet", demi, 0.14, RY((i + 0.5) * pi / 8) @ T(0, 11.05, 6.14))
+        m.extr("Dore" if i % 2 else "Grenat", demi, 0.14, RY((i + 0.5) * pi / 8) @ T(0, 11.05, 6.14))
         if i % 2 == 0:
             m.ampoule("ChaudN", 0.3, RY(i * pi / 8) @ T(0, 11.1, 6.42))
-    m.boule("Violet", 0.55, T(0, 15.2, 0))
+    m.boule("Grenat", 0.55, T(0, 15.2, 0))
     m.etoile("Dore", 0.95, 0.24, T(0, 16.2, 0) @ RY(pi / 2))
 
 
@@ -97,7 +97,7 @@ def MachineBoules(m):
 
 @modele
 def EnseigneMachine(m):
-    m.enseigne("ATTRAPE-SURPRISE", 11, 2.2, "VioletN", "Dore")
+    m.enseigne("ATTRAPE-SURPRISE", 11, 2.2, "GrenatN", "Dore")
     for s in (-1, 1):
         m.tube("Dore", [(s * 3.4, -0.9, 0.3), (s * 3, -1.3, 1)], 0.14, seg=6)
 
@@ -120,13 +120,13 @@ def BoutonRouge(m):
 @modele
 def Chariot(m):
     m.boite("Dore", 1.2, 0.3, 1.2, T(0, -0.2, 0), 0.1)
-    m.cyl("Violet", 0.3, 0.3, T(0, -0.45, 0), 12)
+    m.cyl("Grenat", 0.3, 0.3, T(0, -0.45, 0), 12)
 
 
 @modele
 def PinceTete(m):
     m.tour("Dore", [(0, 0.5), (0.16, 0.46), (0.42, 0.2), (0.46, 0), (0.4, -0.2), (0, -0.26)], seg=16)
-    m.anneau("Violet", 0.46, 0.07, T(0, 0.02, 0) @ RX(pi / 2), 16, 6)
+    m.anneau("Grenat", 0.46, 0.07, T(0, 0.02, 0) @ RX(pi / 2), 16, 6)
 
 
 @modele
@@ -162,7 +162,7 @@ def PanneauMachine(m):
     """Le cadre des panneaux : l'écran de 8,4 studs est au milieu, à 5,6 du sol."""
     m.boite("Nuit", 9.1, 9.1, 0.4, T(0, 0, 0.32), 0.35, 3)
     coin = [(sx * (4.5 - a), sy * (4.5 - b), 0) for sx, sy, a, b in ((1, 1, 0, 0.6), (1, 1, 0.6, 0), (-1, 1, 0.6, 0), (-1, 1, 0, 0.6), (-1, -1, 0, 0.6), (-1, -1, 0.6, 0), (1, -1, 0.6, 0), (1, -1, 0, 0.6))]
-    m.tube("Violet", coin, 0.24, T(0, 0, 0.1), 7, True)
+    m.tube("Grenat", coin, 0.24, T(0, 0, 0.1), 7, True)
     for s in (-1, 1):
         m.cyl("Dore", 0.28, 1.6, T(s * 3.2, -5, 0.35), 10)
         m.cyl("Dore", 0.7, 0.3, T(s * 3.2, -5.45, 0.35), 14)

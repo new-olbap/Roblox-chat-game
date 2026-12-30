@@ -1,4 +1,4 @@
-"""Écran des débats, dalles où l'on vote et panneaux des réponses. Rose = réponse A, à gauche vu de face ; cyan = réponse B."""
+"""Écran des débats, dalles où l'on vote et panneaux des réponses. Rouge = réponse A, à gauche vu de face ; bleu canard = réponse B."""
 
 from outils import *
 
@@ -6,8 +6,8 @@ from outils import *
 @modele
 def EcranDebat(m):
     arc = [(20 * cos(a * pi / 24), sin(a * pi / 24)) for a in range(25)]
-    for s, k in ((1, "Rose"), (-1, "Cyan")):
-        m.tour("Violet", [(2.4, 0), (2.4, 0.7), (1.2, 1.3), (0.9, 8)], T(s * 17, 0, 0.4), 18)
+    for s, k in ((1, "Rouge"), (-1, "Canard")):
+        m.tour("Grenat", [(2.4, 0), (2.4, 0.7), (1.2, 1.3), (0.9, 8)], T(s * 17, 0, 0.4), 18)
         m.tour("Dore", [(2.45, 0.6), (2.55, 0.8), (2.2, 1)], T(s * 17, 0, 0.4), 18)
         m.boule("ChaudN", 1.3, T(s * 20.4, 25.4, 0))
         m.tour(k, [(1, 6.6), (1, 25)], T(s * 20.4, 0, 0.2), 16)
@@ -21,8 +21,8 @@ def EcranDebat(m):
     for i in range(1, 8):
         a = i * pi / 8
         m.boule("ChaudN", 0.42, T(20 * cos(a), 24.7 + 3.4 * sin(a), -0.85), 8, 6)
-    m.extr("Violet", [(-19, 24.4)] + [(x, 24.7 + 3.4 * h) for x, h in arc[23:0:-1]] + [(19, 24.4)], 0.7, T(0, 0, 0.2))
-    for s, k in ((1, "Rose"), (-1, "Cyan")):
+    m.extr("Grenat", [(-19, 24.4)] + [(x, 24.7 + 3.4 * h) for x, h in arc[23:0:-1]] + [(19, 24.4)], 0.7, T(0, 0, 0.2))
+    for s, k in ((1, "Rouge"), (-1, "Canard")):
         bulle = [(2.1 * cos(t), 1.5 * sin(t)) for t in [i * 2 * pi / 20 for i in range(20)]]
         m.extr(k, bulle, 0.5, T(s * 2.4, 26.3, -1))
         m.extr(k, [(s * 0.3, -1.2), (s * 1.3, -1), (s * 1.4, -2.2)][:: -1 if s > 0 else 1], 0.5, T(s * 2.4, 26.3, -1))
@@ -65,7 +65,7 @@ def PanneauDebat(m):  # une bulle de bande dessinée, tenue par deux poteaux
     m.tube("Var", [(x, 5 + y, -0.2) for x, y in bulle], 0.17, seg=6, ferme=True)
     m.extr("Var", [(-0.9, 3.2), (0.9, 3.2), (0, 1.9)], 0.35, T(0, 0, -0.1))
     for x in (-5, 5):
-        m.tour("Violet", [(0.75, 0), (0.75, 0.3), (0.3, 0.7), (0.3, 3.4)], T(x, 0, 0.1), 10)
+        m.tour("Grenat", [(0.75, 0), (0.75, 0.3), (0.3, 0.7), (0.3, 3.4)], T(x, 0, 0.1), 10)
         m.tour("Dore", [(0.32, 2.9), (0.45, 3), (0.45, 3.2), (0.32, 3.3)], T(x, 0, 0.1), 10)
 
 

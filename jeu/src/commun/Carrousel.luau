@@ -24,16 +24,16 @@ local Carrousel = {
 
 -- Dans l'ordre autour du plateau : le voisin de chacun est celui d'avant et celui d'après.
 Carrousel.CHEVAUX = {
-	{ nom = "Licorne en Grève", robe = "FFFFFF" },
-	{ nom = "Mamie Fusée", robe = "FF2F92" },
-	{ nom = "Monsieur Flan", robe = "FFE14D" },
-	{ nom = "Comète Perdue", robe = "21D4FD" },
+	{ nom = "Licorne en Grève", robe = "FFF3DC" },
+	{ nom = "Mamie Fusée", robe = "D93A30" },
+	{ nom = "Monsieur Flan", robe = "F2B33D" },
+	{ nom = "Comète Perdue", robe = "2E8C93" },
 	{ nom = "Tomate Timide", robe = "FF5A4D" },
-	{ nom = "Zigzag", robe = "8B5CFF" },
+	{ nom = "Zigzag", robe = "A8322C" },
 	{ nom = "Turbo Tortue", robe = "4DE8A0" },
 	{ nom = "Général Carotte", robe = "FF9A3D" },
 	{ nom = "Nuage Pressé", robe = "BFE9FF" },
-	{ nom = "Caramel Mou", robe = "B9703F" },
+	{ nom = "Caramel Mou", robe = "A8623A" },
 	{ nom = "Pantoufle", robe = "D9A6FF" },
 	{ nom = "Tonnerre Discret", robe = "4C5BD6" },
 }

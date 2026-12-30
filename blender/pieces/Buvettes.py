@@ -35,12 +35,12 @@ def BuvetteAuvent(m):  # à part, autour de son bord haut : le vent le fait boug
 # --- Les appareils, posés sur le comptoir ; le cuisinier est du côté +Z ---
 @modele
 def CuveBarbapapa(m):
-    m.boite("Violet", 2.3, 0.42, 2, T(0, 0.21, 0), 0.14)
+    m.boite("Grenat", 2.3, 0.42, 2, T(0, 0.21, 0), 0.14)
     m.etoile("Jaune", 0.17, 0.05, T(0, 0.22, -1.02))
     m.tour("Blanc", [(0.75, 0.4), (1.16, 0.55), (1.28, 1), (1.18, 1), (1.05, 0.62), (0, 0.55)], seg=20)
-    m.tour("Rose", [(1.28, 0.96), (1.34, 1.02), (1.23, 1.08), (1.15, 1.02), (1.28, 0.96)], seg=20)
+    m.tour("Rouge", [(1.28, 0.96), (1.34, 1.02), (1.23, 1.08), (1.15, 1.02), (1.28, 0.96)], seg=20)
     m.tour("Dore", [(0.34, 0.55), (0.34, 0.72), (0, 0.8)], seg=10)
-    m.tour("Rose", [(1.08, 0.64), (0.9, 0.72), (1.02, 0.84), (1.17, 0.94)], seg=14)  # le sucre filé, contre la paroi
+    m.tour("Rouge", [(1.08, 0.64), (0.9, 0.72), (1.02, 0.84), (1.17, 0.94)], seg=14)  # le sucre filé, contre la paroi
 
 
 @modele
@@ -49,7 +49,7 @@ def Rechaud(m):
     for x in (-0.6, 0, 0.6):
         m.cyl("Dore", 0.12, 0.08, T(x, 0.16, -0.98) @ RX(pi / 2), 8, c=0.02)
     for a, x, z in cercle(9, 0.72):  # les flammes
-        m.tour("Cyan", [(0.1, 0.28), (0.07, 0.4), (0, 0.52)], T(x, 0, z), 5)
+        m.tour("Canard", [(0.1, 0.28), (0.07, 0.4), (0, 0.52)], T(x, 0, z), 5)
 
 
 def grain(m, k, r, M):
@@ -68,7 +68,7 @@ def tas(m, n, r, M, couleurs=("Creme", "Creme", "Jaune"), graine=3):
 
 @modele
 def MarmitePopcorn(m):
-    m.tour(["Rose", "Blanc"], [(0, 0.46), (0.8, 0.46), (1.02, 0.7), (1.08, 1.2)], seg=20)
+    m.tour(["Rouge", "Blanc"], [(0, 0.46), (0.8, 0.46), (1.02, 0.7), (1.08, 1.2)], seg=20)
     m.tour("Dore", [(1.06, 1.16), (1.16, 1.2), (1.12, 1.28), (1, 1.24)], seg=20)
     for s in (-1, 1):
         m.tube("Sombre", [(s * x, y, z) for x, y, z in ((1.02, 0.95, -0.25), (1.38, 1, -0.2), (1.42, 1, 0.35), (1.02, 0.95, 0.5))], 0.09, seg=6)
@@ -86,7 +86,7 @@ def PoeleCrepe(m):
     m.tour("Noir", [(0, 0.5), (1.02, 0.5), (1.26, 0.78), (1.18, 0.78), (1, 0.62), (0, 0.62)], seg=24)
     m.tour("Metal", [(1.24, 0.75), (1.3, 0.8), (1.18, 0.82)], seg=24)
     m.tube("Noir", [(0.42, 0.66, 1.05), (0.6, 0.78, 1.4)], 0.11, seg=6)
-    m.tube("Rose", [(0.57, 0.76, 1.34), (0.75, 0.86, 1.75), (0.9, 0.94, 2.1)], [0.15, 0.17, 0.14], seg=8)
+    m.tube("Rouge", [(0.57, 0.76, 1.34), (0.75, 0.86, 1.75), (0.9, 0.94, 2.1)], [0.15, 0.17, 0.14], seg=8)
 
 
 def taches(m, k, places, M):
@@ -105,22 +105,22 @@ def CrepeRonde(m):  # un côté pâle, un côté doré : on la voit se retourner
 
 @modele
 def Gaufrier(m):
-    m.boite("Violet", 2.3, 0.46, 2, T(0, 0.25, 0), 0.16)
+    m.boite("Grenat", 2.3, 0.46, 2, T(0, 0.25, 0), 0.16)
     for x in (-0.85, 0.85):
         m.boite("Dore", 0.3, 0.14, 1.7, T(x, 0.06, 0), 0.05, 1)
     m.boule("Jaune", 0.11, T(0.8, 0.28, -1), 8, 5)
-    m.boule("Rose", 0.11, T(0.45, 0.28, -1), 8, 5)
+    m.boule("Rouge", 0.11, T(0.45, 0.28, -1), 8, 5)
     m.boite("Sombre", 1.95, 0.08, 1.7, T(0, 0.5, 0), 0.03, 1)
     gaufre(m, 1.5, 1.4, 4, 4, T(0, 0.54, 0) @ RX(pi / 2), 0.2)
 
 
 @modele
 def GaufrierCouvercle(m):  # autour de la charnière ; +X vers la poignée
-    m.boite("Violet", 2.2, 0.36, 1.95, T(1.05, 0.24, 0), 0.16)
+    m.boite("Grenat", 2.2, 0.36, 1.95, T(1.05, 0.24, 0), 0.16)
     m.boite("Sombre", 1.9, 0.1, 1.65, T(1.05, 0.05, 0), 0.03, 1)
     m.etoile("Jaune", 0.42, 0.08, T(1.05, 0.44, 0) @ RX(pi / 2))
     m.tube("Dore", [(0, 0.05, -0.8), (0, 0.05, 0.8)], 0.12, seg=6)
-    m.tube("Rose", [(2.1, 0.2, 0.05), (2.42, 0.2, 0.1), (2.42, 0.2, 0.9), (2.1, 0.2, 0.95)], 0.11, seg=6)
+    m.tube("Rouge", [(2.1, 0.2, 0.05), (2.42, 0.2, 0.1), (2.42, 0.2, 0.9), (2.1, 0.2, 0.95)], 0.11, seg=6)
 
 
 # --- Les gourmandises. L'origine est là où la main serre ; elles se montrent vers -Z et +Z. ---
@@ -137,7 +137,7 @@ def chantilly(m, r, h, M=I):
 
 
 def cerise(m, r, M=I):
-    m.boule("Rose", r, M, 10, 5)
+    m.boule("Rouge", r, M, 10, 5)
     m.tube("Bois", [(0, r * 0.8, 0), (r * 0.3, r * 1.9, 0), (r * 1.1, r * 2.6, 0)], r * 0.14, M, 4)
 
 
@@ -150,23 +150,23 @@ def sucre(m, r, *places):
 @modele
 def Barbapapa(m):
     m.tour("Blanc", [(0, -0.62), (0.07, -0.6), (0.26, 1)], seg=10)
-    nuage(m, "Rose", 1.25, 0.8, 5, 0)
-    nuage(m, "Rose", 1.8, 0.62, 3, 0.5)
+    nuage(m, "Rouge", 1.25, 0.8, 5, 0)
+    nuage(m, "Rouge", 1.8, 0.62, 3, 0.5)
 
 
 @modele
 def BarbapapaMaison(m):
-    m.tour(["Blanc", "Rose"], [(0, -0.58), (0.09, -0.56), (0.36, 1.1)], seg=12)
-    nuage(m, "Rose", 1.45, 0.95, 5, 0)
-    nuage(m, "Violet", 2.15, 0.98, 5, 0.5)
-    nuage(m, "Cyan", 2.85, 0.72, 4, 0)
+    m.tour(["Blanc", "Rouge"], [(0, -0.58), (0.09, -0.56), (0.36, 1.1)], seg=12)
+    nuage(m, "Rouge", 1.45, 0.95, 5, 0)
+    nuage(m, "Grenat", 2.15, 0.98, 5, 0.5)
+    nuage(m, "Canard", 2.85, 0.72, 4, 0)
     sucre(m, 0.3, (0.55, 1.35, -1.02, 0.3), (-0.55, 2.15, -1.02, -0.3), (0.3, 2.9, -0.8, 0.1), (-0.55, 1.35, 1.02, 0.3), (0.55, 2.15, 1.02, -0.3))
     m.etoile("Jaune", 0.42, 0.14, T(0, 3.62, 0))
 
 
 def pot(m, r0, r1, y0, y1, M):
     """Un pot en carton rayé, son bord roulé."""
-    m.tour(["Rose", "Blanc"], [(0, y0), (r0, y0), (r1, y1)], M, 16)
+    m.tour(["Rouge", "Blanc"], [(0, y0), (r0, y0), (r1, y1)], M, 16)
     m.tour("Dore", [(r1 - 0.02, y1 - 0.06), (r1 + 0.07, y1), (r1 - 0.05, y1 + 0.05)], M, 16)
 
 
@@ -181,7 +181,7 @@ def Popcorn(m):
 def PopcornMaison(m):
     M = T(0, 0, -0.95)
     pot(m, 0.6, 0.9, -0.58, 1, M)
-    tas(m, 11, 0.9, M @ T(0, 1, 0), ("Creme", "Dore", "Creme", "Rose", "Jaune"))
+    tas(m, 11, 0.9, M @ T(0, 1, 0), ("Creme", "Dore", "Creme", "Rouge", "Jaune"))
     m.tube("Bois", [(-0.62, 1.42, -0.25), (-0.3, 1.66, 0.25), (0, 1.72, -0.3), (0.3, 1.66, 0.25), (0.6, 1.42, -0.25)], 0.09, M, 6)  # le caramel
     for s in (-1, 1):
         m.etoile("Jaune", 0.4, 0.12, M @ T(0, 0.28, s * 0.79) @ RX(s * -0.19))
@@ -205,7 +205,7 @@ def pliee(m, R, a, y0):
     for s in (-1, 1):  # les marques de la poêle, des deux côtés
         places = [(x * R * a, -y * R, r * R) for x, y, r in ((-0.55, 0.8, 0.05), (0.02, 0.66, 0.04), (0.5, 0.82, 0.055), (0.15, 0.9, 0.035), (-0.3, 0.92, 0.03))]
         taches(m, "Dore", places, T(0, y0, 0.005 + s * 0.262) @ RX(s * pi / 2) @ E(1, 1, s))
-    part(m, ["Cyan", "Blanc"], R * 0.56, 0.64, a * 1.16, T(0, y0 - 0.06, 0))
+    part(m, ["Canard", "Blanc"], R * 0.56, 0.64, a * 1.16, T(0, y0 - 0.06, 0))
 
 
 def chocolat(m, w, y, h, z, r):
@@ -243,7 +243,7 @@ def sachet(m, w, e, y0, y1):
     """Un sachet en papier rayé, le haut coupé en dents."""
     l = w / 5
     for i in range(5):
-        m.extr("Blanc" if i % 2 else "Violet", [(-l / 2, y0), (l / 2, y0), (l / 2, y1), (0, y1 + 0.14), (-l / 2, y1)], e, T((i - 2) * l, 0, 0))
+        m.extr("Blanc" if i % 2 else "Grenat", [(-l / 2, y0), (l / 2, y0), (l / 2, y1), (0, y1 + 0.14), (-l / 2, y1)], e, T((i - 2) * l, 0, 0))
 
 
 @modele
@@ -264,10 +264,10 @@ def GaufreMaison(m):
     sucre(m, 0.28, (-0.3, 2.3, -0.62, 0.3), (0.35, 2.55, -0.5, -0.3))
 
 
-modele(lambda m: m.enseigne("BARBE À PAPA", 14, 3.2, "RoseN", "Creme"), "Enseigne1")
+modele(lambda m: m.enseigne("BARBE À PAPA", 14, 3.2, "RougeN", "Creme"), "Enseigne1")
 modele(lambda m: m.enseigne("POP-CORN", 14, 3.2, "JauneN", "Creme"), "Enseigne2")
-modele(lambda m: m.enseigne("CRÊPES", 14, 3.2, "CyanN", "Creme"), "Enseigne3")
-modele(lambda m: m.enseigne("GAUFRES", 14, 3.2, "VioletN", "Creme"), "Enseigne4")
+modele(lambda m: m.enseigne("CRÊPES", 14, 3.2, "CanardN", "Creme"), "Enseigne3")
+modele(lambda m: m.enseigne("GAUFRES", 14, 3.2, "GrenatN", "Creme"), "Enseigne4")
 
 for x, z in ((-42, -71), (42, -71), (-50, 81), (50, 81)):
     lampe(x, 10, z, (1, 0.83, 0.65), 700, 6)

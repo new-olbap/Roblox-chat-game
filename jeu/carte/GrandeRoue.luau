@@ -3,9 +3,9 @@ local O = require("./outils")
 local Roue = require("../src/commun/Roue")
 local CFrame, V, A = O.CFrame, O.V, O.A
 local P, pose, barre, ampoule, couleur = O.P, O.pose, O.barre, O.ampoule, O.couleur
--- Des ampoules roses, et une sur trois cyan : la roue reste ce qui brille le plus dans la fête.
+-- Des ampoules rouges, et une sur trois bleu canard : la roue reste ce qui brille le plus dans la fête.
 local function teinte(i: number): any
-	return if i % 3 == 0 then O.CYAN else O.ROSE
+	return if i % 3 == 0 then O.CANARD else O.ROUGE
 end
 local pi = math.pi
 local RAYON, CABINES, Z = Roue.RAYON, Roue.CABINES, -94
@@ -32,7 +32,7 @@ for _, z in { -5, 5 } do
 		for i = 0, 23 do
 			local a, b = i / 24 * 2 * pi, (i + 1) / 24 * 2 * pi
 			local de, vers = surRoue(a, rayon, z).Position, surRoue(b, rayon, z).Position
-			barre(tourne, de, vers, if k == 1 then 1 else 0.7, if k == 1 then O.ROSE else O.VIOLET, { neon = k == 1, fantome = true })
+			barre(tourne, de, vers, if k == 1 then 1 else 0.7, if k == 1 then O.ROUGE else O.GRENAT, { neon = k == 1, fantome = true })
 		end
 	end
 	for i = 0, CABINES - 1 do
@@ -41,7 +41,7 @@ for _, z in { -5, 5 } do
 		ampoule(tourne, 2.2, CFrame.new(bout) + V(0, 0, if z > 0 then 0.8 else -0.8), teinte(i)).Name = "Ampoule"
 	end
 	for _, cote in { -1, 1 } do -- les pieds, eux, ne tournent pas
-		barre(roue, V(0, RAYON + 9, Z + z * 1.5), V(cote * 20, 0, Z + z * 2.2), 2, O.CYAN)
+		barre(roue, V(0, RAYON + 9, Z + z * 1.5), V(cote * 20, 0, Z + z * 2.2), 2, O.CANARD)
 	end
 end
 P(tourne, V(14, 5, 5), centre * A(0, pi / 2, 0), O.DORE, { forme = "Cylinder", fantome = true })
@@ -71,10 +71,10 @@ for i = 0, CABINES - 1 do
 	end
 end
 
-local quai = P(roue, V(26, 1, 12), CFrame.new(0, 0.5, Z + 22), O.VIOLET, { nom = "Quai" })
+local quai = P(roue, V(26, 1, 12), CFrame.new(0, 0.5, Z + 22), O.GRENAT, { nom = "Quai" })
 O.invite(quai, "Monter", "Monter", "Grande roue (gratuite)")
-P(roue, V(26, 0.4, 0.4), CFrame.new(0, 1.1, Z + 28), O.CYAN, { fantome = true })
-O.lumiere(ampoule(roue, 1, CFrame.new(0, 14, Z + 16), O.ROSE), O.ROSE, 48, 1.3)
+P(roue, V(26, 0.4, 0.4), CFrame.new(0, 1.1, Z + 28), O.CANARD, { fantome = true })
+O.lumiere(ampoule(roue, 1, CFrame.new(0, 14, Z + 16), O.CHAUD), O.CHAUD, 48, 1.3)
 
 return function(carte)
 	O.controlerManege(carte.Attractions.GrandeRoue)

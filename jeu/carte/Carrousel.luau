@@ -11,8 +11,8 @@ carrousel:SetAttribute("Periode", Regles.DUREE)
 carrousel:SetAttribute("AxeY", true)
 local centre = CFrame.new(-95.5, 0, -31)
 P(carrousel, V(1, 1, 1), centre * CFrame.new(0, 2, 0), O.BLANC, { nom = "Centre", trans = 1, fantome = true })
-cyl(carrousel, 42, 1.6, centre * CFrame.new(0, 0.8, 0), O.ROSE)
-cyl(carrousel, 40, 2, centre * CFrame.new(0, 1, 0), O.ROSE, { trans = 1, ombre = false }) -- le plancher qui tourne ne porte personne : on marche sur celui-ci
+cyl(carrousel, 42, 1.6, centre * CFrame.new(0, 0.8, 0), O.ROUGE)
+cyl(carrousel, 40, 2, centre * CFrame.new(0, 1, 0), O.ROUGE, { trans = 1, ombre = false }) -- le plancher qui tourne ne porte personne : on marche sur celui-ci
 
 -- La partie qui tourne : plateau, axe, toit pointu
 local tourne = O.modele("Tourne", carrousel)
@@ -20,17 +20,17 @@ local cabines = O.modele("Cabines", carrousel)
 pose("CarrouselBase", "Attractions/Carrousel", centre)
 pose("CarrouselTourne", "Attractions/Carrousel/Tourne", centre)
 cyl(tourne, 40, 0.4, centre * CFrame.new(0, 1.8, 0), O.BLANC, fantome)
-cyl(tourne, 8, 16, centre * CFrame.new(0, 9.6, 0), O.VIOLET, fantome)
+cyl(tourne, 8, 16, centre * CFrame.new(0, 9.6, 0), O.GRENAT, fantome)
 for i = 0, 15 do
 	local tranche = centre * A(0, i / 16 * 2 * pi, 0)
 	for k = 0, 5 do
 		local dehors, dedans = 21 - k * 3.5, 17.5 - k * 3.5
 		local largeur = 2 * dehors * math.tan(pi / 16) + 0.2
 		local cadre = tranche * CFrame.new(0, 18 + k * 1.9 + 0.95, -(dehors + dedans) / 2) * A(-0.5, 0, 0)
-		P(tourne, V(largeur, 0.5, 4.3), cadre, if i % 2 == 0 then O.ROSE else O.BLANC, fantome)
+		P(tourne, V(largeur, 0.5, 4.3), cadre, if i % 2 == 0 then O.ROUGE else O.BLANC, fantome)
 	end
-	P(tourne, V(8.5, 2, 0.5), tranche * CFrame.new(0, 17.2, -20.8), if i % 2 == 0 then O.ROSE else O.JAUNE, fantome)
-	local lueur = if i % 4 == 0 then O.ROSE else O.CHAUD
+	P(tourne, V(8.5, 2, 0.5), tranche * CFrame.new(0, 17.2, -20.8), if i % 2 == 0 then O.ROUGE else O.JAUNE, fantome)
+	local lueur = if i % 4 == 0 then O.ROUGE else O.CHAUD
 	pose("AmpoulesCarrousel", "Attractions/Carrousel/Tourne", tranche, lueur)
 	ampoule(tourne, 1, tranche * CFrame.new(0, 16, -21), lueur).Name = "Ampoule"
 end
@@ -55,7 +55,7 @@ for i, fiche in Regles.CHEVAUX do
 	P(modele, V(1.1, 2.8, 1.2), cheval * CFrame.new(0, 1.8, -2.2) * A(-0.35, 0, 0), robe, fantome)
 	P(modele, V(1, 1.1, 2.2), cheval * CFrame.new(0, 3, -3.2), robe, fantome)
 	P(modele, V(0.4, 2.6, 1), cheval * CFrame.new(0, 2.1, -1.5) * A(-0.35, 0, 0), O.JAUNE, fantome)
-	P(modele, V(2, 0.4, 2), cheval * CFrame.new(0, 1.1, 0.4), O.VIOLET, fantome)
+	P(modele, V(2, 0.4, 2), cheval * CFrame.new(0, 1.1, 0.4), O.GRENAT, fantome)
 	for _, x in { -0.6, 0.6 } do
 		for _, z in { -1.7, 1.7 } do
 			P(modele, V(0.6, 2.2, 0.6), cheval * CFrame.new(x, -1.8, z), robe, fantome)
@@ -84,7 +84,7 @@ for i = 0, 11 do
 	P(anneau, V(1.4, 0.3, 0.3), range * A(0, 0, i / 6 * pi) * CFrame.new(0, 2.5, 0), O.JAUNE, { neon = true, fantome = true })
 end
 
-local quai = P(carrousel, V(10, 1, 16), centre * CFrame.new(26.2, 0.5, 0), O.VIOLET, { nom = "Quai" })
+local quai = P(carrousel, V(10, 1, 16), centre * CFrame.new(26.2, 0.5, 0), O.GRENAT, { nom = "Quai" })
 O.invite(quai, "Monter", "Monter", "Carrousel (gratuit)")
 O.lumiere(ampoule(carrousel, 0.6, centre * CFrame.new(12, 14.5, 6), O.CHAUD), O.CHAUD, 46, 1.2)
 

@@ -22,15 +22,15 @@ for camp, l in { A = { 0.035, 0.035, 0.205, question[2] }, B = { 0.58, 0.8, 0.55
 end
 O.ecran(P(debat, V(40, 17, 1.4), cadre * CFrame.new(0, 16, 0), O.SOMBRE, { nom = "Ecran" }), lignes)
 for _, y in { 7.2, 24.8 } do
-	P(debat, V(41, 0.7, 1.8), cadre * CFrame.new(0, y, 0), O.VIOLET)
+	P(debat, V(41, 0.7, 1.8), cadre * CFrame.new(0, y, 0), O.GRENAT)
 end
 for _, x in { -17, 17 } do
-	P(debat, V(2, 8, 2), cadre * CFrame.new(x, 4, 0.4), O.VIOLET)
+	P(debat, V(2, 8, 2), cadre * CFrame.new(x, 4, 0.4), O.GRENAT)
 end
 O.lumiere(O.ampoule(debat, 0.8, cadre * CFrame.new(0, 26.5, -3), O.CHAUD), O.BLANC, 36, 1.1)
 
 -- Vu de face, la gauche de l'écran est côté +X local : la dalle A est sous la réponse A.
-for _, c in { { "A", 10, O.ROSE, question[2] }, { "B", -10, O.CYAN, question[3] } } do
+for _, c in { { "A", 10, O.ROUGE, question[2] }, { "B", -10, O.CANARD, question[3] } } do
 	local sol, couleur = cadre * CFrame.new(c[2], 0, -11), c[3]
 	local camp, chemin = O.modele("Camp" .. c[1], debat), "Debat/Camp" .. c[1]
 	O.pose("DalleDebat", chemin, sol, couleur)
@@ -50,7 +50,7 @@ for _, c in { { "A", 10, O.ROSE, question[2] }, { "B", -10, O.CYAN, question[3] 
 		{ nom = "Reponse", t = c[4], x = 0.03, y = 0.06, w = 0.94, h = 0.88 },
 	})
 	for _, x in { -5, 5 } do
-		P(camp, V(0.6, 3.8, 0.6), bord * CFrame.new(x, 1.9, 0), O.VIOLET)
+		P(camp, V(0.6, 3.8, 0.6), bord * CFrame.new(x, 1.9, 0), O.GRENAT)
 	end
 end
 

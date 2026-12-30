@@ -6,7 +6,7 @@ Dessiner un modèle, dans pieces/<lieu>.py :
     @modele
     def Borne(m):                              # la carte le pose avec O.pose("Borne", "Coins", cadre, couleur)
         m.boite("Var", 2, 4, 2, T(0, 2, 0))    # couleur, largeur, hauteur, profondeur, place du centre
-        m.boule("RoseN", 0.6, T(0, 4.6, 0))
+        m.boule("RougeN", 0.6, T(0, 4.6, 0))
 
     vue("borne", (50, 6, 50), (60, 3, 60))     # python modeles.py apercus borne -> apercus/borne.jpg
     lampe(55, 12, 55, (1, 0.8, 0.9), 4000)     # éclaire les aperçus ; dans le jeu, c'est O.lumiere de la carte
@@ -34,13 +34,13 @@ from mathutils.bvhtree import BVHTree
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = f"{ICI}/../jeu/sortie"
 COUL = {
-    "Rose": "FF2F92", "Jaune": "FFE14D", "Cyan": "21D4FD", "Violet": "8B5CFF", "Blanc": "FFFFFF",
-    "Sombre": "241C50", "Nuit": "3A3370", "Chemin": "544A96", "Dalle": "6A5DB8", "Metal": "5A5480",
-    "Bois": "B9703F", "Dore": "E9B44C", "Creme": "FFE9C7", "Noir": "17122E", "Disque": "463C6E", "Coeur": "FFFFFF",
-    "Chaud": "FFD29A", "Fenetre": "C79A66", "Fil": "B5487F", "Herbe": "2B8A68", "HerbeC": "329872",
-    "Allee": "DDD2F7", "Bord": "9C8BD0", "Pave": "CBBCEE", "Feuille": "35A877", "Feuille2": "4CC389", "Feuille3": "2A8F6B", "Buche": "8A5230",
-    "Terre": "B8937A", "Pierre": "8F86B5", "Braise": "FF7A2F", "Rideau": "C22765", "Rideau2": "9C1C54", "Planche": "C98A55", "Rayure": "F3E6CF",
-    "Argent": "C9CEDF", "Rouge": "E0344B", "Vitre": "DDEBFF", "Lune": "9CC4FF", "Givre": "E6F0FF",
+    "Rouge": "D93A30", "Jaune": "F2B33D", "Canard": "2E8C93", "Grenat": "A8322C", "Blanc": "FFF3DC",
+    "Sombre": "1A2450", "Nuit": "24336B", "Chemin": "9A5F49", "Dalle": "B4775C", "Metal": "5B6488",
+    "Bois": "A8623A", "Dore": "E3A63A", "Creme": "FFE9C7", "Noir": "121833", "Disque": "5B6488", "Coeur": "FFFFFF",
+    "Chaud": "FFD29A", "Fenetre": "C79A66", "Fil": "A8493F", "Herbe": "3E8557", "HerbeC": "48925F",
+    "Allee": "F0DDB8", "Bord": "BE9560", "Pave": "E2C99B", "Feuille": "4E9C5C", "Feuille2": "66B06B", "Feuille3": "3F8650", "Buche": "7A4A2C",
+    "Terre": "B98A62", "Pierre": "9A9388", "Braise": "FF7A2F", "Rideau": "B32A2A", "Rideau2": "8A1F22", "Planche": "C98A55", "Rayure": "FFE9C7",
+    "Eau": "2F7F9A", "EauC": "4C9DB3", "Argent": "C9CEDF", "Vitre": "DDEBFF", "Lune": "9CC4FF", "Givre": "E6F0FF",
     "PastelRose": "FFB3D1", "PastelJaune": "FFE3A3", "PastelVert": "B8F0C8", "PastelBleu": "A8D8FF", "PastelLilas": "D9C2FF",
 }  # fmt: skip
 ECLAT = 1.05  # force d'un néon
@@ -314,6 +314,13 @@ class Modele:
             s.extr(c, feston[::-1], 0.2, M @ T(0, h, z))
             if i % 2:
                 s.ampoule("ChaudN", 0.27, M @ T(x0 + l / 2, h - 0.2, z + 0.9))
+
+
+def touffe(m, M, k="Feuille2", t=1):
+    """Quatre brins d'herbe pointus."""
+    for a, x, h in ((0.3, -0.28, 0.75), (1.9, 0.05, 1.1), (3.6, 0.3, 0.85), (5.1, 0, 0.6)):
+        R = M @ E(t) @ T(x, 0, 0.12 * cos(a * 3)) @ RY(a) @ RX(0.22)
+        m.ajoute(k, [(-0.13, 0, 0.05), (0.13, 0, 0.05), (0, 0, -0.12), (0, h, 0)], [[0, 1, 3], [1, 2, 3], [2, 0, 3]], R)
 
 
 def comptoir(m, w, k, y=3.4, d=2.4):

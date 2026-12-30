@@ -22,16 +22,16 @@ def StandTir(m):
     for i in range(8):
         m.boite("Creme" if i % 2 else "Bois", w - 1, 0.12, 1.8, T(0, 0.92, 1.5 + i * 1.9), 0.05, 1)
     for i in range(22):
-        m.boite("Violet" if i % 2 else "Nuit", 1.96, 17.2, 0.8, T(-w / 2 + 1 + i * 2, 9, 18), 0.14)
+        m.boite("Grenat" if i % 2 else "Nuit", 1.96, 17.2, 0.8, T(-w / 2 + 1 + i * 2, 9, 18), 0.14)
     for s in (-1, 1):
         for i in range(9):
-            m.boite("Rose" if i % 2 else "Blanc", 0.8, 17, 2, T(s * w / 2, 8.8, 0.6 + i * 2.05), 0.14)
+            m.boite("Rouge" if i % 2 else "Blanc", 0.8, 17, 2, T(s * w / 2, 8.8, 0.6 + i * 2.05), 0.14)
         m.tour("Dore", [(1, 0), (1, 1), (0.6, 1.5)], T(s * w / 2, 0, -5), 16)
         m.tour("Blanc", [(0.55, 1.2), (0.5, 16.6)], T(s * w / 2, 0, -5), 16)
-        m.tube("Rose", [(s * w / 2 + 0.6 * sin(i * 0.42), 1.6 + i * 0.2, -5 + 0.6 * cos(i * 0.42)) for i in range(74)], 0.12, seg=5)
+        m.tube("Rouge", [(s * w / 2 + 0.6 * sin(i * 0.42), 1.6 + i * 0.2, -5 + 0.6 * cos(i * 0.42)) for i in range(74)], 0.12, seg=5)
         m.boule("ChaudN", 0.8, T(s * w / 2, 16.65, -5))  # juste sous la toile
-    comptoir(m, w, "Rose")
-    m.auvent(w + 3, 20.6, -7.4, 18, "Rose", chute=3.6)
+    comptoir(m, w, "Rouge")
+    m.auvent(w + 3, 20.6, -7.4, 18, "Rouge", chute=3.6)
     for x in (-11, 11):
         m.tube("Dore", [(x, 17.4, -4.8), (x, 22, -5.6)], 0.3)
         m.tube("Dore", [(x * 0.55, 20.4, -5.8), (x * 0.55, 19.6, -8)], 0.16)
@@ -42,7 +42,7 @@ def StandTir(m):
     contour(m, "Dore", 15.9, 3.5, T(0, 18.9, -8.25), 0.14)
     for i in range(4):
         x = (i - 1.5) * 11
-        k = ("Rose", "Jaune", "Cyan", "Violet")[i]
+        k = ("Rouge", "Jaune", "Canard", "Grenat")[i]
         # L'écran de la ligne, pendu sous l'auvent
         E0 = T(x, 14.9, -5.6) @ RX(-0.12)
         m.boite("Nuit", 8.7, 3, 0.5, E0 @ T(0, 0, 0.32), 0.3)
@@ -60,14 +60,14 @@ def StandTir(m):
         if i < 3:
             cloison = [(-3, 0.9), (11, 0.9), (11, 7.6), (4, 6.4), (-1, 4.2), (-3, 3.6)]  # (z, y)
             m.extr("Nuit", cloison, 0.5, T(x + 5.5, 0, 0) @ Matrix(((0, 0, 1, 0), (0, 1, 0, 0), (1, 0, 0, 0), (0, 0, 0, 1))))
-            m.tube("Rose", [(x + 5.5, 3.8, -3), (x + 5.5, 4.4, -1), (x + 5.5, 6.6, 4), (x + 5.5, 7.8, 11)], 0.13, seg=5)
+            m.tube("Rouge", [(x + 5.5, 3.8, -3), (x + 5.5, 4.4, -1), (x + 5.5, 6.6, 4), (x + 5.5, 7.8, 11)], 0.13, seg=5)
     m.boite("Dore", 42, 0.24, 0.24, T(0, 16.9, 16.4), 0.08, 1)
 
 
 @modele
 def EnseigneTir(m):
     """À part : ses néons battent quand quelqu'un gagne."""
-    m.enseigne("STAND DE TIR", 30, 6.4, "RoseN", "JauneN")
+    m.enseigne("STAND DE TIR", 30, 6.4, "RougeN", "JauneN")
     for s in (-1, 1):
         m.etoile("Jaune", 2.6, 0.7, T(s * 18.4, -0.2, 0))
 
@@ -91,12 +91,12 @@ def ronde(m, k, dos, r):
 
 @modele
 def Cible(m):
-    ronde(m, "Rose", "Disque", 1.45)
+    ronde(m, "Rouge", "Disque", 1.45)
 
 
 @modele
 def CiblePetite(m):
-    ronde(m, "Cyan", "Nuit", 0.95)
+    ronde(m, "Canard", "Nuit", 0.95)
 
 
 @modele
@@ -109,7 +109,7 @@ def CibleDoree(m):
 @modele
 def CiblePiege(m):
     pied(m, "Nuit")
-    m.etoile("VioletN", 1.5, 0.2, T(0, 1.9, 0.1), n=9, q=0.66)
+    m.etoile("GrenatN", 1.5, 0.2, T(0, 1.9, 0.1), n=9, q=0.66)
     m.tour("Sombre", [(1, 0), (0.98, 0.16), (0.8, 0.3), (0, 0.36)], FACE, 20)
     for s in (-1, 1):
         m.boite("Blanc", 0.26, 1.3, 0.2, T(0, 1.9, -0.36) @ RZ(s * pi / 4), 0.08, 1)
@@ -119,7 +119,7 @@ def CiblePiege(m):
 def Carabine(m):
     """Un jouet tout rond : crosse en bois, tromblon de couleur, gros bouchon."""
     m.boite("Bois", 0.5, 0.95, 1, T(0, -0.22, 1) @ RX(0.2), 0.24, 3)
-    m.boite("Rose", 0.54, 1, 0.24, T(0, -0.32, 1.5) @ RX(0.2), 0.12, 2)
+    m.boite("Rouge", 0.54, 1, 0.24, T(0, -0.32, 1.5) @ RX(0.2), 0.12, 2)
     m.boite("Blanc", 0.72, 0.78, 1.6, T(0, 0.08, 0.05), 0.3, 3)
     m.boite("Bois", 0.4, 0.85, 0.46, T(0, -0.55, 0.42) @ RX(-0.4), 0.18, 2)
     m.boite("Bois", 0.58, 0.42, 1.2, T(0, -0.14, -1.35), 0.2, 2)
@@ -142,7 +142,7 @@ def Cloche(m):
     m.anneau("Dore", 0.16, 0.05, T(0, -0.12, 0), 10, 5)
     m.tour("Dore", [(0, -0.24), (0.22, -0.26), (0.4, -0.46), (0.48, -0.95), (0.66, -1.3), (0.7, -1.44), (0.6, -1.46), (0.4, -1.1), (0, -0.9)], seg=18)
     m.anneau("Jaune", 0.62, 0.05, T(0, -1.22, 0) @ RX(pi / 2), 18, 4)
-    m.boule("Rose", 0.2, T(0, -1.5, 0), 8, 6)
+    m.boule("Rouge", 0.2, T(0, -1.5, 0), 8, 6)
 
 
 @modele
@@ -170,7 +170,7 @@ def Peluche(m):
         m.boule("Creme", 0.19, T(s * 0.67, 2.12, -0.24), 8, 6)
         m.boule("Creme", 0.26, T(s * 0.68, -0.95, -1.46) @ E(1, 1, 0.4), 10, 6)
     m.argile(
-        "Rose", [((0.36, 0.75, -0.72), 0.26, (1.2, 0.8, 0.5)), ((-0.36, 0.75, -0.72), 0.26, (1.2, 0.8, 0.5)), ((0, 0.75, -0.78), 0.14)], grain=0.07, tris=200
+        "Rouge", [((0.36, 0.75, -0.72), 0.26, (1.2, 0.8, 0.5)), ((-0.36, 0.75, -0.72), 0.26, (1.2, 0.8, 0.5)), ((0, 0.75, -0.78), 0.14)], grain=0.07, tris=200
     )
 
 

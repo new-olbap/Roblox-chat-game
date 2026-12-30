@@ -6,7 +6,7 @@ local pi = math.pi
 
 local scene = O.lieu("Talents")
 local FANTOME = { fantome = true }
-local ROUGE, SOMBRE, PLANCHE, RAYURE = O.hex("C22765"), O.hex("9C1C54"), O.hex("C98A55"), O.hex("F3E6CF")
+local ROUGE, SOMBRE, PLANCHE, RAYURE = O.hex("B32A2A"), O.hex("8A1F22"), O.hex("C98A55"), O.hex("FFE9C7")
 -- Au sol, au milieu de la scène, face au public. À droite (+X), vu par celui qui est sur scène : le projecteur.
 local ici = O.viser(V(112, 0, 90), V(0, 0, 90))
 local SOL = 1.6 -- le dessus des planches
@@ -16,7 +16,7 @@ end
 
 -- 1. L'estrade
 pose("TalentsScene", "Talents", ici)
-P(scene, V(22, SOL, 13), place(0, SOL / 2, 0), O.VIOLET)
+P(scene, V(22, SOL, 13), place(0, SOL / 2, 0), O.GRENAT)
 P(scene, V(21.4, 0.1, 12.4), place(0, SOL, 0), PLANCHE, FANTOME)
 -- Où se tient celui qui passe.
 P(scene, V(1, 1, 1), place(0, SOL, -1.2), O.BLANC, { nom = "Centre", trans = 1, fantome = true })
@@ -36,7 +36,7 @@ P(scene, V(22, 0.4, 13), place(0, SOL + 12.6, 0), O.BLANC, MUR)
 local micro = O.modele("Micro", scene)
 pose("TalentsMicro", "Talents/Micro", place(0, SOL, -2.4))
 local pied = cyl(micro, 0.2, 4.2, place(0, SOL + 2.1, -2.4), O.DORE, { nom = "Pied", fantome = true })
-O.boule(micro, 0.6, place(0, SOL + 4.3, -2.3), O.VIOLET, FANTOME)
+O.boule(micro, 0.6, place(0, SOL + 4.3, -2.3), O.GRENAT, FANTOME)
 O.creer("Attachment", pied, { Name = "Prise", CFrame = pied.CFrame:ToObjectSpace(place(0.3, SOL + 3.3, -2.4)) }) -- sa main droite
 
 -- 3. Le décor : tout ce que la caméra de celui qui passe traverserait, caché sur son appareil pendant son tour.
@@ -49,13 +49,13 @@ end
 for i = 0, 8 do -- l'auvent, plus bas devant
 	P(ecrans, V(21.2 / 9, 0.4, 13.7), place((i - 4) * 21.2 / 9, 16, -0.4) * A(-0.146, 0, 0), if i % 2 == 0 then ROUGE else RAYURE, FANTOME)
 end
-O.enseigne(P(ecrans, V(15, 3.6, 0.6), place(0, 17.4, -6.4), O.SOMBRE, FANTOME), "TALENTS", O.ROSE)
-P(ecrans, V(22.4, 4.8, 0.5), place(0, 11.1, -6.1), O.VIOLET, FANTOME)
+O.enseigne(P(ecrans, V(15, 3.6, 0.6), place(0, 17.4, -6.4), O.SOMBRE, FANTOME), "TALENTS", O.ROUGE)
+P(ecrans, V(22.4, 4.8, 0.5), place(0, 11.1, -6.1), O.GRENAT, FANTOME)
 O.ecran(P(ecrans, V(13, 3.9, 0.3), place(0, 11.1, -6.6), O.SOMBRE, { nom = "Ecran", fantome = true }), {
 	{ nom = "Haut", t = "TALENTS", x = 0.04, y = 0.05, w = 0.72, h = 0.2, c = O.JAUNE },
 	{ nom = "Temps", t = "", x = 0.78, y = 0.05, w = 0.18, h = 0.2 },
 	{ nom = "Milieu", t = "Montre ton talent !", x = 0.04, y = 0.27, w = 0.92, h = 0.35 },
-	{ nom = "Compte", t = "", x = 0.04, y = 0.64, w = 0.92, h = 0.15, c = O.CYAN },
+	{ nom = "Compte", t = "", x = 0.04, y = 0.64, w = 0.92, h = 0.15, c = O.CANARD },
 	{ nom = "Suite", t = "", x = 0.04, y = 0.81, w = 0.92, h = 0.15 },
 })
 O.lumiere(O.ampoule(ecrans, 0.8, place(0, 9.6, -4.4), O.CHAUD), O.hex("FFE9C7"), 28, 1) -- éclaire toute la scène

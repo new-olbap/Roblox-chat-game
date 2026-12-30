@@ -55,16 +55,16 @@ def monter(poses, modeles):
     b.to_mesh(sol)
     b.free()
     ville = sol.copy()
-    sol.transform(CC @ T(0, -0.05, 0) @ E(300, 0.1, 300))
+    sol.transform(CC @ T(0, -0.05, -20) @ E(372, 0.1, 372))
     sol.materials.append(materiau(COUL["Herbe"], False))
     ajouter(sol)
-    ville.transform(CC @ T(0, -0.55, 0) @ E(900, 0.1, 900))
+    ville.transform(CC @ T(0, -0.55, -20) @ E(1100, 0.1, 1100))
     ville.materials.append(materiau(COUL["Sombre"], False))
     ajouter(ville)
-    for k in ("Herbe", "HerbeC", "Allee", "Bord", "Pave", "Sombre"):  # au sol, aucun reflet
+    for k in ("Herbe", "HerbeC", "Feuille", "Allee", "Bord", "Pave", "Sombre"):  # au sol, aucun reflet
         materiau(COUL[k], False).node_tree.nodes["Principled BSDF"].inputs["Roughness"].default_value = 1
 
-    # Ciel : violet à l'horizon, presque noir au-dessus
+    # Ciel : bleu à l'horizon, presque noir au-dessus
     S.world = bpy.data.worlds.new("Nuit")
     S.world.use_nodes = True
     noeuds, liens = S.world.node_tree.nodes, S.world.node_tree.links
@@ -75,17 +75,17 @@ def monter(poses, modeles):
     liens.new(degrade.outputs[0], fond.inputs[0])
     # Plus clair pour éclairer que pour la caméra : c'est l'« Ambient » du jeu, qui adoucit les ombres.
     camera, force = noeuds.new("ShaderNodeLightPath"), noeuds.new("ShaderNodeMix")
-    force.inputs[2].default_value, force.inputs[3].default_value = 3.4, 0.85
+    force.inputs[2].default_value, force.inputs[3].default_value = 4.6, 0.85
     liens.new(camera.outputs["Is Camera Ray"], force.inputs[0])
     liens.new(force.outputs[0], fond.inputs[1])
     bas, haut = degrade.color_ramp.elements
-    bas.color = (0.075, 0.022, 0.15, 1)
-    haut.color = (0.01, 0.007, 0.045, 1)
+    bas.color = (0.016, 0.036, 0.159, 1)
+    haut.color = (0.003, 0.007, 0.034, 1)
     haut.position = 0.55
     etoiles, h = Modele(), random.Random(3)
     for _ in range(420):
         a, y = h.uniform(0, 2 * pi), h.uniform(0.015, 0.95) ** 1.6 + 0.015
-        etoiles.boule("BlancN", h.uniform(0.7, 1.7), T(900 * sin(a) * math.sqrt(1 - y * y), 900 * y, 900 * cos(a) * math.sqrt(1 - y * y)), 5, 4)
+        etoiles.boule("BlancN", h.uniform(0.7, 1.7), T(1000 * sin(a) * math.sqrt(1 - y * y), 1000 * y, 1000 * cos(a) * math.sqrt(1 - y * y)), 5, 4)
     for _, me in mailler("Etoiles", etoiles):
         ajouter(me)
 
@@ -96,7 +96,7 @@ def monter(poses, modeles):
         S.collection.objects.link(o)
         return o
 
-    lune = eclairer("SUN", 2.3, (0.7, 0.75, 1))
+    lune = eclairer("SUN", 2.3, (1.0, 0.791, 0.631))
     lune.data.angle = 0.25
     lune.rotation_euler = (0.7, 0.25, 0.5)
     for x, y, z, couleur, puissance, taille in LAMPES:
