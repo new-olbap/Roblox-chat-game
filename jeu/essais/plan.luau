@@ -1,7 +1,7 @@
 -- Le plan de la carte : rien ne bouche un chemin, et chaque stand se tourne vers un chemin tout proche.
 local rbx = require("@lune/roblox")
 local O = require("./outils")
-local V = rbx.Vector3.new
+local CFrame, V = rbx.CFrame, rbx.Vector3.new
 local chemins = require("../carte/chemins") :: { any }
 
 local essais = {}
@@ -101,6 +101,33 @@ essai("arbres et bancs : jamais dans un stand, ni collés à lui", function()
 		end
 	end
 	return #plants .. " pièces solides"
+end)
+
+-- Au départ, la caméra de Roblox est à une douzaine de studs derrière la tête, un peu plus haut.
+essai("assis sur un banc ou un coussin : ni mur ni arbre entre la caméra et soi", function()
+	local carte = O.carte(O.nouveau().serveur)
+	local caches, sieges = {}, 0
+	for _, p in carte:GetDescendants() do
+		if p:IsA("BasePart") and p.Transparency < 0.25 and math.min(p.Size.X, p.Size.Y, p.Size.Z) >= 0.5 then
+			table.insert(caches, p)
+		end
+	end
+	for _, lieu in { carte.Coins, carte.Nature, carte.Place } do
+		for _, siege in lieu:GetDescendants() do
+			if siege:IsA("Seat") then
+				sieges += 1
+				for recul = 2, 12 do
+					local oeil = (siege.CFrame * CFrame.new(0, 4 + recul / 5, recul)).Position
+					for _, p in caches do
+						local d, moitie = p.CFrame:PointToObjectSpace(oeil), p.Size / 2
+						local dedans = if p.Shape.Name == "Ball" then d.Magnitude < moitie.X else math.abs(d.X) < moitie.X and math.abs(d.Y) < moitie.Y and math.abs(d.Z) < moitie.Z
+						assert(not dedans, `{p:GetFullName()} cache la vue à {recul} studs derrière {siege:GetFullName()} en ({math.round(siege.Position.X)}, {math.round(siege.Position.Z)})`)
+					end
+				end
+			end
+		end
+	end
+	return sieges .. " places"
 end)
 
 return essais

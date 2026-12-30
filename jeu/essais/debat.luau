@@ -413,12 +413,13 @@ essai("le bandeau suit ceux qui sont là, sans cacher l'écran de débat ni gên
 	return nil
 end)
 
-essai("un débat commence : seuls les promeneurs à moins de 60 studs sont prévenus", function()
+essai("un débat commence : les promeneurs sont prévenus dès l'arrivée dans la fête, pas plus loin", function()
 	local sim, debat = foire({ "Ben" })
 	local centre = (debat.DalleA.Position + debat.DalleB.Position) / 2
 	local mondes = {}
+	assert((O.carte(sim.serveur).Entree.Arrivee.Position - centre).Magnitude < Regles.ANNONCE, "l'arrivée est à portée")
 	-- Distance du milieu des dalles, et ce que chacun fait
-	for nom, z in { Ana = 40, Clo = 75, Dan = 40, Eva = 40, Fay = 20 } do
+	for nom, z in { Ana = 40, Clo = 100, Dan = 40, Eva = 40, Fay = 20 } do
 		mondes[nom] = sim.arriver(nom)
 		poser(sim, nom, 0, z + 11)
 		mondes[nom].camera.Focus = CFrame.new(O.corps(mondes[nom], nom).Position)

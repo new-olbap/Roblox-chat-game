@@ -10,7 +10,7 @@ Debat.DUREES = {
 }
 -- Distances en studs, depuis le milieu des deux dalles
 Debat.PRES = 24 -- debout plus près que ça, on lit la consigne et le temps en haut de son écran
-Debat.ANNONCE = 60 -- plus près que ça, un message prévient qu'un débat commence
+Debat.ANNONCE = 85 -- plus près que ça, un message prévient qu'un débat commence : l'arrivée est à 80
 
 -- « avant » et « apres » : le camp (« A » ou « B ») de chaque votant, au premier puis au dernier vote.
 -- Rend combien de personnes chaque camp a prises à l'autre. Il faut avoir voté les deux fois pour compter.

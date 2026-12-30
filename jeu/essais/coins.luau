@@ -10,8 +10,8 @@ end
 -- Les emplacements choisis : milieu (x, z), nombre de coussins, du milieu aux coussins, rayon de l'herbe, vers où c'est ouvert.
 local PREVU = {
 	GrandeRonde = { 0, 112, 6, 6.2, 22, V(0, 0, -1) },
-	Balcon = { -50, -94, 4, 5, 16, V(1, 0, 0) },
-	Lanterne = { 117, -31, 3, 4.7, 10.5, V(-0.418, 0, 0.909) },
+	Balcon = { -51.5, -95.5, 4, 5, 15, V(1, 0, 0) },
+	Lanterne = { 117, -35, 3, 4.7, 10.5, V(-0.940, 0, 0.342) },
 	Lampions = { 113, 30, 3, 4.7, 12, V(-0.692, 0, -0.722) },
 	Lucioles = { 50, -94, 2, 3.2, 10, V(-1, 0, 0) },
 }

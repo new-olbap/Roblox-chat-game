@@ -29,14 +29,14 @@ def StandTir(m):
         m.tour("Dore", [(1, 0), (1, 1), (0.6, 1.5)], T(s * w / 2, 0, -5), 16)
         m.tour("Blanc", [(0.55, 1.2), (0.5, 16.6)], T(s * w / 2, 0, -5), 16)
         m.tube("Rose", [(s * w / 2 + 0.6 * sin(i * 0.42), 1.6 + i * 0.2, -5 + 0.6 * cos(i * 0.42)) for i in range(74)], 0.12, seg=5)
-        m.boule("ChaudN", 0.8, T(s * w / 2, 17.3, -5))
+        m.boule("ChaudN", 0.8, T(s * w / 2, 16.65, -5))  # juste sous la toile
     comptoir(m, w, "Rose")
     m.auvent(w + 3, 20.6, -7.4, 18, "Rose", chute=3.6)
     for x in (-11, 11):
-        m.tube("Dore", [(x, 18, -4.8), (x, 22, -5.6)], 0.3)
+        m.tube("Dore", [(x, 17.4, -4.8), (x, 22, -5.6)], 0.3)
         m.tube("Dore", [(x * 0.55, 20.4, -5.8), (x * 0.55, 19.6, -8)], 0.16)
     for s in (-1, 1):
-        m.tube("Dore", [(s * 18.4, 18.4, -5), (s * 18.4, 22.3, -5.9)], 0.24)
+        m.tube("Dore", [(s * 18.4, 17.3, -5), (s * 18.4, 23.9, -6)], 0.24)
     # Le grand écran, devant l'auvent
     m.boite("Nuit", 15.8, 3.4, 0.5, T(0, 18.9, -8), 0.3)
     contour(m, "Dore", 15.9, 3.5, T(0, 18.9, -8.25), 0.14)

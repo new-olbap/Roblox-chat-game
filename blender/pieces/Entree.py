@@ -17,7 +17,7 @@ def Arche(m):
         m.tour("Dore", [(0.6, 25), (0.8, 25.3), (0.2, 25.8), (0, 26.6)], M, 12)
     for R, k, r in ((15.6, "Rose", 0.7), (17.2, "Dore", 0.28), (14.2, "Dore", 0.28)):
         m.tube(k, [(R * cos(a * pi / 28), 20.6 + R * 0.5 * sin(a * pi / 28), 0) for a in range(29)], r)
-    for i in range(1, 18, 2):
+    for i in range(4, 15, 2):  # loin des deux grosses boules
         a = i * pi / 18
         for z in (-0.8, 0.8):
             m.boule("ChaudN", 0.42, T(15.6 * cos(a), 20.6 + 7.8 * sin(a), z), 8, 6)

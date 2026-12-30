@@ -23,9 +23,9 @@ def RoueTourne(m):
         m.tour("Dore", [(3.3, 1), (3.1, 1.4), (1.6, 1.9), (0, 2)], M, 24)
         for a, x, y in cercle(6, 5):
             m.boule("ChaudN", 0.34, T(x, y, d + s * 0.75), 8, 6)
-    for i in range(12):
+    for i in range(12):  # relient les deux cercles violets, plus bas que le fond des cabines
         a = i * pi / 6
-        m.tube("Violet", [(29 * cos(a), 29 * sin(a), -5), (29 * cos(a), 29 * sin(a), 5)], 0.22, seg=6)
+        m.tube("Violet", [(24 * cos(a), 24 * sin(a), -5), (24 * cos(a), 24 * sin(a), 5)], 0.22, seg=6)
     m.cyl("Dore", 1.7, 16, RX(pi / 2), 20)
 
 

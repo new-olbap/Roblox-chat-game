@@ -91,9 +91,10 @@ def immeuble(m, h, w, d, genre):
     m.boite("Nuit", w + 1, 1, d + 1, T(0, h - 0.2, 0), 0.3)
     m.boite("Nuit", w * 0.5, h * 0.16, d * 0.6, T(0, h + h * 0.07, 0), 0.4)
     n = int(h / 5.2)
-    for j in range(1, n):
-        for i in range(4):
-            m.boite("FenetreN" if random.random() < 0.3 else "Nuit", 2.6, 2.6, 0.4, T(-w / 2 + w * (i + 0.5) / 4, j * 5, d / 2), 0)
+    tirages = [random.random() for _ in range(4 * (n - 1))]
+    seuil = sorted(tirages)[round(0.3 * len(tirages))]  # trois fenêtres allumées sur dix
+    for k, tirage in enumerate(tirages):
+        m.boite("FenetreN" if tirage < seuil else "Nuit", 2.6, 2.6, 0.4, T(-w / 2 + w * (k % 4 + 0.5) / 4, (k // 4 + 1) * 5, d / 2), 0)
     if genre == "A":
         m.tour("Metal", [(3, h + 2), (3, h + 6), (0, h + 8)], T(-w * 0.28, 0, 0), 14)
         m.tube("Nuit", [(-w / 2 - 0.3, 2, d / 2 + 0.2), (-w / 2 - 0.3, h, d / 2 + 0.2)], 0.3, seg=5)

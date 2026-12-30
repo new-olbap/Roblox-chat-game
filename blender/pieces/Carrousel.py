@@ -45,8 +45,8 @@ def CarrouselTourne(m):
         m.extr("Rose" if i % 2 else "Jaune", feston, 0.25, M)
         m.boule("Dore", 0.22, M @ T(0, -2.6, 0), 6, 4)
     for i in range(12):  # la barre de chaque cheval monte et descend dans ce fourreau
-        r, haut = (11, 22.9) if i % 2 else (16.5, 19.9)
-        m.tour("Dore", [(0.4, 17.7), (0.58, 17.85), (0.42, 18.2), (0.42, haut)], RY(i * pi / 6) @ T(-0.9, 0, -r), 8)
+        r, haut = (11, 23) if i % 2 else (16.5, 19.92)  # son bout fin se cache entre le plafond et le toit
+        m.tour("Dore", [(0.4, 17.7), (0.58, 17.85), (0.42, 18.2), (0.42, haut - 0.5), (0.2, haut)], RY(i * pi / 6) @ T(-0.9, 0, -r), 8)
 
 
 @modele
@@ -54,7 +54,7 @@ def AmpoulesCarrousel(m):
     """Un seizième des lumières, posé 16 fois : le jeu les allume en vague."""
     m.boule("VarN", 0.42, T(0, 18.2, 21.5), 8, 6)  # autour du toit, pour ceux qui regardent
     m.boule("VarN", 0.42, T(0, 17.2, 19.9), 6, 5)  # dessous, pour les cavaliers
-    m.tube("VarN", [(0, y + 0.28, r) for r, y in TOIT[:-1]], 0.14, seg=4)
+    m.tube("VarN", [(0, y + 0.1, r) for r, y in TOIT[:-1]], 0.14, seg=4)  # à demi enfoncé dans le toit
     for v in range(3):  # au bord des miroirs
         m.boule("VarN", 0.17, T(0, 6.2 + v * 2.2, 4.78), 5, 4)
 

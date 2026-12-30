@@ -20,6 +20,8 @@ Des lumières plus douces, de l'herbe et des chemins clairs, des arbres, des sta
 
 [Avant et après, du même angle](apercus/avant_apres.jpg) · Avant et après, zone par zone : [1](apercus/avant_apres_1.jpg), [2](apercus/avant_apres_2.jpg), [3](apercus/avant_apres_3.jpg)
 
+Ces images sont faites dans Blender : dans Roblox, la nuit peut être un peu plus claire ou plus sombre. Pour la changer dans Studio : **Lighting > ExposureCompensation** (0,25 au départ ; plus grand = plus clair).
+
 Encore en préparation : le feu de camp, le photomaton et la scène de talents ([le plan](apercus/plan_propose.jpg), `blender/maquette`). Leurs deux sentiers sont déjà posés. Les vidéos ci-dessus montrent encore l'ancienne carte.
 
 ## Installer dans Roblox Studio
@@ -50,7 +52,7 @@ Roblox ne permet pas de les écrire dans le fichier.
 | Creator Dashboard : ton jeu > **Configurations > Places** > ta place > **Access** | **Maximum Visitor Count** : 40, puis **Save Changes** |
 | Creator Dashboard : ton jeu > **Publish settings > Content ratings** | Remplis tout le questionnaire (15 minutes à 1 heure). Type **Game** ; « social hangout » : oui ; espaces privés : non. Pour le reste, réponds selon ce qu'il y a dans le jeu |
 
-**Âge des joueurs.** Roblox range un jeu où l'on vient surtout discuter dans les « social hangouts » : il est réservé aux **16 ans et plus**, âge vérifié. Un jeu où l'on vient surtout jouer aux attractions peut s'ouvrir aux 9-15 ans, donc dès 13 ans, mais seulement après une [évaluation de Roblox](https://create.roblox.com/docs/production/publishing/kids-and-select). De plus, deux joueurs d'âges trop éloignés ne peuvent pas s'entendre au micro.
+**Âge des joueurs.** Roblox range un jeu où l'on vient surtout discuter dans les « social hangouts » : il est réservé aux **16 ans et plus**, âge vérifié. Un jeu où l'on vient surtout jouer aux attractions peut s'ouvrir aux 9-15 ans, donc dès 13 ans. Il faut d'abord payer 1 000 Robux (remboursables) ou avoir Roblox Plus ou Premium depuis 2 mois, puis réussir une [évaluation de Roblox](https://create.roblox.com/docs/production/publishing/kids-and-select) : le jeu ouvre aux 16 ans et plus, et doit attirer 100 joueurs très actifs en 60 jours. De plus, deux joueurs d'âges trop éloignés ne peuvent pas s'entendre au micro.
 
 ### Envoyer les sons
 
