@@ -2,3 +2,4 @@ jeu/apercu.json
 jeu/sortie/
 *.blend1
 __pycache__/
+blender/maquette/sortie/

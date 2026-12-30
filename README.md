@@ -14,6 +14,12 @@ Une vidéo par attraction : [Tir à la carabine](apercus/tir.mp4) · [Grande rou
 
 Ces vidéos sont faites dans Blender avec les vrais scripts du jeu : ce ne sont pas des captures de Roblox.
 
+## En préparation : la nouvelle carte
+
+[Le plan proposé](apercus/plan_propose.jpg) · [La carte d'aujourd'hui](apercus/plan_aujourdhui.jpg) · [Le même angle, aujourd'hui et en maquette](apercus/plan_meme_angle.jpg) · Zones trop chargées en lumière : [1](apercus/zones_chargees_1.jpg), [2](apercus/zones_chargees_2.jpg), [3](apercus/zones_chargees_3.jpg)
+
+Rien n'est encore construit dans le jeu : `blender/maquette` ne sert qu'à ces images.
+
 ## Installer dans Roblox Studio
 
 Les menus sont écrits ici en anglais. Si ton Studio est en français : **Alt+S**, cherche « Language » (ou « Langue »), choisis **English**, puis redémarre Studio.
