@@ -39,6 +39,8 @@ COUL = {
     "Bois": "A8623A", "Dore": "E3A63A", "Creme": "FFE9C7", "Noir": "121833", "Disque": "5B6488", "Coeur": "FFFFFF",
     "Chaud": "FFD29A", "Fenetre": "C79A66", "Fil": "A8493F", "Herbe": "3E8557", "HerbeC": "48925F",
     "Allee": "F0DDB8", "Bord": "BE9560", "Pave": "E2C99B", "Feuille": "4E9C5C", "Feuille2": "66B06B", "Feuille3": "3F8650", "Buche": "7A4A2C",
+    "Tronc": "5C3A28", "Sapin": "2F7A62", "SapinC": "42947A", "SapinF": "245F4D", "Tilleul": "86AE4E", "TilleulC": "A2C865", "TilleulF": "678F41",
+    "Miel": "D9983A", "MielC": "EDB552", "MielF": "B0722C",
     "Terre": "B98A62", "Pierre": "9A9388", "Braise": "FF7A2F", "Rideau": "B32A2A", "Rideau2": "8A1F22", "Planche": "C98A55", "Rayure": "FFE9C7",
     "Eau": "2F7F9A", "EauC": "4C9DB3", "Argent": "C9CEDF", "Vitre": "DDEBFF", "Lune": "9CC4FF", "Givre": "E6F0FF",
     "PastelRose": "FFB3D1", "PastelJaune": "FFE3A3", "PastelVert": "B8F0C8", "PastelBleu": "A8D8FF", "PastelLilas": "D9C2FF",
@@ -91,6 +93,7 @@ class Modele:
 
     def __init__(s):
         s.b = {}
+        s.facettes = False  # vrai : des volumes fermés, taillés à plat, dont les facettes peuvent avoir plusieurs couleurs (Nature.py)
 
     def bm(s, k):
         return s.b.setdefault(k, bmesh.new())
@@ -414,12 +417,15 @@ def tourner(m):
     sommets, faces = [], []
     for b in m.b.values():
         bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-4)
-        bmesh.ops.recalc_face_normals(b, faces=b.faces)
+        if not m.facettes:
+            bmesh.ops.recalc_face_normals(b, faces=b.faces)
         bmesh.ops.triangulate(b, faces=b.faces)
         b.normal_update()
         b.verts.index_update()
         faces += [[len(sommets) + v.index for v in f.verts] for f in b.faces]
         sommets += [v.co.copy() for v in b.verts]
+    if m.facettes:  # déjà tourné par la pièce : une couleur seule n'est qu'un bout du volume, elle paraîtrait ouverte
+        return
     bas = min(v.y for v in sommets)
     if abs(bas) < 0.6:  # posé au sol : personne ne le verra par-dessous
         faces.append(range(len(sommets), len(sommets) + 4))
@@ -474,7 +480,7 @@ def mailler(nom, m):
         b.to_mesh(me)
         b.free()
         me.transform(CC)
-        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.polygons.foreach_set("use_smooth", [not m.facettes] * len(me.polygons))
         me.set_sharp_from_angle(angle=math.radians(38))
         me.materials.append(style(k))
         yield k, me

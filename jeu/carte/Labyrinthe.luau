@@ -31,7 +31,8 @@ local cloche = O.modele("Cloche", labyrinthe)
 O.pose("ClocheDoree", "Labyrinthe/Cloche", coeur * CFrame.new(0, 6.4, 0))
 O.cyl(cloche, 2, 2, coeur * CFrame.new(0, 5.2, 0), O.DORE, { fantome = true })
 local pivot = O.P(cloche, V(0.4, 0.4, 0.4), coeur * CFrame.new(0, 6.4, 0), O.DORE, { nom = "Pivot", trans = 1, fantome = true })
-O.invite(pivot, "Sonner", "Sonner la cloche", "Labyrinthe")
+O.invite(pivot, "Sonner", "Sonner la cloche", "Labyrinthe").MaxActivationDistance = 8
+O.P(labyrinthe, V(33.5, 1, 69.7), origine * CFrame.new(15.5, 14.5, 34.1), O.HERBE, { nom = "Toit", trans = 1, ombre = false })
 O.lumiere(O.ampoule(labyrinthe, 0.9, coeur * CFrame.new(0, 8, 0), O.CHAUD), O.CHAUD, 26, 1)
 
 return nil

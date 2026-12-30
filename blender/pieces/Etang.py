@@ -43,7 +43,7 @@ def Etang(m):
             for j in range(6) if i % 3 == 0 else ():
                 m.ajoute("PastelRose", [(0, 0, 0), (0.18, 0.2, 0.3), (0, 0.34, 0.62), (-0.18, 0.2, 0.3)], [[0, 1, 2, 3]], T(x, 0.7, z) @ RY(j * pi / 3))
     # Des lanternes de papier posées sur l'eau
-    for x, z in ((-11, -16), (9, -28), (11, -14), (-6, 29), (-12, 17), (12, 22)):
+    for x, z in ((-11, -16), (9, -28), (11, -14), (-10, 28), (-12, 17), (12, 22)):
         M = T(x, 0.6, z) @ RY(x)
         m.boite("Buche", 1.5, 0.16, 1.5, M @ T(0, 0.1, 0), 0)
         m.boite("ChaudN", 0.95, 1.1, 0.95, M @ T(0, 0.75, 0), 0)

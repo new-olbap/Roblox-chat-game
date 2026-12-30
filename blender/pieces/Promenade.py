@@ -1,4 +1,4 @@
-"""Parterres carrés et panneaux des attractions à venir. Les lampadaires et les bancs de la promenade sont ceux de la place."""
+"""Parterres carrés, poteaux à flèches et panneaux des attractions à venir. Les lampadaires et les bancs de la promenade sont ceux de la place."""
 
 from outils import *
 
@@ -28,8 +28,9 @@ def chantier(m, texte):
         m.boite("Bois", 0.6, 3.7, 0.6, T(x, 1.85, 0.35), 0.05, 1)
     for x in (-6.6, 6.6):
         m.boite("Bois", 0.7, 9.6, 0.7, T(x, 4.8, 0.4), 0.05, 1)
-    m.enseigne(texte, 15, 3.1, "JauneN", "Dore", T(0, 7.6, 0))
-    m.enseigne("BIENTÔT", 7.6, 2, "RougeN", "Dore", T(0, 4.85, 0))
+    for M in (I, T(0, 0, 0.8) @ RY(pi)):  # le même texte au dos, pour ceux qui sont dans la fête
+        m.enseigne(texte, 15, 3.1, "JauneN", "Dore", M @ T(0, 7.6, 0))
+        m.enseigne("BIENTÔT", 7.6, 2, "RougeN", "Dore", M @ T(0, 4.85, 0))
     for x, y, z, c, a in ((9.4, 1.3, 3.6, 2.6, 0.3), (12.6, 1.1, 3.2, 2.2, -0.2), (10.4, 3.5, 3.5, 1.8, 0.7)):
         M = T(x, y, z) @ RY(a)
         m.boite("Planche", c, c, c, M, 0)
@@ -41,6 +42,26 @@ def chantier(m, texte):
 modele(lambda m: chantier(m, "MONTAGNES RUSSES"), "ChantierMontagnes")
 modele(lambda m: chantier(m, "MAISON HANTÉE"), "ChantierMaison")
 modele(lambda m: chantier(m, "AUTOS TAMPONNEUSES"), "ChantierAutos")
+
+
+@modele
+def PoteauFleches(m):
+    m.boite("Bois", 0.7, 10.2, 0.7, T(0, 4.9, 0), 0.06, 1)
+    m.boite("Bois", 1.5, 0.7, 1.5, T(0, 0.35, 0), 0.06, 1)
+    m.boite("Rouge", 1.1, 0.35, 1.1, T(0, 10.1, 0), 0.05, 1)
+
+
+def fleche(m, texte, couleur, lettres):
+    """Une planche taillée en flèche : elle pointe vers +X et se lit des deux côtés. Son milieu est à l'origine."""
+    m.extr(couleur, [(-3.2, -0.6), (2.3, -0.6), (3.2, 0), (2.3, 0.6), (-3.2, 0.6), (-2.8, 0)], 0.3, T(0, 0, -0.5))
+    for M in (T(0.15, 0, -0.66), T(0.15, 0, -0.34) @ RY(pi)):
+        m.texte(lettres, texte, 0.8, 0.06, M, 4.2)
+
+
+modele(lambda m: fleche(m, "COLLINE", "Canard", "Blanc"), "FlecheColline")
+modele(lambda m: fleche(m, "ÉTANG", "Blanc", "Grenat"), "FlecheEtang")
+modele(lambda m: fleche(m, "LABYRINTHE", "Rouge", "Blanc"), "FlecheLabyrinthe")
+modele(lambda m: fleche(m, "PROMENADE", "Jaune", "Grenat"), "FlechePromenade")
 
 vue("promenade", (-128, 9, 128), (-141, 5, 60), 24)
 for cote in (-140.5, 140.5):

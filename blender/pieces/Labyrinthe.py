@@ -4,7 +4,7 @@ import json
 
 from outils import *
 
-HAUT = 6.4
+HAUT = 4.8  # la tête dépasse : la caméra de Roblox reste derrière une haie, et un personnage caché ne se retrouve plus
 
 
 @modele
@@ -27,7 +27,7 @@ def Haies(m):
         for c, sens in ((coupes[0], 1), (coupes[-1], -1)):
             m.ajoute("Feuille", c, [list(range(6))[::sens]], M)
         for _ in range(round(long / 5)):  # quelques fleurs, à hauteur des yeux
-            s, z, y = h.choice((-1, 1)), h.uniform(0.5, long - 0.5), h.uniform(2, 5.6)
+            s, z, y = h.choice((-1, 1)), h.uniform(0.5, long - 0.5), h.uniform(1.6, 4.2)
             m.boite(h.choice(("Blanc", "PastelRose", "Jaune")), 0.12, 0.42, 0.42, M @ T(s * (demi + 0.1), y, z) @ RX(0.78), 0)
 
 

@@ -141,6 +141,14 @@ essai("six coins à leur place, tournés vers le milieu, terrains gardés libres
 		end
 	end
 	assert(proche > 49, "les conversations ne se mélangent pas : " .. proche)
+	for lieu, mini in { Etang = 49, Colline = 49, Promenade = 33 } do -- un banc de passage peut être un peu plus près
+		for _, s in carte[lieu]:GetDescendants() do
+			for _, a in if s:IsA("Seat") then sieges else {} do
+				local d = (s.Position - a[2]).Magnitude
+				assert(d > mini, `{lieu} : un siège à {math.round(d)} studs du coin {a[1]}`)
+			end
+		end
+	end
 	return `{total} coussins, {math.round(proche)} studs entre deux cercles`
 end)
 

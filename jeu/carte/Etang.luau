@@ -18,8 +18,8 @@ end
 P(etang, V(2, 0.6, 8), milieu * CFrame.new(-18, 0.3, 0), BOIS)
 P(etang, V(14, 1.2, 8), milieu * CFrame.new(-10, 0.6, 0), BOIS)
 P(etang, V(17, 1.2, 19), milieu * CFrame.new(5, 0.6, 0), BOIS)
-for i, z in { -7, 7 } do
-	O.banc(etang, "Etang", milieu * CFrame.new(5, 1.2, z) * A(0, if z > 0 then 0 else math.pi, 0), O.couleur(i + 1))
+for i, b in { { 5, -7, math.pi }, { 11.5, 5, math.pi / 2 } } do -- x, z, angle
+	O.banc(etang, "Etang", milieu * CFrame.new(b[1], 1.2, b[2]) * A(0, b[3], 0), O.couleur(i + 1))
 end
 local lanterne = milieu * CFrame.new(12.4, 1.2, 0)
 O.pose("LanternePonton", "Etang", lanterne)
@@ -28,7 +28,7 @@ O.lumiere(O.ampoule(etang, 1, lanterne * CFrame.new(-1.4, 5.6, 0), O.CHAUD), O.C
 
 -- Chacun nage en rond autour de son « Centre » ; l'attribut « Rayon » dit à quelle distance.
 local canards = O.modele("Canards", etang)
-for i, c in { { -1, -23, 7 }, { 3, -23, 4 }, { -2, 23, 6.5 }, { 2, 23, 3.5 } } do
+for i, c in { { -1, -23, 7 }, { -1, -23, 3.5 }, { -2, 23, 6.5 }, { -2, 23, 3 } } do
 	local nom, rond = "Canard" .. i, milieu * CFrame.new(c[1], 0.6, c[2]) * A(0, i * 1.7, 0)
 	local canard = O.modele(nom, canards)
 	canard:SetAttribute("Rayon", c[3])

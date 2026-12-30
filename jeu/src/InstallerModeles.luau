@@ -7,6 +7,8 @@ local COULEURS = {
 	Bois = "A8623A", Dore = "E3A63A", Creme = "FFE9C7", Noir = "121833", Disque = "5B6488", Coeur = "FFFFFF",
 	Chaud = "FFD29A", Fenetre = "C79A66", Fil = "A8493F", Herbe = "3E8557", HerbeC = "48925F",
 	Allee = "F0DDB8", Bord = "BE9560", Pave = "E2C99B", Feuille = "4E9C5C", Feuille2 = "66B06B", Feuille3 = "3F8650", Buche = "7A4A2C",
+	Tronc = "5C3A28", Sapin = "2F7A62", SapinC = "42947A", SapinF = "245F4D", Tilleul = "86AE4E", TilleulC = "A2C865", TilleulF = "678F41",
+	Miel = "D9983A", MielC = "EDB552", MielF = "B0722C",
 	Terre = "B98A62", Pierre = "9A9388", Braise = "FF7A2F", Rideau = "B32A2A", Rideau2 = "8A1F22", Planche = "C98A55", Rayure = "FFE9C7",
 	Eau = "2F7F9A", EauC = "4C9DB3", Argent = "C9CEDF", Vitre = "DDEBFF", Lune = "9CC4FF", Givre = "E6F0FF",
 	PastelRose = "FFB3D1", PastelJaune = "FFE3A3", PastelVert = "B8F0C8", PastelBleu = "A8D8FF", PastelLilas = "D9C2FF",
@@ -92,7 +94,7 @@ return function()
 		-- Une ombre coûte cher sur un téléphone : seulement pour les grandes choses qui ne bougent pas.
 		local t = gabarit.taille * ech
 		local bouge = parent.Name == "Tourne" or parent.Parent.Name == "Cabines"
-		local loin = copie.Name:match("^Immeuble") or copie.Name:match("^Cloture")
+		local loin = copie.Name:match("^Immeuble") or copie.Name:match("^Cloture") or copie.Name:match("^Pelouse")
 		copie.CastShadow = not (neon or bouge or loin) and math.max(t.X, t.Y, t.Z) >= 5 and math.min(t.X, t.Y, t.Z) > 1
 		copie.Color = Color3.fromHex(if base == "Var" then couleur else COULEURS[base])
 		copie.Transparency = if base == "Vitre" then 0.86 else 0

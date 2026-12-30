@@ -1,4 +1,5 @@
 -- Le plan de la carte : rien ne bouche un chemin, et chaque stand se tourne vers un chemin tout proche.
+local fs, serde = require("@lune/fs"), require("@lune/serde")
 local rbx = require("@lune/roblox")
 local O = require("./outils")
 local CFrame, V = rbx.CFrame, rbx.Vector3.new
@@ -64,6 +65,47 @@ essai("chemins : on y marche partout, sur toute leur largeur", function()
 		end
 	end)
 	return `{points} points vérifiés`
+end)
+
+essai("plantes : ni buisson ni parterre sur un chemin", function()
+	local carte, basses = O.carte(O.nouveau().serveur), {}
+	for _, lieu in { carte.Nature, carte.Promenade } do
+		for _, p in lieu:GetDescendants() do
+			if p:IsA("BasePart") and p.Position.Y < 2.5 then
+				table.insert(basses, p)
+			end
+		end
+	end
+	parcourir(function(x, z, sx, sz, c)
+		for cote = -1, 1 do
+			local d = cote * (c.largeur / 2 - 0.5)
+			for _, p in basses do
+				local q = p.CFrame:PointToObjectSpace(V(x - sz * d, p.Position.Y, z + sx * d)):Abs() - p.Size / 2
+				assert(math.max(q.X, q.Y, q.Z) > 0, `{p:GetFullName()} est sur le chemin {c.nom} en ({math.round(x)}, {math.round(z)})`)
+			end
+		end
+	end)
+	return `{#basses} pièces basses`
+end)
+
+essai("arbres : au moins dix modèles, des troncs espacés, et jamais deux pareils côte à côte dans les bois", function()
+	local arbres, modeles, combien = {}, {}, 0
+	for _, pose in serde.decode("json", fs.readFile("../blender/poses.json")).poses do
+		local nom, place = pose[1], V(pose[3][1], 0, pose[3][3])
+		if pose[2] ~= "Nature" or nom == "Banc" or nom:match("^Buisson") then
+			continue
+		end
+		for _, a in arbres do
+			local d = (a.place - place).Magnitude
+			assert(d > 7, `{nom} et {a.nom} se touchent en ({place})`)
+			assert(d > 20 or a.nom ~= nom, `deux {nom} côte à côte en ({place})`)
+		end
+		combien += if modeles[nom] then 0 else 1
+		modeles[nom] = true
+		table.insert(arbres, { nom = nom, place = place })
+	end
+	assert(combien >= 10, `{combien} modèles d'arbres`)
+	return `{#arbres} arbres, {combien} modèles`
 end)
 
 essai("stands : tournés vers un chemin, et leur comptoir est à deux pas", function()

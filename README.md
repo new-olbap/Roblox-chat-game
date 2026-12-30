@@ -20,7 +20,7 @@ Ces vidéos sont faites dans Blender avec les vrais scripts du jeu : ce ne sont 
 
 ![Le plan de la fête, vu du dessus](apercus/plan.jpg)
 
-Une place ronde au milieu, une grande boucle qui passe devant les attractions, et une promenade tout autour, avec une colline, un étang et un labyrinthe. Trois terrains gardent la place des prochaines attractions. Couleurs : rouge, crème, or et bleu canard, sous un ciel bleu nuit.
+Une place ronde au milieu, une grande boucle qui passe devant les attractions, et une promenade tout autour, avec une colline, un étang, un labyrinthe et de petits bois : 94 arbres taillés en blocs, de 13 modèles différents. Trois terrains gardent la place des prochaines attractions. Couleurs : rouge, crème, or et bleu canard, sous un ciel bleu nuit.
 
 Ces images sont faites dans Blender : dans Roblox, la nuit peut être un peu plus claire ou plus sombre. Pour la changer dans Studio : **Lighting > ExposureCompensation** (0,25 au départ ; plus grand = plus clair).
 
@@ -31,14 +31,14 @@ Pour la première fois, suis plutôt [la marche à suivre, étape par étape](SA
 Les menus sont écrits ici en anglais. Si ton Studio est en français : **Alt+S**, cherche « Language » (ou « Langue »), choisis **English**, puis redémarre Studio.
 
 1. En haut à gauche de cette page, vérifie que la branche est `claude/happy-meitner-2wq2ya`. Clique sur **Code > Download ZIP**, puis décompresse le fichier. Ouvre `jeu/FeteForaine.rbxl` : le jeu fonctionne déjà, avec des formes simples.
-2. **File > Import**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés (« Scale Unit » reste sur **Studs**) et importe. Il y a 497 morceaux : laisse-lui quelques minutes.
+2. **File > Import**, choisis `blender/FeteForaine_modeles.fbx`, garde les réglages proposés (« Scale Unit » reste sur **Studs**) et importe. Il y a 566 morceaux : laisse-lui quelques minutes.
 3. Ouvre la fenêtre **Window > Output** : c'est là que Studio écrit ses messages. Puis ouvre **Window > Script > Command Bar** (raccourci : **Ctrl+9**), colle cette ligne et appuie sur **Entrée**, ou sur **Run** si ta barre a ce bouton :
 
    ```lua
    require(game.ServerStorage.InstallerModeles)()
    ```
 
-4. La fenêtre Output écrit « Terminé : 3011 pièces posées » : les modèles Blender ont pris leur place. Un message rouge dit ce qui manque. S'il reste un modèle importé vide, supprime-le. Enregistre avec **Ctrl+S**.
+4. La fenêtre Output écrit « Terminé : 3034 pièces posées » : les modèles Blender ont pris leur place. Un message rouge dit ce qui manque. S'il reste un modèle importé vide, supprime-le. Enregistre avec **Ctrl+S**.
 5. **File > Publish** : donne un nom, un genre et une description au jeu, puis clique sur **Save**. Le jeu est en ligne, mais toi seul peux y entrer.
 6. Fais les réglages ci-dessous, puis refais **File > Publish**. N'appuie sur **Continue** que le jour où tu veux ouvrir le jeu à tout le monde.
 
@@ -99,7 +99,7 @@ Quand tu veux, une fois le jeu publié. En attendant, la boutique écrit « Bien
 | **Scène de talents** | Au bout du sentier de droite. Entre dans la file, choisis blague, imitation, chant, danse ou histoire : 60 secondes sur scène, et ta voix porte jusqu'aux bancs. Le public réagit, puis donne de 1 à 5 étoiles ; seule la moyenne s'affiche. 5 tickets par passage, 3 de plus pour le meilleur du moment, 30 par jour au plus. |
 | **Attrape-surprise** (200 tickets ou 600 pièces) | Une grande machine à pince, 4 joueurs à la fois. On place la pince, on appuie : elle attrape toujours une boule. Titre, traînée de pas, aura, Fly ou lot secret : c'est tiré au hasard, et les chances sont écrites sur le panneau. Un lot qu'on a déjà, gagné ou acheté, rend 100 tickets. Le VIP n'est pas dans la machine : il se trouve seulement dans la boutique. |
 | **Les lots portés** | Les traînées suivent les pas, les auras tournent autour des pieds. Le Fly (bouton aux ailes, **V** au clavier, L2 à la manette) fait voler doucement, sous un plafond et entre les murs de la fête ; il se coupe pendant les activités. On choisit ce qu'on porte dans « Mes récompenses ». |
-| **La grande promenade** | Un chemin fait tout le tour de la fête, avec des bancs tournés vers les lumières. Trois panneaux « Bientôt » gardent la place des montagnes russes, de la maison hantée et des autos tamponneuses. |
+| **La grande promenade** | Un chemin fait tout le tour de la fête, avec des petits bois et des bancs tournés vers les lumières. Des poteaux à flèches disent où mène chaque chemin. Trois panneaux « Bientôt » gardent la place des montagnes russes, de la maison hantée et des autos tamponneuses. |
 | **Colline** | À gauche. On monte les terrasses, et deux bancs en haut regardent toute la fête. |
 | **Étang** | À droite. Un ponton avec deux bancs face à face, des lanternes sur l'eau et quatre petits canards. |
 | **Labyrinthe** | À côté de l'étang. Passer l'arche lance le chronomètre : trouve la cloche et sonne-la. Le jeu garde ton record, et le meilleur temps s'affiche à l'entrée. |
@@ -134,7 +134,7 @@ Dans Studio, lance une partie seul avec **F5** (**Maj+F5** pour l'arrêter). Pou
 | Traînées, auras, Fly | Dans la boutique, « Essayer 10 s » marche sans rien payer. Traînée : marche, elle te suit et s'efface. Aura : elle tourne à tes pieds et disparaît quand tu t'assois. Fly : tu décolles tout seul ; garde le saut appuyé pour monter, avance en regardant vers le bas pour descendre, cogne-toi à un toit et à un mur ; à la fin, tu reviens d'où tu es parti. |
 | Lot secret | Dans `Config`, mets `TICKETS_BIENVENUE` à 2000. À la ligne du lot `Secret`, mets `chance = 100`, et 0 à tous les autres. Gagne-le, puis « Mes récompenses », « Lancer » : lève la tête, 30 secondes. Relance : on te dit d'attendre. Remets ensuite 100 tickets et les vraies chances. |
 | Absence | Dans `Config`, à la ligne `ABSENT`, remplace 300 par 10. Ne touche à rien, même pas la souris, pendant deux minutes, puis bouge : un message dit ce que tu as gagné. Remets 300. |
-| Colline, étang, labyrinthe | Monte les terrasses en marchant, sans sauter. Assieds-toi en haut, puis sur le ponton. Passe l'arche du labyrinthe, cherche la cloche et sonne : ton temps s'affiche, puis ton record. Essaie aussi de sauter par-dessus une haie : on ne doit pas pouvoir. |
+| Colline, étang, labyrinthe | Monte les terrasses en marchant, sans sauter. Assieds-toi en haut, puis sur le ponton. Passe l'arche du labyrinthe, cherche la cloche et sonne : ton temps s'affiche, puis ton record. Essaie aussi de sauter par-dessus une haie, avec le super saut, puis avec le Fly : on ne doit pas pouvoir. |
 | Coussins | Marche dessus : tu t'assois et le coussin s'écrase. Saute : il reprend sa forme. |
 | Spectacle | Dans `ReplicatedStorage > Commun > Ambiance`, à la ligne `TOUTES_LES`, remplace 600 par 60 pour en voir un par minute. Puis remets 600. |
 | À tout moment | Pendant chaque activité, réapparais (**Échap**, **R**, puis confirme) ou quitte : tu retrouves ta caméra, tes commandes et tes pièces. |

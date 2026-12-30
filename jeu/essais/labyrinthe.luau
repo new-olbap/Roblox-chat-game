@@ -31,6 +31,8 @@ essai("haies : une seule entrée, et la cloche au bout", function()
 			table.insert(haies, { p.Position.X - p.Size.X / 2 - 1.2, p.Position.X + p.Size.X / 2 + 1.2, p.Position.Z - p.Size.Z / 2 - 1.2, p.Position.Z + p.Size.Z / 2 + 1.2 })
 		end
 	end
+	local toit, pivot = carte:FindFirstChild("Toit"), carte.Cloche.Pivot
+	assert(toit and toit.CanCollide and toit.Position.Y + toit.Size.Y / 2 + 3 - pivot.Position.Y > pivot.Sonner.MaxActivationDistance, "en volant, on sonne par-dessus les haies")
 	-- On remplit tout l'extérieur au pas d'un demi-stud, avec la largeur d'un corps : on doit entrer par l'arche, et par là seulement.
 	local function remplir(bouche: boolean): boolean
 		local vus, file, but = {}, { { 0, 0 } }, { math.round((plan.coeur[1] + 6) * 2), math.round((plan.coeur[2] + 6) * 2) }
@@ -97,6 +99,14 @@ essai("chronomètre : l'arche le lance, la cloche l'arrête, le record reste", f
 	sim.appuyer("Tom", O.carte(sim.serveur).Labyrinthe.Cloche.Pivot.Sonner)
 	sim.avancer(0.3)
 	assert(O.dernierMessage(sim, "Tom"):find("ça ne compte pas"), O.dernierMessage(sim, "Tom"))
+	-- Ramenée d'un coup de l'arche à la cloche, comme à la fin de l'essai du Fly, après un temps vraisemblable.
+	O.corps(sim.serveur, "Lea").Parent:PivotTo(rbx.CFrame.new(point({ plan.entree[1] - 1.5, plan.entree[2] })))
+	sim.avancer(0.5)
+	O.corps(sim.serveur, "Lea").Parent:PivotTo(rbx.CFrame.new(point(plan.coeur)))
+	sim.avancer(5)
+	sim.appuyer("Lea", O.carte(sim.serveur).Labyrinthe.Cloche.Pivot.Sonner)
+	sim.avancer(0.3)
+	assert(O.dernierMessage(sim, "Lea"):find("ça ne compte pas"), "ramenée d'un coup : " .. O.dernierMessage(sim, "Lea"))
 	return message
 end)
 

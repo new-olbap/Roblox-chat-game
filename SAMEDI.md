@@ -19,16 +19,21 @@ Je n'ai jamais pu lancer Roblox. Regarde surtout :
 
 - [ ] La lumière : trop sombre, trop claire, ou juste bien ?
 - [ ] Les mains : au tir, sur un cheval du carrousel, avec une crêpe.
-- [ ] Les boutons sur un téléphone : **Test > Device Emulator**.
+- [ ] Les boutons sur un petit écran : **Test > Device Emulator**. Le vrai téléphone, c'est à l'étape 3.
 - [ ] Est-ce que ça reste fluide quand tu fais le tour de la fête ?
 
 Envoie-moi une photo d'écran de tout ce qui te semble bizarre. [La liste complète est ici](README.md#tester).
 
 ## 3. Mettre le jeu sur ton compte, sans l'ouvrir
 
-- [ ] **File > Publish** : donne un nom et une description, puis **Save**. N'appuie pas sur **Continue** : le jeu reste pour toi seul.
+- [ ] Choisis le nom : cherche-le d'abord dans Roblox. S'il existe déjà, prends-en un autre.
+- [ ] Choisis la description avec soin : Roblox s'en sert pour décider de l'âge. Si elle parle de discuter ou de rencontrer des gens, le jeu sera réservé aux 16 ans et plus.
+- [ ] **File > Publish** : écris ce nom et cette description, puis **Save**. N'appuie pas sur **Continue** : le jeu reste pour toi seul.
 - [ ] Fais [les réglages à la main](README.md#réglages-à-faire-une-seule-fois-à-la-main), puis refais **File > Publish**.
 - [ ] Envoie [les sons](README.md#envoyer-les-sons), puis refais **File > Publish**.
+- [ ] Essaie sur un vrai téléphone. Sur le [Creator Dashboard](https://create.roblox.com/dashboard/creations), passe la souris sur l'image du jeu, puis **⋯ > Copy URL**. Ouvre ce lien sur ton téléphone, avec le même compte Roblox. Compte les secondes entre « Jouer » et ton premier pas. Puis fais le tour de la fête : est-ce que ça saccade ?
+
+Ne choisis pas encore le genre (**Publish settings > Game Details**) : après, on ne peut le changer qu'une fois tous les 30 jours.
 
 ## 4. Les articles de la boutique
 
@@ -52,5 +57,7 @@ Le prix que le joueur paie est celui du site, pas celui du jeu : écris bien le 
 
 ## 5. Avant d'ouvrir à tout le monde
 
-- [ ] Invite quelques amis avec **File > Invite early testers**. Ne leur explique rien : regarde où ils vont, et où ils s'arrêtent.
+- [ ] Invite des amis avec **File > Invite early testers** : dix au plus, d'un âge proche du tien.
+- [ ] D'abord une personne seule, pendant 10 minutes. Ne lui explique rien : note où elle va, et où elle s'arrête.
+- [ ] Puis tout le monde en même temps : est-ce qu'on se parle ? Quel stand est plein, quel stand est vide ?
 - [ ] Raconte-moi ce que tu as vu. On corrige, puis on ouvre.

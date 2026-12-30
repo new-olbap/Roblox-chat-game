@@ -10,9 +10,10 @@ local labyrinthe = Workspace.Carte.Labyrinthe
 local arche = (labyrinthe.Depart :: BasePart).CFrame -- son avant regarde dedans
 local panneau = labyrinthe.Ecran.Gui.Temps :: TextLabel
 
--- Plus vite que ça, on a volé par-dessus les haies. Dans un couloir, on coupe les angles : 0,7.
-local PLUS_COURT = labyrinthe:GetAttribute("Trajet") :: number * 0.7 / Config.VITESSE.rapide
+-- Plus vite que ça, on a volé par-dessus les haies. Dans un couloir, on coupe les angles : 0,6.
+local PLUS_COURT = labyrinthe:GetAttribute("Trajet") :: number * 0.6 / Config.VITESSE.rapide
 local departs: { [Player]: number } = {}
+local places: { [Player]: Vector3 } = {} -- au tour d'avant
 local meilleur = math.huge -- sur ce serveur
 
 local function secondes(t: number): string
@@ -27,7 +28,10 @@ task.spawn(function()
 			local place = corps and arche:PointToObjectSpace(corps.Position)
 			if place and math.abs(place.X) < 3 and place.Z > 0 and place.Z < 3.5 then
 				departs[joueur] = os.clock()
+			elseif place and places[joueur] and departs[joueur] and (place - places[joueur]).Magnitude > 20 then
+				departs[joueur] = math.huge -- déplacé d'un coup (la fin de l'essai du Fly) : refusé, comme un vol
 			end
+			places[joueur] = place :: Vector3
 		end
 		task.wait(0.1) -- au pas de course, 2,4 studs : on ne saute pas la zone
 	end
@@ -60,7 +64,7 @@ labyrinthe.Cloche.Pivot.Sonner.Triggered:Connect(function(joueur)
 	end
 end)
 Players.PlayerRemoving:Connect(function(joueur)
-	departs[joueur] = nil
+	departs[joueur], places[joueur] = nil, nil
 end)
 
 return nil

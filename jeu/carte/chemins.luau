@@ -7,8 +7,8 @@ return {
 	-- De la place (son bord est à 42 studs) à la boucle
 	{ nom = "Nord", largeur = 14, points = { { 0, -40.6 }, { 0, -66.5 } } },
 	{ nom = "Sud", largeur = 14, points = { { 0, 40.6 }, { 0, 80 } } },
-	{ nom = "Ouest", largeur = 12, points = { { -38, -14 }, { -60, -14 } } },
-	{ nom = "Est", largeur = 12, points = { { 38, -14 }, { 72, -14 } } },
+	{ nom = "Ouest", largeur = 12, points = { { -38, -7 }, { -60, -7 } } },
+	{ nom = "Est", largeur = 12, points = { { 38, -7 }, { 72, -7 } } },
 	-- De la boucle à la promenade
 	{ nom = "VersColline", largeur = 8, points = { { -60, 4 }, { -138.4, 4 } } },
 	{ nom = "VersEtang", largeur = 8, points = { { 72, 6 }, { 138.4, 6 } } },
@@ -18,7 +18,7 @@ return {
 	{ nom = "EntreeDroite", largeur = 7, points = { { 32, 80 }, { 32, 142 } } },
 	-- Les sentiers, jusqu'aux endroits calmes. Le même nom que dans Coins.luau : essais/plan.luau vérifie qu'on arrive au milieu du cercle.
 	{ nom = "Feu", largeur = 6, points = { { -50.5, 61.5 }, { -84.5, 90.4 } } },
-	{ nom = "Talents", largeur = 6, points = { { 56, 56 }, { 76, 76 }, { 76, 90 } } },
+	{ nom = "Talents", largeur = 6, points = { { 56, 56 }, { 74, 74 }, { 74, 90 } } },
 	{ nom = "GrandeRonde", largeur = 6, points = { { 0, 80 }, { 0, 104 } } },
 	{ nom = "Lampions", largeur = 6, points = { { 116.3, 6 }, { 116.3, 23.5 } } },
 	{ nom = "Lanterne", largeur = 6, points = { { -138.4, -66 }, { -151, -66 } } },
