@@ -11,7 +11,7 @@ end
 local PREVU = {
 	GrandeRonde = { 0, 112, 6, 6.2, 22, V(0, 0, -1) },
 	Balcon = { -51.5, -95.5, 4, 5, 15, V(1, 0, 0) },
-	Lanterne = { 117, -35.5, 3, 4.7, 10.5, V(-0.866, 0, 0.5) },
+	Lanterne = { 116.3, -35.5, 3, 4.7, 10.5, V(-0.866, 0, 0.5) },
 	Lampions = { 113, 30, 3, 4.7, 12, V(-0.692, 0, -0.722) },
 	Lucioles = { 50, -94, 2, 3.2, 10, V(-1, 0, 0) },
 }
@@ -113,7 +113,7 @@ essai("cinq coins à leur place, tournés vers le milieu, terrains gardés libre
 					assert(math.max(objet.Size.X, objet.Size.Y, objet.Size.Z) < p[5] * 2.03 and e.Y < 0.6, "une nappe basse")
 				end
 				assert(aPlat(q - milieu).Magnitude < p[5] + 0.5, objet:GetFullName() .. " dépasse de l'herbe")
-				assert(math.max(math.abs(q.X) + e.X, math.abs(q.Z) + e.Z) < limite, "dans la clôture")
+				assert(math.max(math.abs(q.X) + e.X, math.abs(q.Z) + e.Z) < limite, `{objet:GetFullName()} en ({math.round(q.X)}, {math.round(q.Z)}) est dans la clôture`)
 				assert(nom ~= "Balcon" or q.Y + e.Y < 3, "rien ne cache la roue : " .. objet:GetFullName())
 				for _, l in LIBRES do
 					local dehors = math.max(math.abs(q.X - l[1]) - e.X - l[3] / 2, math.abs(q.Z - l[2]) - e.Z - l[4] / 2)

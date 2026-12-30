@@ -108,7 +108,7 @@ essai("assis sur un banc ou un coussin : ni mur ni arbre entre la caméra et soi
 	local carte = O.carte(O.nouveau().serveur)
 	local caches, sieges = {}, 0
 	for _, p in carte:GetDescendants() do
-		if p:IsA("BasePart") and p.Transparency < 0.25 and math.min(p.Size.X, p.Size.Y, p.Size.Z) >= 0.5 then
+		if p:IsA("Part") and p.Transparency < 0.25 and math.min(p.Size.X, p.Size.Y, p.Size.Z) >= 0.5 then -- pas les modèles : leur boîte est plus grande qu'eux
 			table.insert(caches, p)
 		end
 	end
