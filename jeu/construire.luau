@@ -59,7 +59,7 @@ table.insert(source, "},\n}")
 local installateur = creer("ModuleScript", coffre, { Name = "InstallerModeles", Source = fs.readFile("src/InstallerModeles.luau") })
 creer("ModuleScript", installateur, { Name = "Poses", Source = table.concat(source, "\n") })
 
--- 3. Les scripts : chaque fichier de src/commun, src/serveur et src/client devient un module.
+-- 3. Les scripts : chaque fichier de src/commun, src/planches, src/serveur et src/client devient un module.
 local function modules(dossier: string, parent: any)
 	local fichiers = fs.readDir("src/" .. dossier)
 	table.sort(fichiers)
@@ -69,6 +69,7 @@ local function modules(dossier: string, parent: any)
 end
 local partage = jeu:GetService("ReplicatedStorage")
 modules("commun", creer("Folder", partage, { Name = "Commun" }))
+modules("planches", creer("Folder", partage, { Name = "Planches" })) -- à part : Client.client.luau démarre chacun de ses modules
 local reseau = creer("Folder", partage, { Name = "Reseau" })
 for _, nom in { "Notif", "Action", "Evenement" } do
 	creer("RemoteEvent", reseau, { Name = nom })

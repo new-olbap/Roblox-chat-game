@@ -187,7 +187,7 @@ essai("seul : accepter lance le 3-2-1, quatre photos à 2,5 s d'écart, puis la 
 	assert(dedans(sim, "Ana") and etat(sim) == "choix" and cabine(sim):GetAttribute("Qui") == "11")
 	assert(ana.camera.CameraType == rbx.Enum.CameraType.Scriptable, "la caméra se met en face")
 	assert(not ana.jeu:GetService("GuiService").TouchControlsEnabled, "le manche s'efface")
-	assert(ana.joueur.PlayerGui.Viseur.Enabled and not O.menu(ana)["Réglages"].Parent.Visible)
+	assert(ana.joueur.PlayerGui.Viseur.Enabled and not O.visible(O.menu(ana)["Réglages"]))
 	sim.avancer(5)
 	assert(etat(sim) == "choix", "sans accord, rien ne part")
 	toucher(sim, "Ana", "D'accord")

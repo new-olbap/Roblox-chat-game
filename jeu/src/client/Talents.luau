@@ -257,8 +257,8 @@ Anim.ajouter(centre.Position, function(maintenant)
 		croix.Visible = Interface.manette()
 		for n, e in etoiles do
 			local allumee = n <= (note or 0)
-			e.peindre(couleur(if allumee then "jaune" else "8A7FC4"))
-			e.chiffre.TextColor3 = couleur("nuit")
+			e.peindre(couleur(if allumee then "vif" else "papier"))
+			e.chiffre.TextColor3 = couleur("encre")
 		end
 	end
 end, { lente = true, deLoin = true })

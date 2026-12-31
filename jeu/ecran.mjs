@@ -29,6 +29,7 @@ export async function ouvrir() {
 	page.on('pageerror', (e) => { throw e })
 	await page.addScriptTag({ path: ICI + 'ecran_dessin.js' })
 	const table = JSON.parse(fs.readFileSync(ICI + '../blender/polices/polices.json', 'utf8'))
+	table.RobotoCondensed = { 700: '../../jeu/polices/RobotoCondensed-700.ttf' } // celle de l'interface : le décor ne s'en sert pas
 	const polices = Object.entries(table).flatMap(([f, g]) => Object.entries(g).map(([graisse, fichier]) => lirePolice(f, graisse, fichier)))
 	await page.evaluate(async (polices) => {
 		for (const { famille, graisse, donnees, ...police } of polices) {
@@ -37,6 +38,16 @@ export async function ouvrir() {
 		}
 	}, polices)
 	return { navigateur, page }
+}
+// Les images que le jeu a faites lui-même (carrées) : filmer.luau a gardé leurs pixels
+async function chargerImages(page, film) {
+	for (let i = 1; i <= (film.imagesDuJeu ?? 0); i++) {
+		await page.evaluate(async ([uri, base64]) => {
+			const pixels = new Uint8ClampedArray(await (await fetch('data:;base64,' + base64)).arrayBuffer()), cote = Math.sqrt(pixels.length / 4)
+			IMAGES[uri] = new OffscreenCanvas(cote, cote)
+			IMAGES[uri].getContext('2d').putImageData(new ImageData(pixels, cote), 0, 0)
+		}, [`opaque://${i}`, fs.readFileSync(`sortie/image_${i}.rgba`, 'base64')])
+	}
 }
 const png = (donnees) => Buffer.from(donnees.split(',')[1], 'base64')
 const numero = (i) => String(i).padStart(3, '0')
@@ -132,6 +143,7 @@ async function principal([nom, ...reste]) {
 	const film = nom !== 'mesurer' && JSON.parse(fs.readFileSync(`sortie/film_${nom}.json`, 'utf8'))
 	if (reste[0] === 'video') return video(nom, film)
 	const { navigateur, page } = await ouvrir()
+	if (film) await chargerImages(page, film)
 	if (nom === 'mesurer') {
 		for await (const ligne of readline.createInterface({ input: process.stdin })) {
 			if (ligne === 'fin') break

@@ -144,7 +144,8 @@ for i, b in STANDS do
 	local cadre = O.viser(V(b.x, 0, b.z), V(0, 0, if b.z > 0 then 4 else 0)) -- tournée vers la grande boucle
 	pose("Buvette", chemin, cadre, b.couleur)
 	local comptoir = P(buvette, V(14, 3.6, 2.4), cadre * CFrame.new(0, 1.8, 0), b.couleur, { nom = "Comptoir" })
-	O.invite(comptoir, "Commander", "Commander", plat.nom)
+	O.invite(comptoir, "Acheter", "Acheter", plat.nom)
+	O.invite(comptoir, "Preparer", "Préparer moi-même", plat.nom .. " (gratuit)", true)
 	P(buvette, V(15, 0.5, 3.2), cadre * CFrame.new(0, HAUT - 0.25, 0), O.BLANC)
 	P(buvette, V(14, 11, 0.8), cadre * CFrame.new(0, 5.5, 8), O.GRENAT) -- mur du fond
 	for _, x in { -7, 7 } do
@@ -183,7 +184,7 @@ return function(carte, jeu)
 	for i, plat in PLATS do
 		local stand = i <= Buvettes.STANDS
 		local b = if stand then carte.Decor["Buvette" .. i] else nil
-		assert(not stand or b.Comptoir.Commander and b.Auvent.Pivot and b.Enseigne.Pivot)
+		assert(not stand or b.Comptoir.Acheter and b.Comptoir.Preparer and b.Auvent.Pivot and b.Enseigne.Pivot)
 		for k = 1, if stand then 2 else 0 do
 			local place = b["Place" .. k]
 			assert(place.Centre and place.Vue and place.Bouge.Pivot)

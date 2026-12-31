@@ -4,9 +4,10 @@ local Tir = {}
 
 -- Tout ce que tu peux changer. Les durées sont en secondes, les tailles en studs.
 Tir.DUREE = 45
-Tir.ATTENTE = 5 -- un adversaire peut encore arriver…
-Tir.REBOURS = 3 -- … puis « 3, 2, 1 »
-Tir.GARDE = 15 -- à la fin, la place reste gardée ce temps-là pour rejouer
+Tir.PRES = 40 -- si un autre joueur est à moins de 40 studs…
+Tir.ATTENTE = 5 -- … on lui laisse ce temps pour venir jouer aussi. Sinon, on n'attend personne
+Tir.REBOURS = 3 -- « 3, 2, 1 »
+Tir.GARDE = 5 -- à la fin, le temps de lire son score. Puis on est libre, et le bouton de Roblox propose « Rejouer »
 Tir.SCORE_PARFAIT = 2200 -- le score qui donne tous les tickets (prix et tickets : voir Config.TIR)
 Tir.TICKETS_FETE = 15 -- confettis et cloche à partir de là, ou pour un record, ou pour un duel gagné
 Tir.SERIES = { 6, 12 } -- points x2 à partir de 6 touches de suite, x3 à partir de 12

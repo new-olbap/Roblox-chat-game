@@ -1,5 +1,5 @@
 -- Machine à pince « Attrape-surprise » : quatre côtés, un joueur à chacun. Le lot est tiré et enregistré dès le paiement (voir Lots).
--- Ici, on joue la scène : choisir, viser, attraper, ouvrir. L'appareil n'apprend le lot qu'à l'ouverture.
+-- Ici, on joue la scène : viser, attraper, ouvrir. L'appareil n'apprend le lot qu'à l'ouverture.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
@@ -11,17 +11,19 @@ local Lots = require(script.Parent.Lots)
 local Noyau = require(script.Parent.Noyau)
 local Poses = require(script.Parent.Poses)
 
--- Les panneaux : la carte a gardé les chances et les prix du jour où elle a été fabriquée.
+-- Les panneaux et les boutons : la carte a gardé les chances et les prix du jour où elle a été fabriquée.
 local textes = Machine.textes(Config)
-for _, label in Workspace.Carte.Machine:GetDescendants() do
-	if label:IsA("TextLabel") then
-		label.Text = textes[label.Name] or label.Text
+for _, objet in Workspace.Carte.Machine:GetDescendants() do
+	if objet:IsA("TextLabel") then
+		objet.Text = textes[objet.Name] or objet.Text
+	elseif objet:IsA("ProximityPrompt") then
+		objet.ActionText = textes[objet.Name] or objet.ActionText
 	end
 end
 
--- Ce que chaque côté montre à tous : Joueur, Phase (« choix », « vise », « film », « lot »), Pince, et les heures Fin et Appui.
+-- Ce que chaque côté montre à tous : Joueur, Phase (« vise », « film », « lot »), Pince, et les heures Fin et Appui.
 -- La boule ouverte : Couleur, Rarete, Lot.
-type Partie = { cote: Model, phase: string, poste: Noyau.Poste? }
+type Partie = { cote: Model, phase: string }
 local parties: { [Player]: Partie } = {}
 local muets: { [Player]: boolean } = {} -- ne veulent pas que leur lot mythique soit annoncé
 
@@ -33,21 +35,12 @@ end
 
 -- Passe à la phase suivante. « suite » arrive toute seule au bout de « delai » secondes, si le joueur n'a rien fait d'autre.
 local function phase(player: Player, nom: string, delai: number, suite: (Player) -> ())
-	local ancienne = parties[player]
-	local p: Partie = { cote = ancienne.cote, poste = ancienne.poste, phase = nom }
+	local p: Partie = { cote = parties[player].cote, phase = nom }
 	parties[player] = p -- une nouvelle table : les attentes d'avant ne comptent plus
 	task.delay(delai, function()
 		if parties[player] == p then
 			suite(player)
 		end
-	end)
-end
-
-local function choisir(player: Player)
-	montrer(parties[player].cote, { Phase = "choix" })
-	phase(player, "choix", Machine.CHOIX, function()
-		Noyau.quitter(player)
-		Noyau.notifier(player, "Ta place est libérée. Reviens quand tu veux !")
 	end)
 end
 
@@ -84,56 +77,55 @@ local function attraper(player: Player)
 end
 
 for _, cote in Workspace.Carte.Machine.Cotes:GetChildren() do
-	local invite = cote.Sol:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
-	invite.Triggered:Connect(function(player)
-		if cote:GetAttribute("Joueur") then
-			Noyau.notifier(player, "Cette place vient d'être prise.")
-			return
-		elseif not Noyau.pret(player) then
-			return
+	local invites = { tickets = cote.Sol.Tickets, pieces = cote.Sol.Pieces }
+	local function reserver(player: Player?)
+		cote:SetAttribute("Joueur", player and player.UserId)
+		for _, invite in invites do
+			invite.Enabled = player == nil
 		end
-		local reste = Lots.ouvrir(player) -- il est parti sans attendre l'ouverture, et il revient déjà
-		if reste then
-			Noyau.notifier(player, Lots.phrase(reste))
-		end
-		cote:SetAttribute("Joueur", player.UserId) -- d'abord : son appareil cherche son côté dès qu'il est installé
-		invite.Enabled = false
-		parties[player] = { cote = cote, phase = "" }
-		local relacher: (() -> ())? = nil
-		local poste = Noyau.installer(player, "Machine", Noyau.debout(player, cote.Sol.CFrame * CFrame.new(0, cote.Sol.Size.Y / 2, 0)), function()
-			parties[player] = nil
-			if relacher then
-				relacher()
-			end
-			cote:SetAttribute("Joueur", nil)
-			montrer(cote, {})
-			invite.Enabled = true
-			-- Parti avant l'ouverture : le lot est à lui quand même. S'il a quitté le jeu, il le trouvera en revenant (voir Lots).
-			task.delay(0.5, function()
-				local r = player.Parent and Lots.ouvrir(player)
-				if r then
-					Noyau.notifier(player, Lots.phrase(r))
-				end
-			end)
-		end)
-		if poste then
-			relacher = Poses.prendre(player, { LeftHand = cote.Levier.Pivot.Main, RightHand = cote.Rouge.Pivot.Main })
-			choisir(player)
-		else
-			parties[player] = nil
-			cote:SetAttribute("Joueur", nil)
-			invite.Enabled = true
-		end
-	end)
-end
-
-Noyau.ecouter("MachinePayer", function(player, avec)
-	local p = parties[player]
-	if p and p.phase == "choix" and Lots.essayer(player, avec) then
-		montrer(p.cote, { Phase = "vise", Pince = Vector3.new(table.unpack(Machine.REPOS)), Fin = Workspace:GetServerTimeNow() + Config.ESSAI.duree })
-		phase(player, "vise", Config.ESSAI.duree + 0.5, attraper) -- pas d'appui : la pince descend là où elle est
 	end
-end)
+	for avec, invite in invites do
+		invite.Triggered:Connect(function(player)
+			if cote:GetAttribute("Joueur") then
+				Noyau.notifier(player, "Cette place vient d'être prise.")
+				return
+			elseif not Noyau.pret(player) then
+				return
+			end
+			local reste = Lots.ouvrir(player) -- il est parti sans attendre l'ouverture, et il revient déjà
+			if reste then
+				Noyau.notifier(player, Lots.phrase(reste))
+			end
+			if not Lots.essayer(player, avec) then -- vérifie, prend le prix et tire le lot ; sinon, le jeu a dit ce qui manque
+				return
+			end
+			reserver(player) -- d'abord : son appareil cherche son côté dès qu'il est installé
+			parties[player] = { cote = cote, phase = "" }
+			local relacher: (() -> ())? = nil
+			local function fin()
+				parties[player] = nil
+				if relacher then
+					relacher()
+				end
+				montrer(cote, {})
+				reserver(nil)
+				-- Parti avant l'ouverture : le lot est à lui quand même. S'il a quitté le jeu, il le trouvera en revenant (voir Lots).
+				task.delay(0.5, function()
+					local r = player.Parent and not parties[player] and Lots.ouvrir(player) -- s'il rejoue déjà, cette boule-là attend sa pince
+					if r then
+						Noyau.notifier(player, Lots.phrase(r))
+					end
+				end)
+			end
+			if not Noyau.installer(player, "Machine", Noyau.debout(player, cote.Sol.CFrame * CFrame.new(0, cote.Sol.Size.Y / 2, 0)), fin) then
+				return fin()
+			end
+			relacher = Poses.prendre(player, { LeftHand = cote.Levier.Pivot.Main, RightHand = cote.Rouge.Pivot.Main })
+			montrer(cote, { Phase = "vise", Pince = Vector3.new(table.unpack(Machine.REPOS)), Fin = Workspace:GetServerTimeNow() + Config.ESSAI.duree })
+			phase(player, "vise", Config.ESSAI.duree + 0.5, attraper) -- pas d'appui : la pince descend là où elle est
+		end)
+	end
+end
 
 local function placer(p: Partie, x: any, z: any)
 	local bonX, bonZ = Machine.borner(x, z)
@@ -160,12 +152,6 @@ Noyau.ecouter("MachinePasser", function(player)
 	if p and (p.phase == "vise" or p.phase == "film") then
 		p.cote:SetAttribute("Appui", Workspace:GetServerTimeNow() - Machine.FILM.ouvre)
 		ouvrir(player)
-	end
-end)
-Noyau.ecouter("MachineEncore", function(player)
-	local p = parties[player]
-	if p and p.phase == "lot" then
-		choisir(player)
 	end
 end)
 Noyau.ecouter("MachineTaire", function(player)

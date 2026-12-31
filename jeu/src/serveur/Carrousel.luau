@@ -46,49 +46,22 @@ for i in Regles.CHEVAUX do
 	end)
 end
 
--- 2. Monter. L'invite ouvre la fenêtre du choix sur l'appareil ; la réponse revient ici.
-local invite = quai:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
-invite.Triggered:Connect(function(player)
-	if Noyau.pret(player) then
-		Noyau.dire(player, "CarrouselChoix")
-	end
-end)
-
+-- 2. Monter. L'appareil sait quel cheval passait devant le quai quand on a appuyé : il l'envoie, et on vérifie ici.
 local promis: { [Seat]: number } = {} -- quand on l'a donné : le temps de s'asseoir, il n'est plus libre
 local function pris(siege: Seat): boolean
 	return siege.Occupant ~= nil or os.clock() - (promis[siege] or -math.huge) < 0.5
 end
 
--- Un cheval libre au hasard, à côté de quelqu'un si possible.
-local melange = Random.new()
-local function auHasard(player: Player): Seat?
-	local voisins: { Seat }, tous: { Seat } = {}, {}
-	for i, siege in chevaux do
-		if not pris(siege) then
-			table.insert(tous, siege)
-			if chevaux[(i - 2) % #chevaux + 1].Occupant or chevaux[i % #chevaux + 1].Occupant then
-				table.insert(voisins, siege)
-			end
-		end
-	end
-	melange:Shuffle(voisins)
-	melange:Shuffle(tous)
-	return Sieges.libre(player, voisins) or Sieges.libre(player, tous)
-end
-
--- « numero » : le cheval choisi, ou 0 pour un cheval au hasard.
 Noyau.ecouter("CarrouselMonter", function(player, numero)
-	if numero ~= 0 and not chevaux[numero] or Noyau.tropVite(player, "CarrouselMonter", 0.3) or not Noyau.pret(player) then
+	local siege = chevaux[numero]
+	if not siege or Noyau.tropVite(player, "CarrouselMonter", 0.3) or not Noyau.pret(player) then
 		return
 	elseif not Noyau.pres(player, quai.Position, 25) then
 		Noyau.notifier(player, "Reviens près du quai pour monter.")
 		return
 	end
-	local siege = if numero == 0 then auHasard(player) else chevaux[numero]
-	if not siege then
-		Noyau.notifier(player, "C'est complet, reviens dans un instant !")
-	elseif pris(siege) then
-		Noyau.notifier(player, "Ce cheval vient d'être pris,\nchoisis-en un autre !")
+	if pris(siege) then
+		Noyau.notifier(player, "Ce cheval vient d'être pris : appuie encore !")
 	else
 		promis[siege] = os.clock()
 		Sieges.asseoir(player, siege)

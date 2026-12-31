@@ -1,4 +1,4 @@
--- Tout ce qu'un joueur voit aux buvettes, une photo par écran : commander, confirmer, cuisiner, tenir, choisir un ami, répondre, trinquer.
+-- Tout ce qu'un joueur voit aux buvettes, une photo par écran : cuisiner, tenir sa gourmandise, trinquer, répondre. Le reste se fait avec les boutons de Roblox.
 local rbx = require("@lune/roblox")
 local Buvettes = require("../src/commun/Buvettes")
 local CFrame = rbx.CFrame
@@ -25,47 +25,36 @@ local function geste(sim: any, O: any, n: number, reussir: boolean)
 end
 
 local ETAPES: { (any, any) -> () } = {
-	function(sim, O) -- 1. commander
-		sim.appuyer("Ana", comptoir(sim, O).Commander)
+	function(sim, O) -- 1. cuisiner, le repère va vers la zone verte : la photo est prise une seconde plus tard
+		O.agir(sim, "Ana", "Préparer")
 	end,
-	function(sim, O) -- 2. cuisiner, le repère va vers la zone verte
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Préparer")) -- la photo est prise une seconde plus tard
-	end,
-	function(sim, O) -- 3. un geste réussi : le gaufrier s'ouvre
+	function(sim, O) -- 2. un geste réussi : le gaufrier s'ouvre
 		geste(sim, O, 1, true)
 	end,
-	function(sim, O) -- 4. un geste raté
+	function(sim, O) -- 3. un geste raté
 		geste(sim, O, 2, false)
 	end,
-	function(sim, O) -- 5. la version maison en main
+	function(sim, O) -- 4. la version maison en main
 		geste(sim, O, 3, true)
 		sim.avancer(5)
 		placer(sim, O, "Ana", 0, -7, math.pi)
 		sim.avancer(1)
 	end,
-	function(sim, O) -- 6. déjà une gourmandise en main : il faut confirmer
-		sim.appuyer("Ana", comptoir(sim, O).Commander)
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Acheter"))
-	end,
-	function(sim, O) -- 7. l'offrir, à qui ?
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Fermer"))
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
-	end,
-	function(sim, O) -- 8. trinquer avec Dan, qui a la sienne
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Fermer"))
-		sim.appuyer("Dan", comptoir(sim, O).Commander)
-		sim.toucher("Dan", O.bouton(sim.clientDe.Dan, "Acheter"))
+	function(sim, O) -- 5. trinquer avec Dan, qui a la sienne
+		O.agir(sim, "Dan", "Acheter")
+		placer(sim, O, "Ben", -9, -5, math.pi) -- le bouton se pose sur le joueur le plus proche
+		placer(sim, O, "Clo", 10, -5, math.pi)
 		sim.avancer(3)
 		placer(sim, O, "Dan", 3.5, -7, math.pi)
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Trinquer"))
+		O.agir(sim, "Ana", "Trinquer")
 		sim.avancer(0.75)
 	end,
-	function(sim, O) -- 9. Ana a tout mangé, Dan lui offre la sienne
+	function(sim, O) -- 6. Ana a tout mangé, Dan lui offre la sienne
 		for _ = 1, 3 do
 			sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Manger"))
 			sim.avancer(1.2)
 		end
-		sim.clientDe.Dan.jeu:GetService("ReplicatedStorage").Reseau.Action:FireServer("BuvetteOffrir", sim.clientDe.Dan.parCle["joueur:Ana"])
+		O.agir(sim, "Dan", "Offrir")
 		sim.avancer(1)
 	end,
 }

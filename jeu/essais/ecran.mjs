@@ -8,8 +8,8 @@ const cadre = (p, e) => o('Frame', p, e)
 const POLICE = { FontFace: { famille: 'FredokaOne', graisse: 400, style: 'Normal' } }
 const texte = (Text, p, e) => o('TextLabel', { ...POLICE, Text, ...p }, e)
 const px = (l, h) => [0, l, 0, h]
-const ecran = (enfants, p) => ({ c: 'PlayerGui', n: 'PlayerGui', e: [o('ScreenGui', p, enfants)] })
-// Position et taille de chaque cadre, sur un écran de 800 x 600 (donc 800 x 542 sous la barre du haut)
+const ecran = (enfants, p) => ({ c: 'PlayerGui', n: 'PlayerGui', p: {}, e: [o('ScreenGui', p, enfants)] })
+// Position et taille de chaque cadre, et place prise par chaque liste [0, 0, l, h], sur un écran de 800 x 600 (donc 800 x 542 sous la barre du haut)
 async function boites(enfants, p) {
 	const t = await page.evaluate((a) => mesures(a, 800, 600), ecran(enfants, p))
 	return t.slice(2).filter(Boolean).map((b) => b.map((x) => Math.round(x * 100) / 100))
@@ -33,10 +33,10 @@ await essai('liste verticale centrée, rangée par LayoutOrder', [cadre({ Size: 
 	o('UIPadding', { PaddingTop: [0, 10], PaddingLeft: [0, 10], PaddingRight: [0, 10] }),
 	o('UIListLayout', { SortOrder: 'LayoutOrder', HorizontalAlignment: 'Center', Padding: [0, 8] }),
 	cadre({ Size: px(60, 30), LayoutOrder: 2 }), cadre({ Size: px(100, 40), LayoutOrder: 1 }),
-])], [[0, 0, 200, 300], [70, 58, 60, 30], [50, 10, 100, 40]])
+])], [[0, 0, 200, 300], [0, 0, 100, 78], [70, 58, 60, 30], [50, 10, 100, 40]])
 await essai('grille : trois colonnes, la dernière ligne n’est pas recentrée', [cadre({ Size: px(320, 200) }, [
 	o('UIGridLayout', { CellSize: px(100, 50), HorizontalAlignment: 'Center' }), ...[1, 2, 3, 4].map(() => cadre()),
-])], [[0, 0, 320, 200], [5, 0, 100, 50], [110, 0, 100, 50], [215, 0, 100, 50], [5, 55, 100, 50]])
+])], [[0, 0, 320, 200], [0, 0, 310, 105], [5, 0, 100, 50], [110, 0, 100, 50], [215, 0, 100, 50], [5, 55, 100, 50]])
 // Les quatre suivants sont des mesures de Studio, publiées par r-interface (docs/layout.md)
 const auto = { AutomaticSize: 'X' }, bords = o('UIPadding', { PaddingLeft: [0, 6], PaddingRight: [0, 6] })
 await essai('automatique : la part relative se lit sur la taille stable', [cadre({ Size: px(30, 20), ...auto }, [cadre({ Size: px(20, 20), Position: [1, 5, 0, 0] })])],
@@ -48,7 +48,7 @@ await essai('automatique : un enfant dépasse MaxSize', [cadre({ Size: px(0, 20)
 	[[0, 0, 40, 20], [0, 0, 40, 8]])
 await essai('page déroulée de 30 pixels', [o('ScrollingFrame', { Size: px(100, 100), CanvasSize: px(0, 0), AutomaticCanvasSize: 'Y', CanvasPosition: [0, 30] }, [
 	o('UIListLayout'), cadre({ Size: [1, 0, 0, 80] }), cadre({ Size: [1, 0, 0, 80] }),
-])], [[0, 0, 100, 100], [0, -30, 100, 80], [0, 50, 100, 80]])
+])], [[0, 0, 100, 100], [0, 0, 100, 160], [0, -30, 100, 80], [0, 50, 100, 80]])
 
 // Texte. Studio : « Larry » en FredokaOne 100 mesure 225 px, et 16,83 dans un BillboardGui de 60 x 17.
 const lignes = (Text, p) => page.evaluate(([a, W]) => {
@@ -85,7 +85,7 @@ const defauts = (arbre, L, H) => page.evaluate(([a, L, H]) => verifier(a, L, H).
 const serre = [
 	o('TextButton', { ...POLICE, Text: 'Aller', TextSize: 12, Size: px(100, 40), Position: [0, 10, 1, -80] }), cadre({ Size: px(50, 40), Position: [0, 60, 1, -80] }),
 ]
-const attendus = ['bouton de moins de 48 px', 'bouton sous le manche', 'recouvert en partie', 'texte de moins de 14 px']
+const attendus = ['bouton de moins de 48 px', 'bouton sous le manche', 'recouvert en partie', 'texte de moins de 15 px']
 assert.deepEqual(await defauts(ecran(serre), 667, 375), attendus)
 assert.deepEqual(await defauts(ecran(serre, { DisplayOrder: 10 }), 667, 375), attendus.map((g) => g.replace('sous le', 'sur le')))
 assert.deepEqual(await defauts(o('SurfaceGui', {}, [texte('Pain au chocolat ou chocolatine ?', { Size: px(200, 40), TextSize: 30, TextWrapped: true })]), 600, 300), ['texte coupé en bas'])

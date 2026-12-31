@@ -9,12 +9,11 @@ local Commun = require(ReplicatedStorage.Commun.Pseudo)
 local Interface = require(script.Parent.Interface)
 local Liaison = require(script.Parent.Liaison)
 local Pseudo = require(script.Parent.Pseudo)
-local Style = require(ReplicatedStorage.Commun.Style)
 local creer = Interface.creer
 local moi = Players.LocalPlayer
 
 local MonPseudo = {}
-local JAUNE, REPOS = "FFE14D", "5A4AA6" -- bord de la case choisie, et des autres
+local JAUNE, REPOS = "vif", "encre" -- bord de la case choisie, et des autres
 local ECART = 8 -- pixels entre deux cases
 local CASE = Vector2.new(64, 50) -- plus étroites que 64, les cases passent sur 3 colonnes. Hautes de 50 : sur téléphone, la suite dépasse un peu et on voit que ça défile
 local DOIGT = 48 -- pixels : le plus petit bouton qu'un doigt touche bien
@@ -35,13 +34,11 @@ end)
 local cadre, corps = fenetre.cadre, fenetre.corps
 cadre.Name = "MonPseudo"
 cadre.AnchorPoint = Vector2.new(1, 0.5)
-cadre.Position = UDim2.new(1, -8, 0.5, 0)
+cadre.Position = UDim2.new(1, -14, 0.5, 0)
 cadre.Size = UDim2.fromScale(0.4, 0.96)
-local limites = cadre:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint
-limites.MinSize, limites.MaxSize = Vector2.new(270, 0), Vector2.new(400, 700)
-
-local titre = cadre:FindFirstChildOfClass("TextLabel") :: TextLabel
-titre.Position, titre.Size, titre.TextSize = UDim2.fromOffset(16, 7), UDim2.new(1, -132, 0, 20), 16
+;(cadre:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint).MinSize = Vector2.new(270, 0)
+cadre:SetAttribute("Max", Vector2.new(400, 700))
+cadre:SetAttribute("Entete", 38) -- la place de l'aperçu
 local apercu = Pseudo.lettrer(cadre, {
 	Name = "Apercu",
 	Text = moi.DisplayName,
@@ -76,13 +73,12 @@ local function grille(parent: Frame, taille: UDim2?): UIGridLayout
 end
 -- Un bouton qu'on choisit. Rend de quoi l'allumer : bord de néon jaune et lumière autour. Une seule lumière par rangée, qui passe d'une case à l'autre.
 local lueurs: { [Instance]: UIShadow } = {}
-local function case(parent: Instance, contenu: string, coin: number, action: () -> (), props: { [string]: any }): (boolean) -> ()
+local function case(parent: Instance, contenu: string, action: () -> (), props: { [string]: any }): (boolean) -> ()
 	local bouton = Interface.bouton(parent, contenu, false, function()
 		action()
 		montrer()
 	end, props)
 	local bord = bouton:FindFirstChildOfClass("UIStroke") :: UIStroke
-	(bouton:FindFirstChildOfClass("UICorner") :: UICorner).CornerRadius = UDim.new(0, coin)
 	for _, ombre in bouton:GetChildren() do
 		if ombre:IsA("UIShadow") and not ombre.Inset then
 			ombre:Destroy() -- seule la case choisie s'allume
@@ -105,7 +101,7 @@ local polices = rangee(0)
 local grillePolices = grille(polices)
 local cases: { (boolean) -> () } = {}
 for i, p in Commun.POLICES do
-	cases[i] = case(polices, "Gg", 14, function()
+	cases[i] = case(polices, "Gg", function()
 		choix.police = i
 	end, { Name = "Police" .. i, LayoutOrder = i, FontFace = p.police, TextSize = 36 * p.echelle })
 end
@@ -113,11 +109,11 @@ end
 local MOITIE = UDim2.new(0.5, -ECART / 2, 1, 0)
 local modes = rangee(DOIGT)
 grille(modes, MOITIE)
-local uni = case(modes, "Uni", 14, function()
+local uni = case(modes, "Uni", function()
 	seconde = choix.couleur2 or seconde
 	choix.couleur2, cible = nil, 1
 end, { LayoutOrder = 1 })
-local degrade = case(modes, "Dégradé", 14, function()
+local degrade = case(modes, "Dégradé", function()
 	choix.couleur2 = choix.couleur2 or (if seconde == choix.couleur1 then Commun.COULEURS[9] else seconde)
 	cible = 2
 end, { LayoutOrder = 2 })
@@ -126,9 +122,9 @@ local deux = rangee(DOIGT) -- dans un dégradé : laquelle des deux on change
 grille(deux, MOITIE)
 local moities: { (boolean) -> () } = {}
 for i = 1, 2 do
-	moities[i] = case(deux, "Couleur " .. i, 14, function()
+	moities[i] = case(deux, "Couleur " .. i, function()
 		cible = i
-	end, { Name = "Couleur" .. i, LayoutOrder = i, TextColor3 = Interface.couleur("nuit") })
+	end, { Name = "Couleur" .. i, LayoutOrder = i, TextColor3 = Interface.couleur("encre") })
 end
 
 local function peindre(c: Color3)
@@ -142,7 +138,7 @@ local pastilles = rangee(0)
 local grillePastilles = grille(pastilles)
 local rondes: { (boolean) -> () } = {}
 for i, c in Commun.COULEURS do
-	rondes[i] = case(pastilles, "", DOIGT / 2, function()
+	rondes[i] = case(pastilles, "", function()
 		peindre(c)
 	end, { Name = "Pastille" .. i, LayoutOrder = i, BackgroundColor3 = c })
 end
@@ -336,7 +332,7 @@ function MonPseudo.ouvrir()
 	ranger()
 	mesuree = 0
 	local blaka, p = polices:FindFirstChild("Police" .. Commun.BLAKA) :: TextButton, Commun.POLICES[Commun.BLAKA]
-	blaka.FontFace, blaka.TextSize = p.police, math.round(36 * p.echelle * Style.echelleTexte) -- elle a pu être remplacée
+	blaka.FontFace, blaka.TextSize = p.police, 36 * p.echelle -- elle a pu être remplacée
 	montrer()
 end
 

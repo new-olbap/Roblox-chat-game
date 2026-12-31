@@ -230,11 +230,11 @@ essai("spectacle : à l'heure, 30 secondes, pareil pour tous, et tout redevient 
 				local ecart = O.luminance(lampe.objet[lampe.cle]) - lampe.extreme
 				if ecart * lampe.sens > 0 then
 					lampe.extreme += ecart
-				elseif math.abs(ecart) > 0.1 then -- un dixième de la lumière : ce que les règles d'accessibilité comptent comme un éclat
+				elseif math.abs(ecart) > 0.1 then -- un dixième de la lumière. Un éclat, c'est monter puis descendre ; les règles d'accessibilité en permettent trois par seconde
 					if lampe.sens ~= 0 then
 						table.insert(lampe.virages, t)
 						local depuis = t - (lampe.virages[#lampe.virages - 1] or -math.huge)
-						assert(depuis > 1, `{client.nom} : {lampe.objet:GetFullName()} varie deux fois en {depuis} s`)
+						assert(depuis > 0.8, `{client.nom} : {lampe.objet:GetFullName()} varie deux fois en {depuis} s`)
 					end
 					lampe.sens, lampe.extreme = math.sign(ecart), lampe.extreme + ecart
 				end

@@ -301,8 +301,9 @@ local function noterEcran(n: number)
 		mesures[texte] = mesures[texte] or mesurer(texte)
 		for i, m in mesures[texte] do
 			local taille = rbx.Vector2.new(m[3], m[4])
-			if objets[i].AbsoluteSize ~= taille then
-				objets[i].AbsoluteSize = taille
+			local cle = if objets[i]:IsA("UIGridStyleLayout") then "AbsoluteContentSize" else "AbsoluteSize"
+			if objets[i][cle] ~= taille then
+				objets[i][cle] = taille
 			end
 		end
 	end
@@ -424,6 +425,10 @@ for _, p in carte do
 		f.cadres = f.cadres or table.create(derniere, IMMOBILE)
 		table.insert(film.pieces, f)
 	end
+end
+film.imagesDuJeu = #sim.images
+for i, pixels in sim.images do -- les planches d'autocollants, telles que le jeu les a décodées
+	fs.writeFile(`sortie/image_{i}.rgba`, pixels)
 end
 fs.writeFile(`sortie/film_{nom}.json`, serde.encode("json", film))
 print(`{nom} : {derniere} images, {#film.pieces} pièces qui changent, {#film.neuves} formes et {#film.copies} modèles créés, {#film.joueurs} joueurs, `

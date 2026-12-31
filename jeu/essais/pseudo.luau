@@ -529,7 +529,6 @@ essai("étiquette : si Blaka ne se charge pas, une autre police gothique la remp
 	sim.avancer(0.5)
 	local e = etiquette(sim, "Ana", "Ana")
 	assert(e.Nom.FontFace.Family:match("GrenzeGotisch") and e.Enabled and e.Size.X.Offset > 0, e.Nom.FontFace.Family)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Réglages"))
 	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Mon pseudo"))
 	local case = O.fenetre(sim.clientDe.Ana):FindFirstChild("Police6", true)
 	assert(case.FontFace == e.Nom.FontFace, "la même dans la fenêtre")
@@ -541,7 +540,6 @@ end)
 local V2 = rbx.Vector2.new
 local function ouvrir(sim: any, nom: string): any
 	local client = sim.clientDe[nom]
-	sim.toucher(nom, O.bouton(client, "Réglages"))
 	sim.toucher(nom, O.bouton(client, "Mon pseudo"))
 	sim.avancer(0.2)
 	local cadre = O.fenetre(client)

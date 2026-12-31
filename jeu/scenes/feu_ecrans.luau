@@ -1,8 +1,8 @@
--- Tout ce qu'un joueur voit au feu de camp, une photo par écran : ses deux boutons, voter, griller, offrir, recevoir.
+-- Tout ce qu'un joueur voit au feu de camp, une photo par écran : la question, voter, griller, manger, recevoir. Le reste se fait avec les boutons de Roblox.
 local Feu = require("../src/commun/Feu")
 
 local function touche(sim: any, O: any, nom: string, texte: string)
-	sim.toucher(nom, assert(O.bouton(sim.clientDe[nom], texte), texte))
+	O.agir(sim, nom, texte)
 end
 
 -- La photo est prise une seconde après chaque étape.

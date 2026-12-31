@@ -185,9 +185,7 @@ function Scene.ouvrir(nom: string, muet: string, reglages: any, o: Options): Pla
 	})
 	-- Au téléphone, à la place de « Quitter », qui n'est là que pendant une activité. Sur un grand écran, Roblox y met la liste
 	-- des joueurs : le bouton va sous les réactions. À la manette : Y.
-	local boutonOptions = Interface.bouton(Interface.gui, "Options", false, options.ouvrir, {
-		AnchorPoint = Vector2.new(1, 0),
-		Position = UDim2.new(1, -12, 0, 12),
+	local boutonOptions = Interface.bouton(Interface.coin, "Options", false, options.ouvrir, {
 		Size = UDim2.fromOffset(96, 48),
 		LayoutOrder = 31,
 		TextSize = 16,
@@ -242,7 +240,7 @@ function Scene.ouvrir(nom: string, muet: string, reglages: any, o: Options): Pla
 			haut, heure, compte = `{o.parleur} : {parleur.DisplayName}`, temps, Commun.bilan(vus)
 			milieu, teinte = theme.nom, theme.couleur
 			if ecrit ~= "" and not player:GetAttribute(muet) then
-				milieu, teinte = ecrit, "texte"
+				milieu, teinte = ecrit, "papier"
 			end
 		elseif parleur then
 			haut = `MERCI {parleur.DisplayName} !`
@@ -290,7 +288,7 @@ function Scene.ouvrir(nom: string, muet: string, reglages: any, o: Options): Pla
 		local boutons = public and not Interface.occupee() -- une fenêtre ouverte les couvrirait à moitié
 		if boutons ~= boutonOptions.Visible then
 			boutonOptions.Visible = boutons
-			boutonOptions.Parent = if (Workspace.CurrentCamera :: Camera).ViewportSize.Y > 500 then Interface.bas else Interface.gui
+			boutonOptions.Parent = if (Workspace.CurrentCamera :: Camera).ViewportSize.Y > 500 then Interface.bas else Interface.coin
 			Interface.touche(boutonOptions, if Interface.manette() then "ButtonY" else nil)
 		end
 		if not public then
@@ -309,7 +307,7 @@ function Scene.ouvrir(nom: string, muet: string, reglages: any, o: Options): Pla
 		mots[i] = { point = point, carte = carte, texte = texte, depart = -math.huge }
 	end
 	local confettis: { ParticleEmitter } = {}
-	for _, teinte in { "rose", "jaune", "cyan", "violet" } do
+	for _, teinte in { "rouge", "jaune", "canard", "grenat" } do
 		local point = creer("Attachment", centre)
 		table.insert(confettis, creer("ParticleEmitter", point, {
 			Enabled = false,

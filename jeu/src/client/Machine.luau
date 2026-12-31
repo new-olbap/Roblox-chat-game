@@ -1,5 +1,5 @@
 -- Machine à pince, côté joueur : le décor qui bouge pour tous, puis l'écran de celui qui joue.
--- Rien n'est décidé ici : la pince attrape toujours une boule, et le serveur a déjà tiré le lot.
+-- Rien n'est décidé ici : on paye avec le bouton de Roblox, la pince attrape toujours une boule, et le serveur a déjà tiré le lot.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -155,6 +155,7 @@ local function preparer(modele: any): Cote
 				end
 				rarete.Text, nom.Text = modele:GetAttribute("Rarete") or "", modele:GetAttribute("Lot") or ""
 				rarete.TextColor3 = if mythique then Interface.couleur("jaune") else couleur -- noir, il ne se lirait pas la nuit
+				affiche.StudsOffset = Vector3.new(0, if mythique then -1.8 else 1.8, 0) -- dessous : en haut, la question de l'annonce le couvrirait
 				if phase == "lot" then
 					Sons.jouer("gagne", modele.Centre)
 				elseif tenue then
@@ -178,12 +179,9 @@ for _, modele in machine.Cotes:GetChildren() do
 	end, { portee = 90 })
 end
 
--- 2. Ses deux soldes, au-dessus de la machine : chacun ne voit que les siens.
-local ESSAI = Config.ESSAI
-local function solde(avec: "Tickets" | "Pieces"): string
-	local prix, mot = if avec == "Tickets" then ESSAI.tickets else ESSAI.pieces, if avec == "Tickets" then "tickets" else "pièces"
-	return `{player:GetAttribute(avec) or 0} / {prix} {mot}`
-end
+-- 2. Ses deux soldes, au-dessus de la machine, et sur les boutons de Roblox ce qui lui manque : chacun ne voit que les siens.
+local PRIX = { { "Tickets", Config.ESSAI.tickets, "ticket" }, { "Pieces", Config.ESSAI.pieces, "pièce" } }
+local TEXTES = Regles.textes(Config)
 local tableau = creer("BillboardGui", machine, {
 	Name = "Soldes",
 	Adornee = machine.Centre,
@@ -193,131 +191,90 @@ local tableau = creer("BillboardGui", machine, {
 	MaxDistance = 70,
 })
 local soldes = Interface.titre(tableau, "", { Size = UDim2.fromScale(1, 1), TextScaled = true })
-
--- 3. L'écran du joueur : choisir, viser, puis le lot
-local vue = ""
-local change = 0 -- quand les boutons du bas ont changé
-local function envoyer(message: string): () -> ()
-	return function()
-		if os.clock() - change > 0.6 then -- sinon, un double appui : ce bouton vient d'apparaître sous le doigt
-			Liaison.envoyer(message)
+local function ecrire()
+	local lignes = {}
+	for _, p in PRIX do
+		local cle, prix, mot = p[1], p[2], p[3]
+		local a = player:GetAttribute(cle) or 0
+		local manque = prix - a
+		table.insert(lignes, `{a} / {prix} {mot}s`)
+		for _, c in cotes do
+			(c.modele :: any).Sol[cle].ActionText = if manque > 0 then `Il te manque {manque} {mot}{if manque > 1 then "s" else ""}` else TEXTES[cle]
 		end
 	end
+	soldes.Text = table.concat(lignes, "\n")
 end
-local choix: string? = nil
-local fenetre = Interface.fenetre("Attrape-surprise", nil, Poste.quitter)
-fenetre.cadre.Size = UDim2.fromScale(0.92, 0.96) -- plus haute que les autres, pour les six chances
-
-local cartes: { [string]: { bord: UIStroke, solde: TextLabel } } = {}
-local rangee = creer("Frame", fenetre.corps, { LayoutOrder = 1, Size = UDim2.new(1, -10, 0, 94), BackgroundTransparency = 1 })
-Interface.liste(rangee, true, { VerticalAlignment = Enum.VerticalAlignment.Bottom })
-local confirmer: TextButton
-local function ecrire()
-	soldes.Text = solde("Tickets") .. "\n" .. solde("Pieces")
-	for avec, carte in cartes do
-		carte.solde.Text = solde(if avec == "tickets" then "Tickets" else "Pieces")
-		carte.bord.Color = Interface.couleur(if choix == avec then "jaune" else "doux")
-		carte.bord.Thickness = if choix == avec then 5 else 2
-	end
-	confirmer.Visible = choix ~= nil
-	confirmer.Text = if choix == "tickets" then `Confirmer : {ESSAI.tickets} tickets` else `Confirmer : {ESSAI.pieces} pièces`
-end
-local function payer(ordre: number, avec: string, titre: string)
-	local fort = avec == "tickets"
-	local bouton = Interface.bouton(rangee, "", fort, function()
-		choix = avec
-		ecrire()
-	end, { LayoutOrder = ordre, Size = UDim2.new(0.5, -6, 0, if fort then 82 else 74) })
-	Interface.titre(bouton, titre, { Position = UDim2.new(0, 0, 1, -56), Size = UDim2.new(1, 0, 0, 28), TextSize = 25 })
-	if fort then
-		Interface.pancarte(bouton, "Meilleur prix", {
-			TextWrapped = false,
-			AnchorPoint = Vector2.new(0.5, 0),
-			Position = UDim2.new(0.5, 0, 0, -18), -- à cheval sur le bord
-		})
-	end
-	cartes[avec] = {
-		bord = bouton:FindFirstChildOfClass("UIStroke") :: UIStroke,
-		solde = Interface.texte(bouton, "", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -7), Size = UDim2.new(1, 0, 0, 20), TextSize = 16 }),
-	}
-end
-payer(1, "tickets", `{ESSAI.tickets} tickets`)
-payer(2, "pieces", `{ESSAI.pieces} pièces`)
-Interface.texte(fenetre.corps, "Mêmes lots et mêmes chances dans les deux cas.\n" .. Regles.REGLE, {
-	LayoutOrder = 3,
-	Size = UDim2.new(1, -10, 0, 0),
-	AutomaticSize = Enum.AutomaticSize.Y,
-	TextSize = 16,
-})
--- Les chances, sur deux colonnes : toutes visibles sur un téléphone, sans faire défiler.
-local chances = creer("Frame", fenetre.corps, { LayoutOrder = 2, Size = UDim2.new(1, -10, 0, 66), BackgroundTransparency = 1 })
-for _, s in Config.SORTES do
-	if s.chance == 0 then
-		continue -- pas dans la machine
-	end
-	local rang = #chances:GetChildren()
-	local case = creer("Frame", chances, {
-		Position = UDim2.new(rang // 3 / 2, 0, rang % 3 / 3, 0),
-		Size = UDim2.new(0.5, -8, 1 / 3, 0),
-		BackgroundTransparency = 1,
-	})
-	local point = creer("Frame", case, {
-		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 3, 0.5, 0),
-		Size = UDim2.fromOffset(14, 14),
-		BackgroundColor3 = Color3.fromHex(s.couleur),
-	})
-	creer("UICorner", point, { CornerRadius = UDim.new(0.5, 0) })
-	creer("UIStroke", point, { Color = Interface.couleur("texte"), Thickness = 1.5 })
-	local place = { Position = UDim2.fromOffset(23, 0), Size = UDim2.new(1, -23, 1, 0), TextSize = 16, TextWrapped = false }
-	place.TextXAlignment = Enum.TextXAlignment.Left
-	Interface.texte(case, `{s.nom:match("^%S+")} · {s.rarete}`, place)
-	place.TextXAlignment = Enum.TextXAlignment.Right
-	Interface.texte(case, Regles.pourcent(s.chance), place)
-end
-Interface.bouton(fenetre.pied, "Quitter", false, envoyer("Quitter"), { LayoutOrder = 1, Size = UDim2.fromOffset(110, 48) })
-confirmer = Interface.bouton(fenetre.pied, "", true, function()
-	if choix then
-		Liaison.envoyer("MachinePayer", choix) -- le serveur vérifie, prend le prix et tire le lot
-	end
-end, { LayoutOrder = 2, Size = UDim2.fromOffset(250, 48) })
-for _, avec in { "Tickets", "Pieces" } do
-	player:GetAttributeChangedSignal(avec):Connect(ecrire)
+for _, p in PRIX do
+	player:GetAttributeChangedSignal(p[1]):Connect(ecrire)
 end
 ecrire()
 
--- Viser : un manche rond à gauche, un gros bouton rouge à droite. Au clavier, les flèches et Espace ; à la manette, le stick et A.
+-- Les chances, en haut de l'écran tant que les boutons d'un côté se voient : on les lit avant de payer.
+local chances = Interface.bandeau(21, { TextSize = 16 })
+;(chances:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint).MaxSize = Vector2.new(340, 110)
+local mots = {}
+for _, s in Config.SORTES do
+	if s.chance > 0 then -- sinon, pas dans la machine
+		table.insert(mots, `{s.nom:match("^%S+")} {Regles.pourcent(s.chance)}`)
+	end
+end
+chances.Text = `{table.concat(mots, " · ", 1, 3)}\n{table.concat(mots, " · ", 4)}\n{Regles.REGLE:gsub("%. ", ".\n")}`
+local vus: { [ProximityPrompt]: boolean } = {}
+for _, c in cotes do
+	for _, p in PRIX do
+		local invite = (c.modele :: any).Sol[p[1]] :: ProximityPrompt
+		local function voir(oui: boolean?)
+			vus[invite] = oui
+			chances.Visible = next(vus) ~= nil
+		end
+		invite.PromptShown:Connect(function()
+			voir(true)
+		end)
+		invite.PromptHidden:Connect(function()
+			voir(nil)
+		end)
+	end
+end
+
+-- 3. L'écran du joueur : un manche à gauche, un gros bouton à droite. Au clavier, les flèches et Espace ; à la manette, le stick et A.
+local vue = ""
+local change = 0 -- quand l'écran a changé
 local bandeau = Interface.bandeau(20)
 local gagne = Interface.pancarte(Interface.bas, "", { LayoutOrder = -2, Visible = false }) -- ce qu'on a gagné, au-dessus des boutons
 local passer = Interface.rangee(20)
-Interface.bouton(passer, "Passer", false, envoyer("MachinePasser"))
-local apres = Interface.rangee(21)
-Interface.bouton(apres, "Encore un essai", true, envoyer("MachineEncore"), { Size = UDim2.fromOffset(180, 48) })
+Interface.autocollant(passer, "passer", "Passer", function()
+	if os.clock() - change > 0.6 then -- sinon, un double appui : ce bouton vient d'apparaître sous le doigt
+		Liaison.envoyer("MachinePasser")
+	end
+end)
 
-local function rond(ancre: Vector2, position: UDim2, taille: number, couleur: Color3): TextButton
-	local bouton = creer("TextButton", Interface.gui, {
-		AnchorPoint = ancre,
-		Position = position,
-		Size = UDim2.fromOffset(taille, taille),
-		BackgroundColor3 = couleur,
-		Text = "",
-		Visible = false,
-	})
-	Interface.entourer(bouton, { coin = taille // 2, bord = "texte", trait = 5, ombres = {} })
-	creer("UISizeConstraint", bouton, { MinSize = Vector2.new(48, 48) })
-	return bouton
-end
-local ROUGE, RAYON = Color3.fromHex("E0344B"), 46
-local socle = rond(Vector2.new(0, 1), UDim2.new(0, 28, 1, -28), 140, Interface.couleur("nuit"))
-local boutonRouge = rond(Vector2.new(1, 1), UDim2.new(1, -24, 1, -24), 124, ROUGE)
-Interface.titre(boutonRouge, "ATTRAPE", { Size = UDim2.fromScale(1, 1), TextSize = 21 })
+local RAYON = 46
+local socle = creer("TextButton", Interface.gui, {
+	Name = "Manche",
+	AnchorPoint = Vector2.new(0, 1),
+	Position = UDim2.new(0, 28, 1, -28),
+	Size = UDim2.fromOffset(140, 140),
+	BackgroundColor3 = Interface.couleur("encre"),
+	AutoButtonColor = false,
+	Text = "",
+	Visible = false,
+})
+Interface.entourer(socle, { bord = "papier", trait = 4 })
+creer("UISizeConstraint", socle, { MinSize = Vector2.new(48, 48) })
 local pommeau = creer("Frame", socle, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(62, 62),
-	BackgroundColor3 = ROUGE,
+	Size = UDim2.fromOffset(56, 56),
+	BackgroundColor3 = Interface.couleur("vif"),
 })
-creer("UICorner", pommeau, { CornerRadius = UDim.new(0.5, 0) })
+Interface.entourer(pommeau, { bord = "papier", trait = 3 })
+local prise = Interface.autocollant(Interface.gui, "pince", "Attrape !", function() end, {
+	Name = "Prise",
+	AnchorPoint = Vector2.new(1, 1),
+	Position = UDim2.new(1, -24, 1, -24),
+	Visible = false,
+})
+prise:SetAttribute("Taille", 1.7)
 
 local doigt: InputObject? = nil -- le doigt, ou la souris, qui tient le manche
 local tire, stick = Vector2.zero, Vector2.zero -- vers la droite et vers le haut, de -1 à 1
@@ -371,7 +328,7 @@ local function attraper()
 		Liaison.envoyer("MachineAttraper", c.ici.X, c.ici.Z)
 	end
 end
-boutonRouge.InputBegan:Connect(function(entree) -- dès l'appui
+prise.InputBegan:Connect(function(entree) -- dès l'appui
 	if entree.UserInputType == Enum.UserInputType.Touch or entree.UserInputType == Enum.UserInputType.MouseButton1 then
 		attraper()
 	end
@@ -400,60 +357,42 @@ local function viser(c: Cote, pas: number)
 	end
 end
 
--- La boule est ouverte : ce qu'on a gagné, et de quoi recommencer. La phrase peut arriver un peu avant ou un peu après la phase « lot ».
-local question = false -- on demande au gagnant du lot le plus rare s'il veut bien être annoncé
+-- La boule est ouverte : ce qu'on a gagné. La phrase peut arriver un peu avant ou un peu après la phase « lot ».
 local function montrerLot()
-	change = os.clock()
 	gagne.Visible = vue == "lot" and gagne.Text ~= ""
-	apres.Visible = vue == "lot" and not question -- la fenêtre du choix cacherait la question
 end
 
 -- Change d'écran quand le serveur change de phase.
 local function montrer(c: Cote, phase: string)
-	vue = phase
+	vue, change = phase, os.clock()
 	c.appuye = false
 	local vise = phase == "vise"
-	socle.Visible, boutonRouge.Visible = vise, vise
-	Interface.touche(boutonRouge, if Interface.manette() then "ButtonA" else nil)
+	socle.Visible, prise.Visible, bandeau.Visible = vise, vise, vise
+	Interface.touche(prise, if Interface.manette() then "ButtonA" else nil)
 	passer.Visible = vise or phase == "film"
-	bandeau.Visible = vise
-	Poste.sortie.Visible = phase ~= "choix" -- la fenêtre du choix a la sienne
+	if vise then
+		c.ici = REPOS
+	end
 	if phase ~= "lot" then
 		gagne.Text = ""
 	end
 	montrerLot()
-	if phase == "choix" then
-		choix = nil
-		ecrire()
-		fenetre.ouvrir()
-	else
-		fenetre.fermer()
-	end
-	if vise then
-		c.ici = REPOS
-	end
 end
 
 Liaison.ecouter("MachineLot", function(phrase, secret)
-	gagne.Text, question = phrase, secret
+	gagne.Text = phrase
 	montrerLot()
 	if secret then -- la question ne dépend pas de l'écran de la machine : on peut la quitter et répondre ensuite
-		local duree = Regles.ANNONCE - 1 -- la réponse doit arriver avant l'annonce
-		local function repondu()
-			question = false
-			montrerLot()
-		end
 		Demande.poser(`Dans {Regles.ANNONCE} s, on annonce à tous que tu as le lot le plus rare, sans dire lequel.`, {
-			{ texte = "D'accord", action = repondu },
+			{ texte = "D'accord" },
 			{
 				texte = "Ne pas annoncer",
+				icone = "masque",
 				action = function()
 					Liaison.envoyer("MachineTaire")
-					repondu()
 				end,
 			},
-		}, duree)
-		task.delay(duree, repondu)
+		}, Regles.ANNONCE - 1) -- la réponse doit arriver avant l'annonce
 	end
 end)
 
@@ -482,7 +421,7 @@ Poste.quand("Machine", function()
 		lien:Disconnect()
 		moi, vue, doigt = nil, "", nil
 		tirer(nil)
-		for _, objet in { bandeau, passer, socle, boutonRouge } :: { GuiObject } do
+		for _, objet in { bandeau, passer, socle, prise } :: { GuiObject } do
 			objet.Visible = false
 		end
 		montrerLot()

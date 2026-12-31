@@ -8,9 +8,7 @@ local function monter(sim, O, nom)
 	O.corps(sim.clientDe[nom], nom).CFrame = O.carte(sim.serveur).Attractions.GrandeRoue.Quai.CFrame + V(0, 4, 0)
 	sim.avancer(0.2)
 	sim.appuyer(nom, O.invite(sim, "GrandeRoue"))
-	sim.avancer(0.2)
-	sim.toucher(nom, O.bouton(sim.clientDe[nom], "Rencontrer quelqu'un"))
-	sim.avancer(0.5)
+	sim.avancer(0.7)
 end
 
 return {

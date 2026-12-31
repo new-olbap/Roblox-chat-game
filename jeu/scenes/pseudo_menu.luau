@@ -1,4 +1,4 @@
--- La fenêtre « Mon pseudo » sur un téléphone : où elle se cache dans les réglages, les polices, un dégradé, puis une couleur à soi.
+-- La fenêtre « Mon pseudo » sur un téléphone : le menu qui y mène, les polices, un dégradé, puis une couleur à soi.
 local rbx = require("@lune/roblox")
 local MOI = "Zoé Éclair"
 
@@ -14,8 +14,10 @@ return {
 	end,
 	chaque = function(sim, O, n)
 		local moi = sim.clientDe[MOI]
-		if n <= 2 then
-			sim.toucher(MOI, O.bouton(moi, if n == 1 then "Réglages" else "Mon pseudo"))
+		if n == 1 then
+			return
+		elseif n == 2 then
+			sim.toucher(MOI, O.bouton(moi, "Mon pseudo"))
 		end
 		local cadre = O.fenetre(moi)
 		local corps = cadre:FindFirstChildOfClass("ScrollingFrame")

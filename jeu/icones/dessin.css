@@ -1,0 +1,18 @@
+/* Le dessin d'un autocollant et ses trois états : les mêmes règles que le style choisi. */
+.auto{--clair:#ffffff;--fonce:#0b1238;--vif:#ffdd00;--papier:var(--clair);--encre:var(--fonce);--aplat:var(--vif);--blanc:var(--clair)}
+.auto svg{display:block;width:100%;height:100%;overflow:visible}
+.auto .ombre{fill:var(--fonce);opacity:.6;transform:translate(3px,4px)}
+.auto .papier{fill:var(--papier)}
+.auto .aplat{fill:var(--aplat)}
+.auto .blanc{fill:var(--blanc)}
+.auto .plein{fill:var(--encre)}
+.auto .trait{stroke:var(--encre);stroke-width:4.5}
+.auto .trait:not(.aplat,.blanc,.plein),.auto .pointille{fill:none}
+.auto .nuance{fill:var(--fonce);opacity:.2}
+.auto .reflet{fill:var(--clair);opacity:.8}
+.auto.appuye{--papier:var(--fonce);--encre:var(--vif);--aplat:var(--fonce);--blanc:var(--fonce)}
+.auto.appuye :is(.ombre,.nuance,.reflet),.auto.desactive :is(.nuance,.reflet){display:none}
+.auto.desactive .ombre{opacity:1;transform:none}
+.auto.desactive .papier{opacity:.86}
+.auto.desactive :is(.aplat,.blanc){fill-opacity:0}
+.auto.desactive .pointille{stroke:var(--fonce);stroke-width:1.7;stroke-dasharray:4.5 2.7;transform:translate(32px,32px) scale(.91) translate(-32px,-32px)}

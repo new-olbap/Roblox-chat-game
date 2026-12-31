@@ -1,5 +1,5 @@
--- Feu de camp côté joueur : les flammes, la lumière et le crépitement ; la question au-dessus du feu ; les boutons de ceux
--- qui sont assis ; et la guimauve qui dore, que tout le monde voit.
+-- Feu de camp côté joueur : les flammes, la lumière et le crépitement ; la question au-dessus du feu ; ce que peuvent faire
+-- ceux qui sont assis ; et la guimauve qui dore, que tout le monde voit.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -26,14 +26,14 @@ local affiche = creer("BillboardGui", foyer.Lueur, {
 	LightInfluence = 0,
 	ClipsDescendants = false, -- le contour est dessiné juste autour du fond : coupé, il ne se verrait pas
 })
-local fond = creer("Frame", affiche, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Interface.couleur("nuit"), BorderSizePixel = 0 })
-Interface.entourer(fond, { coin = 14, bord = "FFB066", trait = 2, ombres = {} })
+local fond = creer("Frame", affiche, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Interface.couleur("encre"), BorderSizePixel = 0 })
+Interface.entourer(fond, { bord = "papier", trait = 2 })
 local question = Interface.texte(fond, "", { Position = UDim2.new(0.04, 0, 0.06, 0), Size = UDim2.fromScale(0.92, 0.66), TextScaled = true })
 local suite = Interface.texte(fond, "", {
 	Position = UDim2.fromScale(0.04, 0.74),
 	Size = UDim2.fromScale(0.92, 0.2),
 	TextScaled = true,
-	TextColor3 = Interface.couleur("FFD9A8"),
+	TextColor3 = Interface.couleur("vif"),
 })
 local FONDU = { -- ce qui s'efface quand on s'éloigne, et sa transparence de près
 	{ fond, "BackgroundTransparency", 0.15 },
@@ -149,19 +149,24 @@ Liaison.ecouter("FeuGuimauve", function(joueur, cuisson)
 	end
 end)
 
--- 4. Assis au feu : changer de question, et griller une guimauve.
-local rangee = Interface.rangee(15)
+-- 4. Assis au feu : les deux boutons de Roblox. « Griller » devient « Retirer » tant que la guimauve est au-dessus des flammes.
+local griller, autre = foyer.Lueur.Griller :: ProximityPrompt, foyer.Lueur.Question :: ProximityPrompt
 local dernier = 0
-local autre = Interface.bouton(rangee, "Autre question", false, function()
+autre.Triggered:Connect(function()
 	local maintenant = os.clock()
 	if maintenant - dernier > 0.5 then -- un doigt qui tremble voterait, puis retirerait son vote
 		dernier = maintenant
 		Liaison.envoyer("FeuAutre", foyer:GetAttribute("FeuQuestion"), player:GetAttribute("FeuVote") == nil)
 	end
-end, { LayoutOrder = 1, Size = UDim2.fromOffset(140, 48), TextSize = 16 })
-local griller = Interface.bouton(rangee, "Griller une guimauve", true, function()
-	Liaison.envoyer("FeuGriller")
-end, { LayoutOrder = 2, TextSize = 16 })
+end)
+griller.Triggered:Connect(function()
+	local heure, debut = Workspace:GetServerTimeNow(), player:GetAttribute("FeuGrille")
+	if not debut then
+		Liaison.envoyer("FeuGriller")
+	elseif heure - debut > 1 then -- plus tôt, c'est le deuxième appui d'un doigt pressé
+		Liaison.envoyer("FeuRetirer", heure)
+	end
+end)
 
 -- Pendant la cuisson : une barre aux couleurs de la guimauve, un trait qui avance, et le bon moment encadré.
 local cuisine = creer("Frame", Interface.bas, {
@@ -174,7 +179,7 @@ local cuisine = creer("Frame", Interface.bas, {
 Interface.liste(cuisine, false)
 local consigne = Interface.pancarte(cuisine, "", { LayoutOrder = 0 }) -- pas en haut de l'écran : elle y cacherait la question
 local barre = creer("Frame", cuisine, { LayoutOrder = 1, Size = UDim2.fromOffset(300, 30), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 })
-Interface.entourer(barre, { coin = 12, bord = "texte", trait = 2, ombres = {} })
+Interface.entourer(barre, { bord = "papier", trait = 2 })
 local teintes = {}
 for i, c in Feu.COULEURS do
 	teintes[i] = ColorSequenceKeypoint.new(c[1] / Feu.CUISSON, Color3.fromHex(c[2]))
@@ -182,7 +187,7 @@ end
 creer("UIGradient", barre, { Color = ColorSequence.new(teintes) })
 local tot, tard = Feu.CUISSONS[1].fin / Feu.CUISSON, Feu.CUISSONS[2].fin / Feu.CUISSON
 local zone = creer("Frame", barre, { Position = UDim2.new(tot, 0, 0, -4), Size = UDim2.new(tard - tot, 0, 1, 8), BackgroundTransparency = 1 })
-Interface.entourer(zone, { coin = 8, bord = "3DDC84", trait = 4, ombres = {} })
+Interface.entourer(zone, { bord = "vif", trait = 4 })
 local repere = creer("Frame", barre, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Size = UDim2.new(0, 10, 1, 18),
@@ -190,16 +195,7 @@ local repere = creer("Frame", barre, {
 	BorderSizePixel = 0,
 	ZIndex = 2,
 })
-Interface.entourer(repere, { coin = 5, bord = "nuit", trait = 2, ombres = {} })
-local commandes = Interface.rangee(2, cuisine)
-commandes.Visible = true
-Interface.bouton(commandes, "Retirer", true, function()
-	local heure, debut = Workspace:GetServerTimeNow(), player:GetAttribute("FeuGrille")
-	if debut and heure - debut > 1 then -- plus tôt, c'est le deuxième appui d'un doigt pressé sur « Griller »
-		Liaison.envoyer("FeuRetirer", heure)
-	end
-end, { Size = UDim2.fromOffset(240, 56) })
-
+Interface.entourer(repere, { bord = "encre", trait = 2 })
 local CONSIGNES = { blanche = "Attends qu'elle soit dorée…", doree = "Elle est dorée : retire-la !", brune = "Elle brunit, vite !", brulee = "Elle a pris feu !" }
 RunService.PreRender:Connect(function()
 	local debut = player:GetAttribute("FeuGrille")
@@ -211,10 +207,11 @@ RunService.PreRender:Connect(function()
 end)
 
 local function montrer()
-	local grille = player:GetAttribute("FeuGrille") ~= nil
-	rangee.Visible = player:GetAttribute("FeuPlace") == true and not grille
-	griller.Visible = player:GetAttribute("BuvettePlat") == nil -- d'abord manger ou offrir celle qu'on a
-	autre.Text = if player:GetAttribute("FeuVote") then "Annuler mon vote" else "Autre question"
+	local place, grille = player:GetAttribute("FeuPlace") == true, player:GetAttribute("FeuGrille") ~= nil
+	griller.Enabled = place and (grille or player:GetAttribute("BuvettePlat") == nil) -- d'abord manger ou offrir celle qu'on a
+	griller.ActionText = if grille then "Retirer" else "Griller une guimauve"
+	autre.Enabled = place and not grille
+	autre.ActionText = if player:GetAttribute("FeuVote") then "Annuler mon vote" else "Autre question"
 	cuisine.Visible = grille
 end
 for _, attribut in { "FeuPlace", "FeuVote", "FeuGrille", "BuvettePlat" } do

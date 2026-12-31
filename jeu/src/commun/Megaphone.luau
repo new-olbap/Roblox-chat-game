@@ -23,7 +23,7 @@ Megaphone.THEMES = {
 	{
 		nom = "Blague",
 		aide = "Fais rire toute la place.",
-		couleur = "rose",
+		couleur = "rouge",
 		idees = {
 			"Que dit un escargot sur le dos d'une tortue ? Pas si vite !",
 			"Pourquoi les plongeurs plongent en arrière ? Sinon, ils tombent dans le bateau !",
@@ -38,7 +38,7 @@ Megaphone.THEMES = {
 	{
 		nom = "Question au public",
 		aide = "Tu demandes, la place répond.",
-		couleur = "cyan",
+		couleur = "canard",
 		idees = {
 			"Si ton frigo pouvait parler, il dirait quoi ?",
 			"Quel bruit fait votre réveil ? Tous ensemble, à trois !",
@@ -68,7 +68,7 @@ Megaphone.THEMES = {
 	{
 		nom = "Annonce",
 		aide = "Une nouvelle vraie ou folle.",
-		couleur = "violet",
+		couleur = "grenat",
 		idees = {
 			"On a retrouvé une chaussette toute seule. Elle est très triste.",
 			"Les chevaux du carrousel réclament des carottes.",
@@ -85,8 +85,8 @@ Megaphone.THEMES = {
 -- Les trois boutons du public. « son » : un nom de commun/Sons.luau. « unite » : pour compter, « 12 bravos ».
 Megaphone.REACTIONS = {
 	{ nom = "Bravo", son = "applaudir", unite = "bravo", couleur = "jaune" },
-	{ nom = "Haha", son = "rire", unite = "rire", couleur = "cyan" },
-	{ nom = "Confettis", son = "confettis", unite = "confetti", couleur = "rose" },
+	{ nom = "Haha", son = "rire", unite = "rire", couleur = "canard" },
+	{ nom = "Confettis", son = "confettis", unite = "confetti", couleur = "rouge" },
 }
 
 -- Combien de signalements arrêtent le tour.

@@ -37,7 +37,7 @@ local function pres(sim: any, nom: string)
 	O.corps(sim.clientDe[nom], nom).CFrame = manege(sim.serveur).Quai.CFrame + V(0, 4, 0)
 	sim.avancer(0.1)
 end
--- Fait monter le joueur sur ce cheval, comme le ferait la fenêtre.
+-- Fait monter le joueur sur ce cheval, comme le ferait le bouton de Roblox.
 local function monter(sim: any, nom: string, cheval: number)
 	pres(sim, nom)
 	envoyer(sim.clientDe[nom], "CarrouselMonter", cheval)
@@ -46,7 +46,7 @@ local function monter(sim: any, nom: string, cheval: number)
 end
 local function dernier(sim: any, nom: string): string?
 	for i = #sim.messages, 1, -1 do
-		if sim.messages[i].joueur == nom and sim.messages[i].texte ~= "CarrouselChoix" then
+		if sim.messages[i].joueur == nom then
 			return sim.messages[i].texte
 		end
 	end
@@ -183,41 +183,44 @@ end)
 
 -- 3. Choisir son cheval -------------------------------------------------------------------------------------------
 
-essai("fenêtre : douze noms, libre ou pris, toujours à jour ; elle se ferme une fois assis", function()
+essai("au quai : le bouton de Roblox porte le nom du cheval qui passe ; un appui, et on est dessus", function()
 	local sim = O.nouveau()
 	local ana, ben = sim.arriver("Ana"), sim.arriver("Ben")
+	local quai, quaiBen = manege(ana).Quai, manege(ben).Quai
 	pres(sim, "Ana")
-	sim.appuyer("Ana", O.invite(sim, "Carrousel"))
-	sim.avancer(0.2)
-	local _, textes = O.fenetre(ana)
-	assert(textes and not O.fenetre(ben), "la fenêtre s'ouvre pour elle seule")
-	for _, fiche in Regles.CHEVAUX do
-		assert(textes[fiche.nom .. "\nLibre"], fiche.nom)
+	aller(sim, 20)
+	local noms, combien = {}, 0
+	for _ = 1, 40 do
+		sim.avancer(0.2)
+		local nom = quai.Monter.ObjectText
+		combien += if noms[nom] then 0 else 1
+		noms[nom] = true
 	end
-	assert(textes["Un cheval au hasard"], "manège vide : on ne promet pas de voisin")
-	monter(sim, "Ben", 3)
-	_, textes = O.fenetre(ana)
-	assert(textes["Monsieur Flan\nBen"] and textes["Un cheval au hasard à côté de quelqu'un"], "Ben apparaît sans rouvrir la fenêtre")
-
-	sim.toucher("Ana", textes["Monsieur Flan\nBen"])
+	assert(combien >= 4, `en 8 s, seulement {combien} chevaux proposés`)
+	assert(not quai.ACote.Enabled, "manège vide : on ne promet pas de voisin")
+	local voulu = quai.Monter.ObjectText
+	sim.appuyer("Ana", O.invite(sim, "Carrousel"))
 	sim.avancer(0.4)
-	assert(dernier(sim, "Ana") == "Ce cheval vient d'être pris,\nchoisis-en un autre !" and O.fenetre(ana), "pris : elle peut en choisir un autre")
-	sim.toucher("Ana", textes["Comète Perdue\nLibre"])
-	sim.avancer(0.4)
-	assert(O.donner(sim, "Ana", "CarrouselCheval") == 4 and O.siegeDe(ana, "Ana").Parent.Name == "Cheval4", "la bonne place")
-	assert(not O.fenetre(ana), "assise : la fenêtre se ferme")
-	local invite = sim.serveur.double(O.invite(sim, "Carrousel"), ana)
-	assert(not invite.Enabled and sim.serveur.double(invite, ben) ~= nil and O.invite(sim, "Carrousel").Enabled, "l'invite se cache pour elle seule")
-	sim.sauter("Ana")
-	sim.avancer(1)
-	assert(invite.Enabled and O.donner(sim, "Ana", "CarrouselCheval") == nil, "elle revient")
+	local sien = O.donner(sim, "Ana", "CarrouselCheval")
+	assert(sien and Regles.CHEVAUX[sien].nom == voulu and not O.fenetre(ana), "le cheval dont elle a lu le nom, sans fenêtre")
+	assert(not quai.Monter.Enabled and not quai.ACote.Enabled and quaiBen.Monter.Enabled and O.invite(sim, "Carrousel").Enabled, "le bouton se cache pour elle seule")
 
-	local clo = sim.arriver("Clo") -- arrivée tardive : elle voit Ben à sa place
-	pres(sim, "Clo")
-	sim.appuyer("Clo", O.invite(sim, "Carrousel"))
+	-- Ben monte à côté d'Ana, avec le deuxième bouton.
+	pres(sim, "Ben")
 	sim.avancer(0.2)
-	_, textes = O.fenetre(clo)
-	assert(textes["Monsieur Flan\nBen"], "Clo voit Ben")
+	assert(quaiBen.ACote.Enabled and quaiBen.ACote.ActionText == "Monter avec Ana", quaiBen.ACote.ActionText)
+	sim.appuyer("Ben", manege(sim.serveur).Quai.ACote)
+	sim.avancer(0.4)
+	local ecart = math.abs(O.donner(sim, "Ben", "CarrouselCheval") - sien)
+	assert(ecart == 1 or ecart == N - 1, "le cheval d'à côté")
+
+	-- Descendue, puis remontée tout de suite : jamais sur le siège que Roblox lui refuserait.
+	sim.sauter("Ana")
+	sim.avancer(0.6)
+	assert(quai.Monter.Enabled and O.donner(sim, "Ana", "CarrouselCheval") == nil and quai.Monter.ObjectText ~= voulu, "le bouton revient")
+	sim.appuyer("Ana", O.invite(sim, "Carrousel"))
+	sim.avancer(0.4)
+	assert(O.donner(sim, "Ana", "CarrouselCheval"), "elle est remontée")
 	return nil
 end)
 
@@ -231,7 +234,7 @@ essai("deux joueurs sur le même cheval au même instant : un seul l'a", functio
 		envoyer(ben, "CarrouselMonter", 7)
 		sim.avancer(0.6)
 		assert(O.donner(sim, "Ana", "CarrouselCheval") == 7 and O.donner(sim, "Ben", "CarrouselCheval") == nil, "la première demande gagne")
-		assert(not O.siegeDe(sim.serveur, "Ben") and dernier(sim, "Ben") == "Ce cheval vient d'être pris,\nchoisis-en un autre !")
+		assert(not O.siegeDe(sim.serveur, "Ben") and dernier(sim, "Ben") == "Ce cheval vient d'être pris : appuie encore !")
 		sim.avancer(0.4)
 		envoyer(ben, "CarrouselMonter", 8)
 		sim.avancer(0.4)
@@ -240,35 +243,20 @@ essai("deux joueurs sur le même cheval au même instant : un seul l'a", functio
 	return nil
 end)
 
-essai("au hasard : à côté de quelqu'un, sinon n'importe où, et complet s'il n'y a plus de place", function()
+essai("complet : le bouton le dit, et appuyer ne fait rien", function()
 	local sim = O.nouveau()
-	local ana, ben = sim.arriver("Ana"), sim.arriver("Ben")
-	monter(sim, "Ben", 1)
-	pres(sim, "Ana")
-	local vus = {}
-	for _ = 1, 8 do
-		envoyer(ana, "CarrouselMonter", 0)
-		sim.avancer(0.4)
-		local cheval = O.donner(sim, "Ana", "CarrouselCheval")
-		assert(cheval == 2 or cheval == 12, "à côté de Ben, pas au cheval " .. tostring(cheval))
-		vus[cheval] = true
-		sim.sauter("Ana")
-		sim.avancer(3.5) -- le siège qu'on vient de quitter refuse 3 s
-	end
-	assert(vus[2] and vus[12], "vraiment au hasard")
-	for i = 2, N do
+	local ana = sim.arriver("Ana")
+	for i = 1, N do
 		sim.arriver("P" .. i, { fantome = true })
-		if i > 2 and i < 12 then
-			siege(sim.serveur, i):Sit(sim.serveur.parCle["humanoid:P" .. i])
-		end
+		siege(sim.serveur, i):Sit(sim.serveur.parCle["humanoid:P" .. i])
 	end
-	for i, voisin in { 2, 12 } do
-		siege(sim.serveur, voisin):Sit(sim.serveur.parCle["humanoid:P" .. (if i == 1 then 2 else 12)])
-	end
+	pres(sim, "Ana")
 	sim.avancer(1)
-	envoyer(ana, "CarrouselMonter", 0)
+	local quai = manege(ana).Quai
+	assert(quai.Monter.ObjectText:find("Complet") and not quai.ACote.Enabled, quai.Monter.ObjectText)
+	sim.appuyer("Ana", O.invite(sim, "Carrousel"))
 	sim.avancer(0.4)
-	assert(dernier(sim, "Ana") == "C'est complet, reviens dans un instant !", tostring(dernier(sim, "Ana")))
+	assert(not O.siegeDe(sim.serveur, "Ana"))
 	return nil
 end)
 
@@ -279,7 +267,7 @@ essai("messages trafiqués, trop loin ou trop vite : rien ne se passe, rien ne c
 	sim.avancer(0.4)
 	assert(not O.siegeDe(sim.serveur, "Ana") and dernier(sim, "Ana") == "Reviens près du quai pour monter.")
 	pres(sim, "Ana")
-	for _, faux in { 0 / 0, 1 / 0, -1, 13, 2.5, "3", {}, true, V(1, 2, 3), workspace } :: { any } do
+	for _, faux in { 0 / 0, 1 / 0, -1, 0, 13, 2.5, "3", {}, true, V(1, 2, 3), workspace } :: { any } do
 		envoyer(ana, "CarrouselMonter", faux)
 		envoyer(ana, "CarrouselJouer", faux)
 		envoyer(ana, "CarrouselAnneau", faux)

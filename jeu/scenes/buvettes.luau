@@ -16,7 +16,7 @@ local function aller(sim: any, O: any, numero: number)
 	buvette = O.carte(sim.serveur).Decor["Buvette" .. numero]
 end
 local function touche(sim: any, O: any, nom: string, texte: string)
-	sim.toucher(nom, O.bouton(sim.clientDe[nom], texte))
+	O.agir(sim, nom, texte)
 end
 
 -- À quel moment le repère passe au milieu de la zone verte, au deuxième passage : on a le temps de le voir venir.
@@ -38,7 +38,6 @@ local PLANS: { [number]: (any, any) -> () } = {
 		aller(sim, O, CREPES)
 		placer(sim, O, "Ana", -0.4, -5, 0)
 		sim.avancer(6)
-		sim.appuyer("Ana", buvette.Comptoir.Commander)
 		touche(sim, O, "Ana", "Préparer")
 		sim.avancer(0.2)
 		debut = O.donner(sim, "Ana", "BuvetteDebut")
@@ -93,9 +92,7 @@ return {
 			sim.arriver(nom)
 			placer(sim, O, nom, i * 12 - 13.6, -4, math.pi)
 		end
-		sim.avancer(1)
-		sim.appuyer("Ana", buvette.Comptoir.Commander)
-		sim.avancer(0.5)
+		sim.avancer(1.5)
 		return "Ana"
 	end,
 	chaque = function(sim, O, n)

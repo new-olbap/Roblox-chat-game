@@ -79,7 +79,7 @@ essai("réglages « Musique » et « Sons » : coupés même pendant une voix, e
 	local sim = O.nouveau()
 	local ana = sim.arriver("Ana")
 	sim.arriver("Ben", { micro = true })
-	local musique, sons = O.menu(ana)["Musique : oui"], O.menu(ana)["Sons : oui"]
+	local musique, sons = O.menu(ana).Musique, O.menu(ana).Sons
 	ana.tirer(musique, "Activated")
 	sim.avancer(REMONTE)
 	verifier(ana, 0, 1, "musique coupée")
@@ -148,7 +148,7 @@ essai("mégaphone : porte loin, sauf chez ceux qui l'ont coupé ; rendu à la fi
 	local ana, cleo = sim.arriver("Ana"), sim.arriver("Cleo")
 	sim.arriver("Ben", { micro = true })
 	placer(sim, "Ben", 90)
-	cleo.tirer(O.menu(cleo)["Entendre le mégaphone : oui"], "Activated")
+	cleo.tirer(O.menu(cleo)["Mégaphone"], "Activated")
 	-- Plus grande distance, en studs, où l'on entend encore la voix de Ben : 62 sur la courbe habituelle (0 à 80), 400 au mégaphone.
 	local function portees(chezAna: number, chezCleo: number, quoi: string)
 		sim.avancer(0.3)

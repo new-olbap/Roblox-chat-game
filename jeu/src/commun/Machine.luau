@@ -4,8 +4,7 @@
 local Machine = {}
 
 Machine.REGLE = "La pince attrape toujours une boule. Le lot est tiré au hasard."
-Machine.CHOIX = 45 -- s pour choisir son paiement, puis la place est rendue
-Machine.GARDE = 25 -- s pour lire son lot ou recommencer, pareil
+Machine.GARDE = 5 -- s pour lire son lot, puis la place est rendue : le bouton de Roblox revient, et on recommence si on veut
 Machine.ANNONCE = 15 -- s pour refuser que son lot mythique soit annoncé
 
 -- Où va la pince de chaque côté : de près de la vitre à près du milieu, dans sa part de la machine.
@@ -38,7 +37,7 @@ function Machine.pourcent(chance: number): string
 	return tostring(chance):gsub("%.", ",") .. " %"
 end
 
--- Les textes des deux panneaux, par nom d'étiquette. La carte les pose. Le serveur les réécrit en démarrant : elle a gardé ceux du jour où elle a été fabriquée.
+-- Les textes des deux panneaux et des boutons de Roblox, par nom. La carte les pose. Le serveur les réécrit en démarrant : elle a gardé ceux du jour où elle a été fabriquée.
 function Machine.textes(Config: any): { [string]: string }
 	local tir, essai = Config.TIR, Config.ESSAI
 	local t = {
@@ -47,6 +46,8 @@ function Machine.textes(Config: any): { [string]: string }
 		Carrousel = `Carrousel : {Config.CARROUSEL.tickets} si le groupe réussit`,
 		Talents = `Scène de talents : {Config.TALENTS.tickets} par passage`,
 		Essai = `Un essai : {essai.tickets} tickets ou {essai.pieces} pièces. Les chances sont les mêmes.`,
+		Tickets = `Un essai : {essai.tickets} tickets`,
+		Pieces = `Un essai : {essai.pieces} pièces`,
 	}
 	for _, s in Config.SORTES do
 		t["Nom" .. s.cle], t["Rarete" .. s.cle], t["Chance" .. s.cle] = s.nom, s.rarete, Machine.pourcent(s.chance)

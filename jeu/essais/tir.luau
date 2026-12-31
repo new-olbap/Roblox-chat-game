@@ -23,10 +23,14 @@ end
 local function inviteDe(sim: any, n: number): any
 	return ligneDe(sim.serveur, n).Sol:FindFirstChildOfClass("ProximityPrompt")
 end
--- Le joueur va devant la ligne n et appuie sur « Jouer ».
-local function jouer(sim: any, nom: string, n: number)
+-- Le joueur va devant la ligne n. Tant qu'il y est, on attend un peu qu'il vienne jouer aussi.
+local function approcher(sim: any, nom: string, n: number)
 	O.corps(sim.clientDe[nom] or sim.serveur, nom).CFrame = ligneDe(sim.serveur, n).Sol.CFrame + V(0, 3, 0)
 	sim.avancer(0.2)
+end
+-- Pareil, puis il appuie sur « Jouer ».
+local function jouer(sim: any, nom: string, n: number)
+	approcher(sim, nom, n)
 	sim.appuyer(nom, inviteDe(sim, n))
 	sim.avancer(0.1)
 end
@@ -74,7 +78,7 @@ local function verifierRendu(sim: any, client: any, nom: string, n: number)
 	assert(O.donner(sim, nom, "Activite") == nil, "libre")
 	assert(client.camera.CameraType == Enum.CameraType.Custom and client.camera.FieldOfView == 70, "caméra rendue")
 	assert(client.jeu:GetService("GuiService").TouchControlsEnabled and client.jeu:GetService("UserInputService").MouseIconEnabled, "commandes rendues")
-	assert(client.joueur.PlayerGui.Fete.Menu.Visible and not O.bouton(client, "Quitter") and not O.bouton(client, "Commencer"), "écran rangé")
+	assert(client.joueur.PlayerGui.Fete.Menu.Visible and not O.bouton(client, "Quitter"), "écran rangé")
 	assert(inviteDe(sim, n).Enabled and ligneDe(sim.serveur, n).Ecran.Gui.Nom.Text == "Place libre", "place libre")
 	assert(not O.corps(sim.serveur, nom).Anchored, "il peut marcher")
 	assert(not sim.serveur.parCle["humanoid:" .. nom]:FindFirstChildOfClass("IKControl"), "les mains lâchent la carabine")
@@ -142,7 +146,7 @@ essai("cibles : 100 programmes sans doublon, de plus en plus rapides, et des tic
 	return string.format("%.0f, %.0f, %.0f et %.0f tickets", table.unpack(totaux))
 end)
 
-essai("partie entière au doigt : 20 pièces une seule fois, score calculé à la main, record, Rejouer, Quitter", function()
+essai("partie entière au doigt : 20 pièces une seule fois, score calculé à la main, record, rejouer avec le bouton de Roblox, Quitter", function()
 	local sim, ana = nouveau("Ana", "Clo")
 	sim.materiel("Ana", "Touch")
 	local fins, fetes, coups = ecouter(ana, "TirFin"), ecouter(ana, "TirFete"), ecouter(sim.clientDe.Clo, "TirCoup")
@@ -154,7 +158,7 @@ essai("partie entière au doigt : 20 pièces une seule fois, score calculé à l
 	assert((O.corps(sim.serveur, "Ana").Position - l.Sol.Position).Magnitude > 11.9)
 	local avant = O.corps(sim.serveur, "Ana").Position
 	sim.appuyer("Ana", inviteDe(sim, 2))
-	sim.avancer(1)
+	sim.avancer(0.8) -- la caméra glisse jusqu'à sa place
 	assert(O.donner(sim, "Ana", "Pieces") == DEBUT - 20, "20 pièces la partie")
 	local corps = O.corps(sim.serveur, "Ana")
 	local place = l.Centre.Place.WorldCFrame
@@ -163,15 +167,16 @@ essai("partie entière au doigt : 20 pièces une seule fois, score calculé à l
 	assert(ana.camera.CameraType == Enum.CameraType.Scriptable and (ana.camera.CFrame.Position - l.Vue.Position).Magnitude < 0.01, "caméra derrière l'épaule")
 	assert((l.Vue.Position - corps.Position).Magnitude < 10 and l.Vue.CFrame:PointToObjectSpace(corps.Position).Z < 0, "le tireur est devant la caméra")
 	assert(not ana.jeu:GetService("GuiService").TouchControlsEnabled, "ni manche ni saut pendant la partie")
-	assert(O.bouton(ana, "Commencer") and O.bouton(ana, "Quitter"))
+	assert(O.bouton(ana, "Quitter"))
 
+	-- Un seul appui : personne d'autre au stand, donc 3, 2, 1 tout de suite.
 	local d = depart(sim, 2)
 	for i, texte in { "3", "2", "1", "Tire !" } do
-		jusqua(sim, d - 4 + i + 0.2)
+		jusqua(sim, d + ({ -2.1, -1.5, -0.5, 0.3 })[i])
 		local objet = O.menu(ana)[texte]
 		assert(objet and O.visible(objet), "compte à rebours : " .. texte)
 	end
-	assert(O.visible(O.menu(ana)["TIR"]), "gros bouton de tir")
+	assert(O.bouton(ana, "Tir"), "gros bouton de tir")
 
 	local tirer, levers = tireur(sim, "Ana", 0.5)
 	local score, serie, series, juges, bandeau = 0, 0, {}, 0, nil
@@ -200,18 +205,24 @@ essai("partie entière au doigt : 20 pièces une seule fois, score calculé à l
 	local gagnes = O.donner(sim, "Ana", "Tickets")
 	assert(gagnes == tickets(score) and gagnes >= 14, "tickets : " .. gagnes)
 	assert(#fetes == 1 and fetes[1][1] == "Ligne2" and #O.emissions(sim, ana) == 4, "confettis et cloche")
-	assert(not O.fenetre(ana), "la fenêtre attend un instant")
 	sim.avancer(1)
-	local _, textes = O.fenetre(ana)
-	assert(textes and textes["+" .. gagnes] and textes[tostring(score)] and textes["Rejouer (20 pièces)"] and textes["Quitter"], "fenêtre de fin")
+	for _, texte in { `+{gagnes} tickets`, `{score} points · record : {score}\nNouveau record !` } do
+		local objet = O.menu(ana)[texte]
+		assert(objet and O.visible(objet), "le résultat, sans fenêtre : " .. texte)
+	end
+	assert(not O.fenetre(ana))
+	jusqua(sim, d + Tir.DUREE + 0.7 + Tir.GARDE + 0.5)
+	verifierRendu(sim, ana, "Ana", 2) -- sans rien toucher
+	assert((O.corps(sim.serveur, "Ana").Position - avant).Magnitude < 0.01, "il retrouve sa position")
+	assert(ligneDe(ana, 2).Sol.Jouer.ActionText == "Rejouer (20 pièces)", "le bouton de Roblox propose de rejouer")
 
 	-- Rejouer en double appui : une seule partie payée.
 	local pieces = O.donner(sim, "Ana", "Pieces") -- une minute a pu passer
 	assert(pieces >= 20)
-	envoyer(ana, "TirRejouer")
-	envoyer(ana, "TirRejouer")
+	sim.appuyer("Ana", inviteDe(sim, 2))
+	sim.serveur.tirer(inviteDe(sim, 2), "Triggered", sim.serveur.parCle["joueur:Ana"])
 	sim.avancer(0.2)
-	assert(O.donner(sim, "Ana", "Pieces") == pieces - 20 and depart(sim, 2) > sim.heure and not O.fenetre(ana), "rejouer ne paie qu'une fois")
+	assert(O.donner(sim, "Ana", "Pieces") == pieces - 20 and depart(sim, 2) > sim.heure, "rejouer ne paie qu'une fois")
 	sim.toucher("Ana", O.bouton(ana, "Quitter"))
 	verifierRendu(sim, ana, "Ana", 2)
 	assert(O.donner(sim, "Ana", "Pieces") == pieces, "partie pas commencée : pièces rendues")
@@ -283,11 +294,9 @@ essai("piège et tir dans le vide : la série casse, jamais sous zéro ; un scor
 	jouer(sim, "Zoé", 1)
 	d = depart(sim, 1)
 	jusqua(sim, d + Tir.DUREE + 2)
-	local _, textes = O.fenetre(zoe)
-	assert(textes and textes["0"] and textes["+5"] and #fins == 1 and #fetes == 0 and O.donner(sim, "Zoé", "Tickets") == 5, "0 point : les 5 tickets du minimum, pas de fête")
-	for texte in textes do
-		assert(not texte:find("Bien joué") and not texte:find("record !") and not texte:find("gagne"), texte)
-	end
+	local vus = O.menu(zoe)
+	assert(vus["+5 tickets"] and vus["0 point · record : 0\nPlus tu tires vite, plus ça rapporte."], "aucun compliment")
+	assert(#fins == 1 and #fetes == 0 and O.donner(sim, "Zoé", "Tickets") == 5, "0 point : les 5 tickets du minimum, pas de fête")
 	jusqua(sim, d + Tir.DUREE + 0.7 + Tir.GARDE + 0.5)
 	verifierRendu(sim, zoe, "Zoé", 1) -- sans réponse, la place se libère
 	return nil
@@ -297,16 +306,17 @@ essai("duel : départ ensemble, mêmes cibles, scores vus par tous, un gagnant ;
 	local sim, ana, ben, clo = nouveau("Ana", "Ben", "Clo", "Dan", "Eli")
 	local levesAna, levesBen = ecouter(ana, "TirLever"), ecouter(ben, "TirLever")
 	local finsAna, finsBen, fetes = ecouter(ana, "TirFin"), ecouter(ben, "TirFin"), ecouter(clo, "TirFete")
+	for n, nom in { "Ana", "Ben", "Clo", "Dan" } do
+		approcher(sim, nom, n)
+	end
 	jouer(sim, "Ana", 1)
 	sim.avancer(3)
-	local avant = depart(sim, 1)
-	jouer(sim, "Ben", 2)
-	assert(depart(sim, 1) == avant and depart(sim, 2) == avant, "même départ")
-	assert(O.menu(ana)["Clique sur les cibles, évite le piège !\nDuel contre Ben !"], "Ana sait contre qui elle joue")
-	sim.toucher("Ben", O.bouton(ben, "Commencer"))
-	sim.avancer(0.1)
 	local d = depart(sim, 1)
-	assert(d < avant and d == depart(sim, 2) and d - sim.heure > 2.7, "« Commencer » avance le départ des deux")
+	assert(d - sim.heure > 4, "d'autres joueurs au stand : on leur laisse le temps de venir")
+	jouer(sim, "Ben", 2)
+	assert(depart(sim, 1) == d and depart(sim, 2) == d, "même départ")
+	assert(O.menu(ana)["Clique sur les cibles, évite le piège !\nDuel contre Ben !"], "Ana sait contre qui elle joue")
+	jusqua(sim, d - 2)
 	jouer(sim, "Clo", 3)
 	assert(depart(sim, 3) > d + 4, "pendant le compte à rebours, on entre dans la manche suivante")
 
@@ -378,6 +388,7 @@ essai("partir quand on veut : bouton, mort, réapparition, déconnexion, avant e
 	pieces(vraies, "rendu après une réapparition")
 
 	-- Pendant : elle meurt. Ses points déjà faits deviennent des tickets, ses pièces ne reviennent pas.
+	approcher(sim, "Ben", 2)
 	jouer(sim, "Ana", 3)
 	jouer(sim, "Ben", 2)
 	local d = depart(sim, 3)
@@ -416,7 +427,7 @@ essai("partir quand on veut : bouton, mort, réapparition, déconnexion, avant e
 end)
 
 essai("le serveur s'arrête pendant l'attente ou en pleine partie : rien n'est perdu", function()
-	for _, seconde in { -4, 20 } do
+	for _, seconde in { -2, 20 } do
 		local sim = nouveau("Ana")
 		sim.magasinLatence = 0.3
 		jouer(sim, "Ana", 1)
@@ -466,9 +477,6 @@ essai("messages truqués ou trop rapides : refusés", function()
 	local leves = ecouter(ana, "TirLever")
 	jouer(sim, "Ana", 1)
 	envoyer(ana, "TirTirer", 1, sim.heure, 0, 7) -- pas encore commencé
-	envoyer(ana, "TirRejouer")
-	sim.avancer(0.1)
-	assert(O.donner(sim, "Ana", "Pieces") == DEBUT - 20, "« Rejouer » ne sert qu'à la fin")
 	local l = ligneDe(sim.serveur, 1)
 	jusqua(sim, depart(sim, 1) + 0.1)
 	-- Attend une cible qui rapporte, et rend de quoi tirer dessus.
@@ -506,8 +514,6 @@ essai("messages truqués ou trop rapides : refusés", function()
 		envoyer(ana, "TirTirer", table.unpack(faux, 1, 4))
 	end
 	envoyer(ben, "TirTirer", c[2], sim.heure, 0, 7) -- Ben ne joue pas
-	envoyer(ben, "TirRejouer")
-	envoyer(ben, "TirCommencer")
 	assert(l:GetAttribute("Score") == 0 and l:GetAttribute("Serie") == 0, "aucun point volé")
 	envoyer(ana, "TirTirer", c[2], sim.heure, 1e9, -1e9)
 	local score = l:GetAttribute("Score")
@@ -522,11 +528,14 @@ essai("messages truqués ou trop rapides : refusés", function()
 	return nil
 end)
 
-essai("doigt, souris, manette : viser, tirer, commencer et quitter", function()
+essai("doigt, souris, manette : viser, tirer et quitter", function()
 	local sim, ana = nouveau("Ana")
 	local coups = ecouter(ana, "TirCoup")
 	local fete = ana.joueur.PlayerGui.Fete
-	local gachette = O.menu(ana)["TIR"].Parent
+	local gachette = nil
+	for _, objet in fete:GetChildren() do
+		gachette = if objet:IsA("TextButton") and objet.Text == "Tir" then objet else gachette
+	end
 	local reticule = nil
 	for _, objet in fete:GetChildren() do
 		reticule = if objet:IsA("Frame") and objet.ZIndex == 4 then objet else reticule
@@ -543,8 +552,6 @@ essai("doigt, souris, manette : viser, tirer, commencer et quitter", function()
 	sim.materiel("Ana", "Touch")
 	jouer(sim, "Ana", 1)
 	assert(gachette.AbsoluteSize.X >= 96, "gros bouton")
-	sim.toucher("Ana", O.bouton(ana, "Commencer"))
-	sim.avancer(0.1)
 	jusqua(sim, depart(sim, 1) + 0.1)
 	sim.entree("Ana", { UserInputType = Entree.Touch, Position = V2(300, 60) })
 	tirs(1, "doigt dans le vide")
@@ -578,10 +585,6 @@ essai("doigt, souris, manette : viser, tirer, commencer et quitter", function()
 	-- Manette
 	sim.materiel("Ana", "Gamepad")
 	jouer(sim, "Ana", 1)
-	local avant = depart(sim, 1)
-	sim.entree("Ana", { KeyCode = Touche.DPadUp })
-	sim.avancer(0.1)
-	assert(depart(sim, 1) < avant, "la croix appuie sur « Commencer »")
 	jusqua(sim, depart(sim, 1) + 0.1)
 	local depuis = lieu()
 	sim.entree("Ana", { KeyCode = Touche.Thumbstick2, Position = V(1, 1, 0) })
@@ -594,10 +597,8 @@ essai("doigt, souris, manette : viser, tirer, commencer et quitter", function()
 	sim.entree("Ana", { KeyCode = Touche.ButtonA, prisParInterface = true })
 	tirs(6, "A, que le saut de Roblox prend aussi")
 	jusqua(sim, depart(sim, 1) + Tir.DUREE + 2)
-	assert(O.fenetre(ana) and ana.jeu:GetService("GuiService").SelectedObject.Text == "Rejouer (20 pièces)", "la manette choisit « Rejouer »")
 	sim.entree("Ana", { KeyCode = Touche.ButtonB })
-	verifierRendu(sim, ana, "Ana", 1)
-	assert(not O.fenetre(ana), "B quitte aussi depuis la fenêtre de fin")
+	verifierRendu(sim, ana, "Ana", 1) -- B quitte sans attendre, pendant qu'on lit son score
 	return nil
 end)
 

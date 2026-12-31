@@ -27,25 +27,18 @@ end
 local function coteDe(sim: any, i: number): any
 	return O.carte(sim.serveur).Machine.Cotes["Cote" .. i]
 end
-local function inviteDe(sim: any, i: number): any
-	return coteDe(sim, i).Sol:FindFirstChildOfClass("ProximityPrompt")
-end
-local function venir(sim: any, nom: string, i: number)
-	O.corps(sim.clientDe[nom], nom).CFrame = coteDe(sim, i).Sol.CFrame + rbx.Vector3.new(0, 4, 0)
-	sim.avancer(0.3)
-	sim.appuyer(nom, inviteDe(sim, i))
-	sim.avancer(0.8)
+local function inviteDe(sim: any, i: number, avec: string?): any
+	return coteDe(sim, i).Sol[avec or "Tickets"]
 end
 local function phase(sim: any, i: number): string?
 	return coteDe(sim, i):GetAttribute("Phase")
 end
-local function payer(sim: any, nom: string, i: number, avec: string)
-	local client = sim.clientDe[nom]
-	local _, textes = O.fenetre(client)
-	sim.toucher(nom, textes[avec].Parent)
-	sim.avancer(0.1)
-	sim.toucher(nom, O.bouton(client, "Confirmer : " .. avec))
-	sim.avancer(0.2)
+-- Il s'approche d'un côté et tient le bouton de Roblox : payé, installé, la pince est à lui.
+local function jouer(sim: any, nom: string, i: number, avec: string?)
+	O.corps(sim.clientDe[nom], nom).CFrame = coteDe(sim, i).Sol.CFrame + rbx.Vector3.new(0, 4, 0)
+	sim.avancer(0.3)
+	sim.appuyer(nom, inviteDe(sim, i, avec))
+	sim.avancer(0.3)
 	assert(phase(sim, i) == "vise", "l'essai commence")
 end
 local function possede(sim: any, nom: string, lot: string): boolean
@@ -62,23 +55,29 @@ local function sorties(client: any): number -- combien de « Quitter » se voien
 	return n
 end
 
-essai("un essai du début à la fin, au clavier : choisir, confirmer, viser, attraper, ouvrir, recommencer, quitter", function()
+essai("un essai du début à la fin, au clavier : lire les chances, payer, viser, attraper, ouvrir ; puis le bouton de Roblox revient", function()
 	local sim, ana, ben = partie("Aura/Lune", "Ana", "Ben")
-	local depart = O.corps(sim.serveur, "Ana").Position
 	O.corps(ana, "Ana").CFrame = coteDe(sim, 1).Sol.CFrame + rbx.Vector3.new(0, 4, 0)
 	sim.avancer(0.3)
-	depart = O.corps(sim.serveur, "Ana").Position
-	venir(sim, "Ana", 1)
-	assert(O.donner(sim, "Ana", "Activite") == "Machine" and phase(sim, 1) == "choix" and not inviteDe(sim, 1).Enabled)
-	local _, textes = O.fenetre(ana)
-	for _, attendu in { "200 tickets", "600 pièces", "Meilleur prix", "1000 / 200 tickets", "1000 / 600 pièces", "Titre · Commun", "50 %", "Traînée · Peu commun", "17,99 %", "??? · Mythique", "0,01 %" } do
-		assert(textes[attendu], "à l'écran avant de payer : " .. attendu)
+	local depart = O.corps(sim.serveur, "Ana").Position
+	-- Deux boutons de Roblox, à tenir appuyés. Tant qu'ils se voient, les chances se lisent en haut de l'écran.
+	local tickets200, pieces600 = inviteDe(sim, 1), inviteDe(sim, 1, "Pieces")
+	assert(tickets200.ActionText == "Un essai : 200 tickets" and tickets200.ObjectText == "Meilleur prix" and pieces600.ActionText == "Un essai : 600 pièces")
+	assert(tickets200.HoldDuration > 0.4 and pieces600.HoldDuration > 0.4 and tickets200.KeyboardKeyCode ~= pieces600.KeyboardKeyCode and tickets200.GamepadKeyCode ~= pieces600.GamepadKeyCode)
+	local chances = "Titre 50 % · Traînée 30 % · Aura 17,99 % Fly 2 % · ??? 0,01 % " .. Regles.REGLE
+	assert(not O.visible(O.menu(ana)[chances]))
+	for _, invite in { tickets200, pieces600 } do
+		ana.tirer(sim.serveur.double(invite, ana), "PromptShown")
 	end
-	assert(not textes["VIP · Légendaire"], "le VIP n'est pas dans la machine")
-	assert(not O.bouton(ana, "Confirmer"), "rien n'est choisi d'avance")
-	assert(sorties(ana) == 1, "la fenêtre a son « Quitter » : celui du coin se cache")
-	payer(sim, "Ana", 1, "200 tickets")
-	assert(tickets(sim, "Ana") == 800 and not O.fenetre(ana) and O.menu(ana)["Passer"] and sorties(ana) == 1)
+	sim.avancer(0.1)
+	assert(O.visible(O.menu(ana)[chances]) and not O.visible(O.menu(ben)[chances]), "les chances, avant de payer")
+	jouer(sim, "Ana", 1)
+	for _, invite in { tickets200, pieces600 } do
+		ana.tirer(sim.serveur.double(invite, ana), "PromptHidden")
+	end
+	sim.avancer(0.1)
+	assert(O.donner(sim, "Ana", "Activite") == "Machine" and not tickets200.Enabled and not pieces600.Enabled and not O.visible(O.menu(ana)[chances]))
+	assert(tickets(sim, "Ana") == 800 and not O.fenetre(ana) and O.menu(ana)["Passer"] and sorties(ana) == 1, "payé, et pas de fenêtre")
 
 	-- La pince suit les touches, reste dans sa part, et les autres la voient bouger. Personne ne connaît encore le lot.
 	sim.entree("Ana", { KeyCode = Touche.D, etat = "Begin" })
@@ -114,12 +113,12 @@ essai("un essai du début à la fin, au clavier : choisir, confirmer, viser, att
 	assert(sim.serveur.double(cote.Boule.Coque, ben):GetChildren()[1].Color:ToHex():lower() == "5ab8ff", "bleue")
 	assert(not O.bouton(ana, "Ne pas annoncer"), "seulement pour la mythique")
 
-	-- Recommencer revient au choix : rien n'est repayé tout seul. Le même lot rend 100 tickets, même payé en pièces.
+	-- Elle lit son lot, puis elle est libre et les boutons reviennent. Le même lot rend 100 tickets, même payé en pièces.
+	assert(sorties(ana) == 1 and not O.bouton(ana, "Passer"), "plus rien à passer")
+	sim.avancer(Regles.GARDE)
+	assert(O.donner(sim, "Ana", "Activite") == nil and tickets200.Enabled and pieces600.Enabled and tickets(sim, "Ana") == 800, "rien n'est repayé tout seul")
 	sim.avancer(0.5)
-	sim.toucher("Ana", O.bouton(ana, "Encore un essai"))
-	sim.avancer(0.3)
-	assert(phase(sim, 1) == "choix" and tickets(sim, "Ana") == 800 and not O.bouton(ana, "Confirmer"))
-	payer(sim, "Ana", 1, "600 pièces")
+	jouer(sim, "Ana", 1, "Pieces")
 	sim.avancer(0.5)
 	sim.toucher("Ana", O.bouton(ana, "Passer"))
 	sim.avancer(0.3)
@@ -134,19 +133,29 @@ essai("un essai du début à la fin, au clavier : choisir, confirmer, viser, att
 	return nil
 end)
 
-essai("un double appui ne saute ni le jeu ni le lot, et ne fait pas partir : chaque bouton apparaît sous le doigt qui vient de toucher l'autre", function()
+essai("un double appui ne saute pas le jeu : « Passer » apparaît sous le doigt qui vient de payer", function()
 	local sim, ana = partie("Aura/Lune", "Ana")
-	venir(sim, "Ana", 1)
-	payer(sim, "Ana", 1, "200 tickets") -- il y a 0,2 seconde
-	for _, etape in { { "Passer", "vise", "lot" }, { "Encore un essai", "lot", "choix" }, { "Quitter", "choix" } } do
-		sim.toucher("Ana", O.bouton(ana, etape[1]))
-		sim.avancer(0.2)
-		assert(phase(sim, 1) == etape[2], `« {etape[1]} » trop tôt : {phase(sim, 1)}`)
-		sim.avancer(0.5)
-		sim.toucher("Ana", O.bouton(ana, etape[1]))
-		sim.avancer(0.2)
-		assert(phase(sim, 1) == etape[3], `« {etape[1]} » : {phase(sim, 1)}`)
-	end
+	jouer(sim, "Ana", 1) -- il y a 0,3 seconde
+	sim.toucher("Ana", O.bouton(ana, "Passer"))
+	sim.avancer(0.2)
+	assert(phase(sim, 1) == "vise", "trop tôt")
+	sim.avancer(0.5)
+	sim.toucher("Ana", O.bouton(ana, "Passer"))
+	sim.avancer(0.2)
+	assert(phase(sim, 1) == "lot")
+	return nil
+end)
+
+essai("pas assez : le bouton dit ce qui manque, à lui seulement ; rien n'est pris et on ne bouge pas", function()
+	local sim, ana, ben = partie("Aura/Lune", "Ana", "Ben")
+	sim.serveur.require(sim.serveur.jeu:GetService("ServerScriptService").Serveur.Noyau).donnees[sim.serveur.parCle["joueur:Ana"]].tickets = 199
+	sim.serveur.parCle["joueur:Ana"]:SetAttribute("Tickets", 199)
+	sim.avancer(0.2)
+	local invite = inviteDe(sim, 1)
+	assert(sim.serveur.double(invite, ana).ActionText == "Il te manque 1 ticket" and sim.serveur.double(invite, ben).ActionText == "Un essai : 200 tickets")
+	sim.appuyer("Ana", invite)
+	sim.avancer(0.3)
+	assert(O.donner(sim, "Ana", "Activite") == nil and phase(sim, 1) == nil and invite.Enabled and O.dernierMessage(sim, "Ana") == "Il te manque 1 ticket.")
 	return nil
 end)
 
@@ -164,10 +173,9 @@ essai("la phrase du lot se lit, que le message arrive avant ou après la boule o
 			dire(joueur, nom, ...)
 		end
 	end
-	venir(sim, "Ana", 1)
 	for i, phrase in { "Gagné : Aura « Lune bleue » !", "Aura « Lune bleue » : tu l'as déjà. +100 tickets", "Aura « Lune bleue » : tu l'as déjà. +100 tickets" } do
 		retard = if i == 1 then 0 else 0.3
-		payer(sim, "Ana", 1, "200 tickets")
+		jouer(sim, "Ana", 1)
 		sim.avancer(0.5)
 		sim.toucher("Ana", O.bouton(ana, "Passer"))
 		sim.avancer(0.2)
@@ -178,8 +186,7 @@ essai("la phrase du lot se lit, que le message arrive avant ou après la boule o
 		end
 		sim.avancer(1)
 		assert(O.visible(O.menu(ana)[phrase]), phrase)
-		sim.toucher("Ana", O.bouton(ana, "Encore un essai"))
-		sim.avancer(0.3)
+		sim.avancer(Regles.GARDE)
 	end
 	return nil
 end)
@@ -188,23 +195,11 @@ essai("au doigt et à la manette ; sans appuyer, la pince descend toute seule au
 	local sim, ana, ben = partie("Titre/Voix", "Ana", "Ben")
 	sim.materiel("Ana", "Touch")
 	sim.materiel("Ben", "Gamepad")
-	venir(sim, "Ana", 2)
-	venir(sim, "Ben", 3)
-	payer(sim, "Ana", 2, "200 tickets")
-	payer(sim, "Ben", 3, "200 tickets")
-	-- Le manche rond : on le trouve à sa forme, en bas à gauche.
-	local socle, rouge
-	for _, objet in ana.joueur.PlayerGui.Fete:GetChildren() do
-		if objet:IsA("TextButton") and O.visible(objet) and objet.Text == "" then
-			socle = if objet.AnchorPoint.X == 0 then objet else socle
-			rouge = if objet.AnchorPoint.X == 1 then objet else rouge
-		end
-	end
-	assert(not rouge:FindFirstChild("Touche"), "au doigt, pas de touche dessinée")
-	local toucheA = nil
-	for _, objet in ben.joueur.PlayerGui.Fete:GetChildren() do
-		toucheA = toucheA or (objet:IsA("TextButton") and O.visible(objet) and objet.AnchorPoint == rouge.AnchorPoint and objet:FindFirstChild("Touche"))
-	end
+	jouer(sim, "Ana", 2)
+	jouer(sim, "Ben", 3)
+	local socle, prise = ana.joueur.PlayerGui.Fete.Manche, ana.joueur.PlayerGui.Fete.Prise
+	assert(O.visible(socle) and O.visible(prise) and not prise:FindFirstChild("Touche"), "au doigt, pas de touche dessinée")
+	local toucheA = ben.joueur.PlayerGui.Fete.Prise:FindFirstChild("Touche")
 	assert(toucheA and toucheA.Visible, "à la manette, le gros bouton montre A")
 	local milieu = socle.AbsolutePosition + socle.AbsoluteSize / 2
 	-- Un doigt posé sur le manche, qui tire à gauche.
@@ -218,45 +213,29 @@ essai("au doigt et à la manette ; sans appuyer, la pince descend toute seule au
 	assert(coteDe(sim, 2):GetAttribute("Pince").X > 1, "la pince va à gauche du joueur, même si le doigt sort du manche")
 	assert(socle:FindFirstChildOfClass("Frame").Position.X.Offset == 0, "le pommeau revient au milieu")
 	sim.entree("Ben", { KeyCode = Touche.ButtonA })
-	sim.toucher("Ana", rouge)
+	sim.toucher("Ana", prise)
 	sim.avancer(0.2)
 	assert(phase(sim, 2) == "film" and phase(sim, 3) == "film", "le gros bouton et A")
 	sim.avancer(FILM.ouvre + 0.2)
 	assert(phase(sim, 2) == "lot" and possede(sim, "Ana", "Titre/Voix") and possede(sim, "Ben", "Titre/Voix"))
 
-	sim.avancer(0.5)
-	sim.toucher("Ana", O.bouton(ana, "Encore un essai"))
-	sim.avancer(0.2)
-	payer(sim, "Ana", 2, "200 tickets")
-	sim.avancer(DUREE + 0.7)
+	-- Ils ne font plus rien : leurs places se libèrent.
+	sim.avancer(Regles.GARDE + 0.5)
+	assert(phase(sim, 3) == nil and O.donner(sim, "Ben", "Activite") == nil and inviteDe(sim, 3).Enabled)
+	jouer(sim, "Ana", 2)
+	sim.avancer(DUREE + 0.4)
 	assert(phase(sim, 2) == "film", "le temps est fini : elle descend")
 	sim.avancer(FILM.ouvre)
 	assert(phase(sim, 2) == "lot")
-	-- Ben ne fait plus rien : sa place se libère.
-	sim.avancer(Regles.GARDE - DUREE)
-	assert(phase(sim, 3) == nil and O.donner(sim, "Ben", "Activite") == nil and inviteDe(sim, 3).Enabled)
 	return `manche au point {math.round(milieu.X)}, {math.round(milieu.Y)}`
 end)
 
-essai("partir à n'importe quel moment : le lot est donné, une seule fois ; avant de payer, rien n'est pris", function()
-	for _, comment in { "Quitter", "Fermer" } do
-		local sim, ana = partie("Trainee/Bulles", "Ana")
-		venir(sim, "Ana", 4)
-		if comment == "Quitter" then
-			sim.toucher("Ana", O.bouton(ana, "Quitter"))
-		else
-			O.envoyer(sim, "Ana", "Quitter")
-		end
-		sim.avancer(1)
-		assert(not O.fenetre(ana) and ana.joueur.PlayerGui.Fete.Menu.Visible, comment .. " : la fenêtre se ferme, le menu revient")
-		assert(tickets(sim, "Ana") == 1000 and not possede(sim, "Ana", "Trainee/Bulles") and inviteDe(sim, 4).Enabled)
-	end
+essai("partir à n'importe quel moment : le lot est donné, une seule fois", function()
 	for _, quand in { "vise", "film" } do
 		for _, comment in { "quitter", "mourir", "partir" } do
 			local cas = `{comment} pendant « {quand} »`
 			local sim, ana = partie("Trainee/Bulles", "Ana", "Ben")
-			venir(sim, "Ana", 4)
-			payer(sim, "Ana", 4, "200 tickets")
+			jouer(sim, "Ana", 4)
 			if quand == "film" then
 				sim.entree("Ana", { KeyCode = Touche.Space })
 				sim.avancer(1)
@@ -288,8 +267,7 @@ end)
 essai("quatre joueurs en même temps ; deux pinces ne se touchent jamais ; le cinquième attend", function()
 	local sim = partie("Titre/Voix", "Ana", "Ben", "Clo", "Dan", "Eli")
 	for i, nom in { "Ana", "Ben", "Clo", "Dan" } do
-		venir(sim, nom, i)
-		payer(sim, nom, i, "200 tickets")
+		jouer(sim, nom, i)
 	end
 	sim.serveur.tirer(inviteDe(sim, 1), "Triggered", sim.serveur.parCle["joueur:Eli"])
 	sim.avancer(0.2)
@@ -323,8 +301,7 @@ end)
 essai("la mythique, parti avant l'ouverture : il n'a pas vu le bouton pour refuser, donc rien n'est annoncé", function()
 	for _, comment in { "quitter", "mourir", "revenir aussitôt" } do
 		local sim, ana = partie("Secret", "Ana", "Ben")
-		venir(sim, "Ana", 1)
-		payer(sim, "Ana", 1, "200 tickets")
+		jouer(sim, "Ana", 1)
 		if comment == "mourir" then
 			sim.serveur.parCle["humanoid:Ana"].Health = 0
 		else
@@ -334,14 +311,15 @@ essai("la mythique, parti avant l'ouverture : il n'a pas vu le bouton pour refus
 			sim.appuyer("Ana", inviteDe(sim, 1))
 			assert(O.donner(sim, "Ana", "Activite") == "Machine")
 		end
-		sim.avancer(Regles.ANNONCE + 2)
+		sim.avancer(1)
 		assert(possede(sim, "Ana", "Secret") and O.dernierMessage(sim, "Ana") == `Gagné : {Config.SECRET.nom} !`, `{comment} : {O.dernierMessage(sim, "Ana")}`)
+		sim.avancer(Regles.ANNONCE + 2) -- revenue aussitôt, elle a payé un autre essai : un double, qui ne s'annonce pas
 		assert(O.dernierMessage(sim, "Ben") == "", `{comment} : {O.dernierMessage(sim, "Ben")}`)
 	end
 	return nil
 end)
 
-essai("changer Config change les deux panneaux : la carte, elle, a gardé les textes du jour où elle a été fabriquée", function()
+essai("changer Config change les deux panneaux et les boutons : la carte, elle, a gardé les textes du jour où elle a été fabriquée", function()
 	local sim = creerSim(O.fichier)
 	sim.attendus = {}
 	local config = sim.serveur.jeu:GetService("ReplicatedStorage").Commun.Config
@@ -383,29 +361,25 @@ essai("changer Config change les deux panneaux : la carte, elle, a gardé les te
 	do
 		assert(vus[texte] == fois, `« {texte} » : {vus[texte]} fois`)
 	end
+	assert(inviteDe(sim, 3).ActionText == "Un essai : 150 tickets" and inviteDe(sim, 3, "Pieces").ActionText == "Un essai : 500 pièces")
 	assert(not vus.VIP and not vus["0 %"], "le VIP n'est pas dans la machine")
 	return nil
 end)
 
 essai("un tricheur n'obtient rien de plus", function()
 	local sim = partie("Titre/Voix", "Ana", "Ben")
-	for _, message in { { "MachinePayer", "tickets" }, { "MachineAttraper", 0, 0 }, { "MachinePasser" }, { "MachineEncore" }, { "MachinePince", 1, 1 } } do
+	for _, message in { { "MachineAttraper", 0, 0 }, { "MachinePasser" }, { "MachinePince", 1, 1 } } do
 		O.envoyer(sim, "Ben", table.unpack(message)) -- il n'est pas à la machine
 	end
 	sim.avancer(0.5)
 	assert(tickets(sim, "Ben") == 1000 and not possede(sim, "Ben", "Titre/Voix"))
-	venir(sim, "Ana", 1)
-	O.envoyer(sim, "Ana", "MachinePasser")
-	O.envoyer(sim, "Ana", "MachineAttraper", 0, 0)
-	O.envoyer(sim, "Ana", "MachinePayer", "robux")
-	O.envoyer(sim, "Ana", "MachinePayer", nil)
+	jouer(sim, "Ana", 1)
+	for _, avec in { "Tickets", "Pieces" } do -- le bouton est éteint, mais un tricheur peut le déclencher quand même
+		sim.serveur.tirer(inviteDe(sim, 1, avec), "Triggered", sim.serveur.parCle["joueur:Ana"])
+		sim.serveur.tirer(inviteDe(sim, 2, avec), "Triggered", sim.serveur.parCle["joueur:Ana"])
+	end
 	sim.avancer(0.3)
-	assert(phase(sim, 1) == "choix" and tickets(sim, "Ana") == 1000, "pas d'ouverture sans payer")
-	O.envoyer(sim, "Ana", "MachinePayer", "tickets")
-	O.envoyer(sim, "Ana", "MachinePayer", "tickets")
-	O.envoyer(sim, "Ana", "MachinePayer", "pieces")
-	sim.avancer(0.3)
-	assert(tickets(sim, "Ana") == 800 and O.donner(sim, "Ana", "Pieces") >= 1000, "payé une seule fois")
+	assert(tickets(sim, "Ana") == 800 and O.donner(sim, "Ana", "Pieces") >= 1000 and phase(sim, 2) == nil, "payé une seule fois")
 	local avant = coteDe(sim, 1):GetAttribute("Pince")
 	for _, faux in { { 0 / 0, 0 }, { "a", {} }, {} } :: { { any } } do
 		sim.avancer(0.2)
@@ -428,8 +402,7 @@ end)
 essai("la mythique : partir ne prive pas de la question, et rien n'est annoncé sans qu'elle soit posée", function()
 	for _, quand in { "vise", "lot" } do
 		local sim, ana = partie("Secret", "Ana", "Ben")
-		venir(sim, "Ana", 1)
-		payer(sim, "Ana", 1, "200 tickets")
+		jouer(sim, "Ana", 1)
 		sim.avancer(0.5)
 		if quand == "lot" then
 			sim.toucher("Ana", O.bouton(ana, "Passer"))
@@ -452,8 +425,7 @@ end)
 essai("la mythique : noire et étoilée, annoncée à tous sans dire ce que c'est, sauf si le gagnant refuse", function()
 	for _, reponse in { "", "D'accord", "Ne pas annoncer" } do
 		local sim, ana = partie("Secret", "Ana", "Ben")
-		venir(sim, "Ana", 1)
-		payer(sim, "Ana", 1, "200 tickets")
+		jouer(sim, "Ana", 1)
 		sim.avancer(0.5)
 		sim.toucher("Ana", O.bouton(ana, "Passer"))
 		sim.avancer(0.7)
@@ -463,14 +435,14 @@ essai("la mythique : noire et étoilée, annoncée à tous sans dire ce que c'es
 		assert(#vus > 0 and vus[1].Transparency == 0, "étoilée")
 		assert(O.dernierMessage(sim, "Ben") == "", O.dernierMessage(sim, "Ben"))
 		assert(O.visible(O.menu(ana)[`Gagné : {Config.SECRET.nom} !`]), "elle, elle sait ce qu'elle a gagné")
-		assert(O.bouton(ana, "Ne pas annoncer") and not O.bouton(ana, "Encore un essai"), "la question d'abord : la fenêtre du choix la cacherait")
+		assert(O.bouton(ana, "Ne pas annoncer"), "elle peut refuser")
 		if reponse ~= "" then
 			sim.toucher("Ana", O.bouton(ana, reponse))
 			sim.avancer(0.1)
-			assert(not O.bouton(ana, "Ne pas annoncer") and O.bouton(ana, "Encore un essai"), "répondu : elle peut rejouer")
+			assert(not O.bouton(ana, "Ne pas annoncer"), "répondu")
 		end
 		sim.avancer(Regles.ANNONCE - 1.4)
-		assert(O.dernierMessage(sim, "Ben") == "" and not O.bouton(ana, "Ne pas annoncer") and O.bouton(ana, "Encore un essai"), "la question s'en va juste avant l'annonce")
+		assert(O.dernierMessage(sim, "Ben") == "" and not O.bouton(ana, "Ne pas annoncer"), "la question s'en va juste avant l'annonce")
 		sim.avancer(1.2)
 		local recu = O.dernierMessage(sim, "Ben")
 		assert(recu == (if reponse == "Ne pas annoncer" then "" else "Ana vient de gagner le lot le plus rare de la machine !"), recu)

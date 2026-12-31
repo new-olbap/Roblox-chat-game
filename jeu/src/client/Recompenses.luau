@@ -21,7 +21,7 @@ local function pluriel(n: number, mot: string): string
 end
 
 local function construire()
-	local soldes = Interface.texte(fenetre.corps, "", { LayoutOrder = 1, Size = UDim2.new(1, -10, 0, 26), TextColor3 = Interface.couleur("jaune") })
+	local soldes = Interface.texte(fenetre.corps, "", { LayoutOrder = 1, Size = UDim2.new(1, -10, 0, 26), TextColor3 = Interface.couleur("vif") })
 	table.insert(rafraichir, function()
 		soldes.Text = `{pluriel(lire("Tickets"), "ticket")} · {pluriel(lire("Pieces"), "pièce")}`
 	end)
@@ -31,10 +31,10 @@ local function construire()
 	local rail = Interface.creer("Frame", fenetre.corps, {
 		LayoutOrder = 3,
 		Size = UDim2.new(1, -30, 0, 14),
-		BackgroundColor3 = Interface.couleur("doux"),
+		BackgroundColor3 = Interface.couleur("papier"),
 		BorderSizePixel = 0,
 	})
-	local barre = Interface.creer("Frame", rail, { BackgroundColor3 = Interface.couleur("cyan"), BorderSizePixel = 0 })
+	local barre = Interface.creer("Frame", rail, { BackgroundColor3 = Interface.couleur("vif"), BorderSizePixel = 0 })
 	for _, cadre in { rail, barre } do
 		Interface.creer("UICorner", cadre, { CornerRadius = UDim.new(0.5, 0) })
 	end

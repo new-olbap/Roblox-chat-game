@@ -36,7 +36,7 @@ end
 
 -- 1. L'écran : « OU » dans une pastille, entre deux cartes dont le fond se remplit avec les votes. Chaque camp a aussi un panneau et une dalle.
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-local nuit = couleur("nuit")
+local nuit = couleur("encre")
 local pastille = creer("Frame", gui, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.295),
@@ -44,11 +44,11 @@ local pastille = creer("Frame", gui, {
 	BackgroundColor3 = nuit,
 	ZIndex = 2,
 })
-Interface.entourer(pastille, { coin = 62, bord = "jaune", trait = 8, ombres = {} })
+Interface.entourer(pastille, { bord = "jaune", trait = 8 })
 gui.Ou.ZIndex = 3
 
 local camps = {}
-for nom, c in { A = { couleur = "rose", cote = 0 }, B = { couleur = "cyan", cote = 1 } } do
+for nom, c in { A = { couleur = "rouge", cote = 0 }, B = { couleur = "canard", cote = 1 } } do
 	local teinte = couleur(c.couleur)
 	local carte = creer("Frame", gui, {
 		Position = UDim2.fromScale(0.012 + c.cote * 0.506, 0.025),
@@ -56,14 +56,13 @@ for nom, c in { A = { couleur = "rose", cote = 0 }, B = { couleur = "cyan", cote
 		BackgroundColor3 = nuit,
 		ZIndex = 0,
 	})
-	Interface.entourer(carte, { coin = 36, bord = c.couleur, trait = 8, ombres = {} })
+	Interface.entourer(carte, { bord = c.couleur, trait = 8 })
 	local barre = creer("Frame", carte, { -- part du bord : les deux camps se poussent l'un contre l'autre
 		AnchorPoint = Vector2.new(c.cote, 0),
 		Position = UDim2.fromScale(c.cote, 0),
 		Size = UDim2.fromScale(0, 1),
 		BackgroundColor3 = teinte:Lerp(nuit, 0.4), -- assombrie : le texte blanc reste lisible dessus
 	})
-	creer("UICorner", barre, { CornerRadius = UDim.new(0, 36) })
 
 	local dalle = debat["Dalle" .. nom]
 	local carreaux = {}

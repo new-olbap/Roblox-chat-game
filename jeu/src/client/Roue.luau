@@ -110,22 +110,7 @@ Anim.ajouter(centre.Position, function(maintenant, simple)
 	vuA = maintenant
 end)
 
--- 4. Au quai : avec qui monter ?
-local fenetre = Interface.fenetre("Grande roue")
-for i, choix in {
-	{ mode = "amis", nom = "Avec mes amis", detail = "Une cabine rien que pour toi et tes amis Roblox." },
-	{ mode = "rencontre", nom = "Rencontrer quelqu'un", detail = "Une cabine avec un joueur qui a aussi envie de parler." },
-} do
-	local bouton = Interface.bouton(fenetre.corps, "", choix.mode == "rencontre", function()
-		fenetre.fermer()
-		Liaison.envoyer("RoueChoix", choix.mode)
-	end, { LayoutOrder = i, Size = UDim2.new(1, -10, 0, 84), TextSize = 22, RichText = true })
-	-- L'explication est dans le bouton : à part, il faudrait faire défiler la fenêtre sur un téléphone. 0,73 : 16 pixels à côté de 22.
-	bouton.Text = `{choix.nom}\n<font size="{math.round(bouton.TextSize * 0.73)}">{choix.detail}</font>`
-end
-Liaison.ecouter("RoueChoisir", fenetre.ouvrir)
-
--- 5. À bord : la question en haut, deux boutons en bas.
+-- 4. À bord : la question en haut de l'écran, et ses deux boutons à côté.
 local cabine: Instance? = nil -- celle où l'on est assis
 local suivi: RBXScriptConnection? = nil
 local vuEnHaut = false
@@ -135,14 +120,10 @@ local function ranger() end -- retire « Encore un tour ? »
 local lampe = Interface.creer("Attachment", nil, { Position = Vector3.new(0, -2, 0) })
 Interface.creer("PointLight", lampe, { Color = Color3.fromRGB(255, 224, 178), Range = 10, Brightness = 1.5 })
 
-local bandeau = Interface.bandeau(10)
-local loupe = Interface.creer("UIScale", bandeau)
-local rangee = Interface.rangee(10)
-local attente = false -- la question vient de changer : le serveur en refuserait déjà une autre
-local autre = Interface.bouton(rangee, "Autre question", true, function()
-	if not attente then
-		Liaison.envoyer("RoueQuestion")
-	end
+local etiquette, rangee = Interface.question()
+local loupe = Interface.creer("UIScale", etiquette)
+local autre = Interface.autocollant(rangee, "autre", "Autre question", function()
+	Liaison.envoyer("RoueQuestion")
 end, { LayoutOrder = 1 })
 local function descendre()
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -150,36 +131,23 @@ local function descendre()
 		humanoid:ChangeState(Enum.HumanoidStateType.Jumping) -- comme le bouton de saut ; Maneges repose ensuite sur le quai
 	end
 end
-Interface.bouton(rangee, "Descendre", false, descendre, { LayoutOrder = 2, Size = UDim2.fromOffset(140, 48) }) -- 140 : à 150, elle toucherait le saut sur un petit téléphone
-
--- Une longue question est coupée près de son milieu : sinon, son dernier mot finit tout seul sur la deuxième ligne.
-local function enDeuxLignes(question: string): string
-	local milieu, coupe = #question / 2, nil
-	for espace in question:gmatch("() ") do
-		if not coupe or math.abs(espace - milieu) < math.abs(coupe - milieu) then
-			coupe = espace
-		end
-	end
-	return if #question > 40 then question:sub(1, coupe - 1) .. "\n" .. question:sub(coupe + 1) else question
-end
+Interface.autocollant(rangee, "descendre", "Descendre", descendre, { LayoutOrder = 2 })
 
 local numero = 0
 local function montrerQuestion()
 	numero += 1
 	local n = numero
 	local question = Roue.QUESTIONS[(cabine :: Instance):GetAttribute("Question")]
-	bandeau.Text = if question then enDeuxLignes(question) else ""
-	bandeau.Visible = question ~= nil
+	etiquette.Text = question or ""
+	etiquette.Visible = question ~= nil
 	if not Anim.reduites() then
 		loupe.Scale = 1.1
 		TweenService:Create(loupe, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	end
-	attente = true
-	autre.TextTransparency = 0.6
+	autre.Interactable = false -- le serveur en refuserait déjà une autre
 	task.delay(Roue.DELAI_QUESTION, function()
 		if numero == n then
-			attente = false
-			autre.TextTransparency = 0
+			autre.Interactable = true
 		end
 	end)
 end
@@ -194,7 +162,7 @@ local function monter(dans: Instance?)
 	end
 	ranger()
 	cabine, vuEnHaut = dans, false
-	bandeau.Visible = false
+	etiquette.Visible = false
 	rangee.Visible = dans ~= nil
 	lampe.Parent = if dans then (dans :: any).Pivot else nil
 	if dans then
@@ -234,15 +202,10 @@ Anim.ajouter(centre.Position, function(maintenant)
 		vuEnHaut = true
 	elseif hauteur < -0.9 and vuEnHaut then
 		vuEnHaut = false
-		rangee.Visible = false -- sinon, deux boutons « Descendre »
-		local function continuer()
-			rangee.Visible = cabine ~= nil
-		end
 		ranger = Demande.poser("Encore un tour ?", {
-			{ texte = "Encore un tour", action = continuer },
-			{ texte = "Descendre", action = descendre },
+			{ texte = "Encore un tour", icone = "rejouer" },
+			{ texte = "Descendre", icone = "descendre", action = descendre },
 		}, 10)
-		task.delay(10, continuer)
 	end
 end, { lente = true })
 

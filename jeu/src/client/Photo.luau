@@ -149,8 +149,8 @@ local fenetre = Interface.fenetre("Bande de photos", function()
 		Poste.quitter() -- « Fermer » : on a fini, la cabine se libère
 	end
 end)
-fenetre.cadre.Size = UDim2.fromScale(0.98, 0.98);
-(fenetre.cadre:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint).MaxSize = Vector2.new(1400, 700)
+fenetre.cadre.Size = UDim2.fromScale(0.98, 0.98)
+fenetre.cadre:SetAttribute("Max", Vector2.new(1400, 700))
 fenetre.corps.Visible = false
 local place = creer("Frame", fenetre.cadre, { -- entre le titre (58 pixels) et les boutons (70)
 	AnchorPoint = MILIEU,
@@ -169,7 +169,7 @@ local grand = creer("ScreenGui", Interface.gui.Parent, {
 	DisplayOrder = 100, -- devant toute l'interface du jeu
 	Enabled = false,
 })
-local feuille = creer("Frame", creer("Frame", grand, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Interface.couleur("nuit"), BorderSizePixel = 0 }), {
+local feuille = creer("Frame", creer("Frame", grand, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Interface.couleur("encre"), BorderSizePixel = 0 }), {
 	AnchorPoint = MILIEU,
 	Position = UDim2.fromScale(0.5, 0.5),
 	Size = UDim2.fromScale(0.96, 0.9),

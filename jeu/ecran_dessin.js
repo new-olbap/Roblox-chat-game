@@ -6,10 +6,12 @@
 
 const mots = (t) => new Set(t.split(' '))
 const VUES = {} // numéro → image d'un ViewportFrame, remplies par ecran.mjs
+const IMAGES = {} // « opaque://n » → image faite par le jeu, remplies par ecran.mjs ; et ses copies teintées
 const VISIBLES = mots('Frame TextLabel TextButton TextBox ImageLabel ImageButton ScrollingFrame CanvasGroup ViewportFrame VideoFrame')
 const TEXTES = mots('TextLabel TextButton TextBox')
 const TOUCHES = mots('TextButton ImageButton TextBox')
 const BARRE = 58 // hauteur de la barre du haut de Roblox
+const ROBLOX = 195 // jusqu'où vont ses boutons ; à droite, la place est libre
 const DEFAUT = {
 	Size: [0, 0, 0, 0], Position: [0, 0, 0, 0], AnchorPoint: [0, 0], ZIndex: 1, LayoutOrder: 0, Rotation: 0, AutomaticSize: 'None',
 	BackgroundColor3: 'A3A2A5', BackgroundTransparency: 0, BorderSizePixel: 1, BorderColor3: '1B2A35', DisplayOrder: 0,
@@ -32,6 +34,8 @@ const SEULEMENT = {
 	UIGradient: { Type: 'Linear', TileMode: 'Clamp', Scale: 1 },
 	ScrollingFrame: { VerticalScrollBarInset: 'None', HorizontalScrollBarInset: 'None' },
 	CanvasGroup: { GroupColor3: 'FFFFFF' },
+	ImageLabel: { ScaleType: ['Stretch', 'Slice'] },
+	ImageButton: { ScaleType: ['Stretch', 'Slice'] },
 	ScreenGui: { ScreenInsets: ['CoreUISafeInsets', 'DeviceSafeInsets', 'None'] },
 }
 
@@ -132,6 +136,7 @@ function disposer(n, mesure) {
 		const ordre = (grille ?? liste).SortOrder === 'LayoutOrder' ? (a, b) => v(a, 'LayoutOrder') - v(b, 'LayoutOrder') : (a, b) => (a.nom < b.nom ? -1 : a.nom > b.nom ? 1 : 0)
 		const rang = n.enfants.slice().sort(ordre)
 		if (rang.length) etendue = grille ? enGrille(grille, rang, L, H) : enListe(liste, rang, L, H, place)
+		;(deco(n, 'UIGridLayout') ?? deco(n, 'UIListLayout')).etendue = etendue
 	} else {
 		for (const e of n.enfants) {
 			const p = v(e, 'Position'), a = v(e, 'AnchorPoint').map((x) => borne(x, 0, 1))
@@ -570,7 +575,6 @@ function ecrire(ctx, n, r, u, k) {
 		ctx.lineWidth = 2 * trait
 		return (c) => ctx.strokeText(c.g, c.x, c.y)
 	}
-	ctx.lineJoin = 'round'
 	for (const { p } of parZ(n.deco.UIShadow).filter((o) => o.p.Mode === 'Text')) {
 		const d = p.Offset ?? [0, 0, 0, 0], dx = long(d, r.l, u), dy = long(d.slice(2), r.h, u), flou = long(p.BlurRadius, Math.min(r.l, r.h), u)
 		const S = t.S * z, clair = 1 - (p.Transparency ?? 0), couleur = p.Color ?? '000000'
@@ -590,8 +594,10 @@ function ecrire(ctx, n, r, u, k) {
 	}
 	for (const s of parZ(n.deco.UIStroke).filter((s) => s.p.ApplyStrokeMode !== 'Border')) {
 		const trait = (s.p.Thickness ?? 1) * (s.p.StrokeSizingMode === 'ScaledSize' ? t.S * z : u)
+		ctx.lineJoin = (s.p.LineJoinMode ?? 'Round').toLowerCase()
 		chaque(cerner(encre(ctx, s.p.Color ?? '000000', s.p.Transparency ?? 0, deco(s, 'UIGradient') ?? degrade, r), trait))
 	}
+	ctx.lineJoin = 'round'
 	chaque((c) => c.st.contour && cerner(rgba(c.st.contour.couleur, 1 - c.st.contour.trans), c.st.contour.trait * k)(c))
 	const ancien = v(n, 'TextStrokeTransparency')
 	if (ancien < 1) {
@@ -610,6 +616,36 @@ function ecrire(ctx, n, r, u, k) {
 		if (c.st.souligne) ctx.fillRect(c.x, c.haut + c.S - trait, c.l + 1, trait)
 		if (c.st.barre) ctx.fillRect(c.x, c.haut + Math.ceil(c.S / 2) + 1, c.l + 1, trait)
 	})
+}
+
+// Une image du jeu : la case demandée, teintée (chaque couleur multipliée), étirée d'un bloc ou en neuf morceaux.
+function peindreImage(ctx, n, r, u) {
+	const p = n.p, teinte = p.ImageColor3 ?? 'FFFFFF', image = (IMAGES[p.ImageContent + teinte] ??= teinter(IMAGES[p.ImageContent], teinte))
+	const [x, y] = p.ImageRectOffset ?? [0, 0], [l, h] = p.ImageRectSize?.[0] && p.ImageRectSize[1] ? p.ImageRectSize : [image.width, image.height]
+	ctx.globalAlpha = 1 - v(n, 'ImageTransparency')
+	ctx.imageSmoothingQuality = 'high'
+	if (p.ScaleType === 'Slice') {
+		const [g, t, d, b] = p.SliceCenter, e = (p.SliceScale ?? 1) * u, toile = new OffscreenCanvas(Math.ceil(r.l), Math.ceil(r.h)), c = toile.getContext('2d')
+		const X = [[0, 0], [g, g * e], [d, r.l - (l - d) * e], [l, r.l]], Y = [[0, 0], [t, t * e], [b, r.h - (h - b) * e], [h, r.h]]
+		c.imageSmoothingQuality = 'high'
+		for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+			const [a, A] = [X[i], X[i + 1]], [o, O] = [Y[j], Y[j + 1]], [px, py, qx, qy] = [a[1], o[1], A[1], O[1]].map(Math.round)
+			c.drawImage(image, x + a[0], y + o[0], A[0] - a[0], O[0] - o[0], px, py, qx - px, qy - py)
+		}
+		ctx.drawImage(toile, r.x, r.y)
+	} else ctx.drawImage(image, x, y, l, h, r.x, r.y, r.l, r.h)
+	ctx.globalAlpha = 1
+}
+function teinter(image, hex) {
+	if (hex === 'FFFFFF') return image
+	const toile = new OffscreenCanvas(image.width, image.height), c = toile.getContext('2d')
+	c.drawImage(image, 0, 0)
+	c.globalCompositeOperation = 'multiply'
+	c.fillStyle = '#' + hex
+	c.fillRect(0, 0, image.width, image.height)
+	c.globalCompositeOperation = 'destination-in'
+	c.drawImage(image, 0, 0)
+	return toile
 }
 
 // L'objet seul, sans ses enfants : ombre, fond, bord, image, texte, contour
@@ -632,8 +668,9 @@ function peindre(ctx, n, k) {
 		ctx.strokeRect(r.x - bord / 2, r.y - bord / 2, r.l + bord, r.h + bord)
 	}
 	if (trans < 1) remplir(v(n, 'BackgroundColor3'), trans)
-	// Les images du jeu ne sont pas sur ce disque : un rectangle neutre à leur place. Une scène 3D, elle, a été rendue par Blender.
-	if (VUES[n.p.vue]) ctx.drawImage(VUES[n.p.vue], r.x, r.y, r.l, r.h)
+	// Une image de Roblox n'est pas sur ce disque : un rectangle neutre à sa place. Une scène 3D, elle, a été rendue par Blender.
+	if (IMAGES[n.p.ImageContent]) peindreImage(ctx, n, r, u)
+	else if (VUES[n.p.vue]) ctx.drawImage(VUES[n.p.vue], r.x, r.y, r.l, r.h)
 	else if (n.p.Image || n.c === 'ViewportFrame' || n.c === 'VideoFrame') remplir('9A9AB8', 1 - 0.6 * (1 - v(n, 'ImageTransparency')))
 	for (const o of ombres) if (o.p.Inset) ombrer(ctx, o, r, coin, u)
 	if (n.p.ClipsDescendants && !n.angle) {
@@ -761,9 +798,10 @@ function dessinerSurface(arbre, L, H, k) {
 }
 
 // 5. Mesures pour les scripts qui lisent AbsoluteSize : [x, y, l, h] de chaque nœud, dans l'ordre de l'arbre (null : pas de cadre)
+// D'une liste ou d'une grille, l et h disent AbsoluteContentSize : la place que prennent les objets qu'elle range.
 function mesures(arbre, W, H) {
 	poser(arbre, W, H)
-	return tous.map((n) => (n.cx === undefined ? null : [n.cx - (n.l * n.s) / 2, n.cy - (n.h * n.s) / 2 - BARRE, n.l * n.s, n.h * n.s]))
+	return tous.map((n) => n.etendue ? [0, 0, n.etendue[0] * n.parent.s, n.etendue[1] * n.parent.s] : (n.cx === undefined ? null : [n.cx - (n.l * n.s) / 2, n.cy - (n.h * n.s) / 2 - BARRE, n.l * n.s, n.h * n.s]))
 }
 
 // 6. Défauts d'une interface sur un écran de W x H, ou d'un écran du décor : [{ objet, genre, detail }]
@@ -808,9 +846,9 @@ function verifier(arbre, W, H) {
 		const noter = (genre, detail) => defauts.push({ objet: nommer(n), genre, detail })
 		const t = n.texte, b = boite(n), touche = TOUCHES.has(n.c)
 		if (caches.has(n)) return
-		if (t) {
-			const S = t.S * t.zoom
-			if (S < 14 && !decor) noter('texte de moins de 14 px', `${+S.toFixed(1)} px`)
+		if (t && v(n, 'TextTransparency') < 1) { // invisible : le mot d'un autocollant, que sa bande recopie
+			const S = t.S * t.zoom, min = n.nom === 'Mot' ? 13 : 15 // « Mot » : le petit mot sous un dessin
+			if (S < min && !decor) noter(`texte de moins de ${min} px`, `${+S.toFixed(1)} px`)
 			if (t.raccourci) noter('texte raccourci par « … »', '')
 			else if (t.vues < t.lignes.length) noter('texte coupé en bas', `${t.vues} ligne(s) visible(s) sur ${t.lignes.length}`)
 			else if (t.h * t.zoom > t.haut + 1) noter('texte plus haut que sa boîte', `de ${Math.ceil(t.h * t.zoom - t.haut)} px`)
@@ -829,7 +867,7 @@ function verifier(arbre, W, H) {
 		}
 		if (!touche || decor) return
 		if (Math.min(b.l, b.h) < 47.5) noter('bouton de moins de 48 px', `${Math.round(b.l)}x${Math.round(b.h)}`)
-		if (n.vue.y < BARRE - 1) noter('bouton sous la barre du haut', `de ${Math.ceil(BARRE - n.vue.y)} px`)
+		if (n.vue.y < BARRE - 1 && n.vue.x < ROBLOX) noter('bouton sur les boutons de Roblox', `de ${Math.ceil(BARRE - n.vue.y)} px`)
 		if (W <= 1024 && arbre.p.TouchControlsEnabled !== false) { // téléphone ou tablette : le pouce gauche tient le manche, le droit saute
 			for (const [nom, c] of Object.entries(commandes(W, H))) {
 				const d = c.r - Math.hypot(c.x - borne(c.x, n.vue.x, n.vue.x + n.vue.l), c.y - borne(c.y, n.vue.y, n.vue.y + n.vue.h))

@@ -10,16 +10,17 @@ end
 essai("réglage « animations réduites » : suit Roblox, puis le choix du joueur, et reste enregistré", function()
 	local sim = O.nouveau()
 	local dan = sim.arriver("Dan", { id = 7, mouvementReduit = true })
-	local bouton = O.menu(dan)["Animations : réduites"]
-	assert(bouton and bouton.Visible, "suit le réglage de Roblox")
-	dan.tirer(bouton, "Activated")
-	assert(bouton.Text == "Animations : toutes" and O.donner(sim, "Dan", "AnimReduites") == false, "le bouton change le réglage")
+	local carte = O.menu(dan).Animations
+	assert(carte.Visible and carte:GetAttribute("Detail") == "Réduites" and not carte:GetAttribute("Choisi"), "suit le réglage de Roblox")
+	dan.tirer(carte, "Activated")
+	assert(carte:GetAttribute("Detail") == "Toutes" and carte:GetAttribute("Choisi") and O.donner(sim, "Dan", "AnimReduites") == false, "la carte change le réglage")
 	sim.partir("Dan")
 	dan = sim.arriver("Dan", { id = 7, mouvementReduit = true })
-	assert(O.menu(dan)["Animations : toutes"], "le choix du joueur est gardé")
+	carte = O.menu(dan).Animations
+	assert(carte:GetAttribute("Detail") == "Toutes", "le choix du joueur est gardé")
 	dan.jeu:GetService("GuiService").ReducedMotionEnabled = false
 	dan.jeu:GetService("GuiService").ReducedMotionEnabled = true
-	assert(O.menu(dan)["Animations : réduites"], "changer le réglage de Roblox en jeu marche aussi")
+	assert(carte:GetAttribute("Detail") == "Réduites", "changer le réglage de Roblox en jeu marche aussi")
 	local reseau = dan.jeu:GetService("ReplicatedStorage").Reseau
 	for _, faux in { "oui", 1, {} } do
 		reseau.Action:FireServer("Reglage", "AnimReduites", faux)
@@ -320,10 +321,13 @@ essai("une fenêtre ouverte cache les bandeaux et les boutons du bas, mais laiss
 	sim.toucher("Ana", O.bouton(ana, "Mes récompenses"))
 	toutes(false, "fenêtre ouverte")
 	Demande.poser(message, { { texte = "Accepter" } }, 20)
-	local annonce = Interface.haut:FindFirstChildOfClass("TextLabel")
-	assert(annonce.Text == message and O.visible(annonce), "la question arrive quand même en message")
+	local fenetre = O.fenetre(ana)
+	local annonce = fenetre.Message:FindFirstChildOfClass("TextLabel")
+	assert(annonce and annonce.Text == message and O.visible(annonce), "la question arrive quand même en message")
+	assert(fenetre.Message.Position.Y.Scale == 1 and fenetre.Message.Position.Y.Offset < 0, "en bas, au-dessus des boutons : le titre reste entier")
 	sim.toucher("Ana", O.bouton(ana, "Fermer"))
 	toutes(true, "fenêtre refermée")
+	assert(annonce.Parent == Interface.haut and O.visible(annonce), "le message revient en haut avec l'écran")
 	return nil
 end)
 

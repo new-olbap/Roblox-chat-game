@@ -1,4 +1,4 @@
--- Carrousel : chacun choisit son cheval, les chevaux galopent, et on attrape des anneaux avec les autres.
+-- Carrousel : on monte sur le cheval qui passe, les chevaux galopent, et on attrape des anneaux avec les autres.
 -- Rythme, noms et réglages : commun/Carrousel.luau. Le serveur juge chaque anneau (src/serveur/Carrousel.luau).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -49,12 +49,14 @@ type Anneau = {
 	bons: number?,
 }
 local anneaux: { Anneau } = {}
+local selles: { Seat } = {}
 local numeros: { [Instance]: number } = {}
 local modele = carrousel.AnneauCarrousel
 for i in Regles.CHEVAUX do
 	local cheval = carrousel.Cabines["Cheval" .. i]
 	local copie = modele:Clone()
-	local point = Interface.creer("Attachment", cheval:FindFirstChildOfClass("Seat"), { Position = MUSEAU })
+	selles[i] = cheval:FindFirstChildOfClass("Seat")
+	local point = Interface.creer("Attachment", selles[i], { Position = MUSEAU })
 	numeros[cheval] = i
 	anneaux[i] = {
 		modele = copie,
@@ -161,61 +163,45 @@ carrousel:GetAttributeChangedSignal("Lumiere"):Connect(function()
 	end
 end)
 
--- 5. Choisir son cheval. Le serveur a le dernier mot ; la fenêtre ne se ferme qu'une fois assis.
-local fenetre = Interface.fenetre("Choisis ton cheval")
-local hasard = Interface.bouton(fenetre.corps, "", true, function()
-	Liaison.envoyer("CarrouselMonter", 0)
-end, { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 56) })
-local grille = Interface.creer("Frame", fenetre.corps, {
-	LayoutOrder = 2,
-	Size = UDim2.new(1, 0, 0, 0),
-	AutomaticSize = Enum.AutomaticSize.Y,
-	BackgroundTransparency = 1,
-})
-Interface.creer("UIGridLayout", grille, {
-	CellSize = UDim2.new(0.5, -5, 0, 60),
-	CellPadding = UDim2.fromOffset(10, 10),
-	SortOrder = Enum.SortOrder.LayoutOrder,
-})
-local cases: { TextButton } = {}
-for i, fiche in Regles.CHEVAUX do
-	local case = Interface.bouton(grille, "", false, function()
-		Liaison.envoyer("CarrouselMonter", i)
-	end, {
-		LayoutOrder = i,
-		TextSize = 16,
-		TextXAlignment = Enum.TextXAlignment.Left,
-		TextTruncate = Enum.TextTruncate.AtEnd,
-	})
-	local marge = case:FindFirstChildOfClass("UIPadding") :: UIPadding
-	marge.PaddingLeft = UDim.new(0, 44)
-	local pastille = Interface.creer("Frame", case, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(0, -22, 0.5, 0),
-		Size = UDim2.fromOffset(22, 22),
-		BackgroundColor3 = Color3.fromHex(fiche.robe),
-		BorderSizePixel = 0,
-	})
-	Interface.creer("UICorner", pastille, { CornerRadius = UDim.new(0.5, 0) })
-	cases[i] = case
-end
-
-local function ecrireChevaux()
-	hasard.Text = if next(cavaliers) then "Un cheval au hasard à côté de quelqu'un" else "Un cheval au hasard"
-	for i, case in cases do
-		local cavalier = cavaliers[i]
-		case.Text = `{Regles.CHEVAUX[i].nom}\n{if cavalier then cavalier.DisplayName else "Libre"}`
-		case.BackgroundTransparency = if cavalier then 0.7 else 0
+-- 5. Au quai, les boutons de Roblox. « Monter » porte le nom du cheval libre le plus proche : on attend celui qu'on veut, et on appuie.
+-- « Monter avec Léa » n'est là que si quelqu'un est à cheval avec une place libre à côté de lui.
+local quai = carrousel.Quai
+local monter, aCote = quai.Monter :: ProximityPrompt, quai.ACote :: ProximityPrompt
+local proche: number?, voisin: number? = nil, nil
+local quitte: number?, quitteA = nil, 0 -- le cheval qu'on vient de quitter : Roblox refuse 3 s de nous y rasseoir
+Anim.ajouter(quai.Position, function(maintenant)
+	if player:GetAttribute("CarrouselCheval") then
+		return
 	end
-end
-Anim.ajouter(centre.Position, function()
-	if fenetre.ouverte() then
-		ecrireChevaux()
+	local ecart, ecartVoisin, ami = math.huge, math.huge, nil
+	proche, voisin = nil, nil
+	for i, siege in selles do
+		local d = (siege.Position - quai.Position).Magnitude
+		if cavaliers[i] or (i == quitte and maintenant - quitteA < 3.5) then
+			continue
+		elseif d < ecart then
+			proche, ecart = i, d
+		end
+		local a = cavaliers[(i - 2) % #selles + 1] or cavaliers[i % #selles + 1]
+		if a and d < ecartVoisin then
+			voisin, ecartVoisin, ami = i, d, a
+		end
+	end
+	monter.ObjectText = if proche then Regles.CHEVAUX[proche].nom else "Complet, reviens dans un instant"
+	aCote.Enabled = voisin ~= nil
+	if voisin and ami then
+		aCote.ActionText, aCote.ObjectText = `Monter avec {ami.DisplayName}`, Regles.CHEVAUX[voisin].nom
 	end
 end, { lente = true })
-Liaison.ecouter("CarrouselChoix", function()
-	ecrireChevaux()
-	fenetre.ouvrir()
+monter.Triggered:Connect(function()
+	if proche then
+		Liaison.envoyer("CarrouselMonter", proche)
+	end
+end)
+aCote.Triggered:Connect(function()
+	if voisin then
+		Liaison.envoyer("CarrouselMonter", voisin)
+	end
 end)
 
 -- 6. L'écran du cavalier : jouer s'il veut, attraper, et compter ensemble.
@@ -254,19 +240,19 @@ local function attraper()
 end
 
 local rangee = Interface.rangee(10)
-local jouer = Interface.bouton(rangee, "Jouer aux anneaux", true, function()
+local jouer = Interface.autocollant(rangee, "anneau", "Jouer aux anneaux", function()
 	Liaison.envoyer("CarrouselJouer", true)
-	Interface.afficher("Appuie quand le cercle\ntouche le bouton !", true)
-end, { LayoutOrder = 1, Size = UDim2.fromOffset(190, 52) })
+	Interface.afficher("Appuie quand le cadre\ntouche le bouton !", true)
+end, { LayoutOrder = 1 })
 -- Un bouton agit quand on le relâche : trop tard pour viser juste. On écoute donc l'appui, et la croix de la manette, elle, agit tout de suite.
-local gros = Interface.bouton(rangee, "", true, function()
+local gros = Interface.autocollant(rangee, "main", "Attraper !", function()
 	if Interface.manette() then
 		attraper()
 	end
-end, { LayoutOrder = 2, Size = UDim2.fromOffset(190, 64), TextSize = 20 })
-local arreter = Interface.bouton(rangee, "Arrêter", false, function()
+end, { LayoutOrder = 2 })
+local arreter = Interface.autocollant(rangee, "fermer", "Arrêter", function()
 	Liaison.envoyer("CarrouselJouer", false)
-end, { LayoutOrder = 3, Size = UDim2.fromOffset(96, 64) })
+end, { LayoutOrder = 3 })
 gros.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 		attraper()
@@ -287,15 +273,14 @@ UserInputService.InputBegan:Connect(function(input, pris)
 	end
 end)
 
--- Le cercle se resserre avec l'anneau et touche le bouton au bon moment.
-local cercle = Interface.creer("Frame", gros, {
+-- Le cadre se resserre avec l'anneau et touche le bouton au bon moment.
+local viseur = Interface.creer("Frame", gros, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Position = UDim2.fromScale(0.5, 0.5),
 	BackgroundTransparency = 1,
 	ZIndex = 3,
 })
-local coin = Interface.creer("UICorner", cercle)
-local trait = Interface.creer("UIStroke", cercle, { Thickness = 5 })
+local trait = Interface.creer("UIStroke", viseur, { Thickness = 5 })
 
 -- Le tour finit : on demande sans presser. Sans réponse, on reste.
 local retirer: (() -> ())? = nil
@@ -307,9 +292,10 @@ local function finQuestion()
 end
 local function demander(duree: number)
 	retirer = Demande.poser("Encore un tour ?", {
-		{ texte = "Encore un tour", action = finQuestion },
+		{ texte = "Encore un tour", icone = "rejouer", action = finQuestion },
 		{
 			texte = "Descendre",
+			icone = "descendre",
 			action = function()
 				local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 				if humanoid then
@@ -341,18 +327,16 @@ Anim.ajouter(centre.Position, function(maintenant, simple)
 	local arrive = ecart >= -Regles.APPROCHE and ecart <= Regles.REUSSI and anneaux[cheval].fini ~= numero
 	rangee.Visible = retirer == nil
 	jouer.Visible, gros.Visible, arreter.Visible = not joue, joue, joue
-	gros.BackgroundColor3 = Interface.couleur(if arrive then "fort" else "doux")
 	if ecart >= -Regles.APPROCHE and ecart < 1 then
 		gros.Text = if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse then "Attraper ! (E)" else "Attraper !"
 	else
 		gros.Text = `Anneau dans {math.ceil(Regles.prochain(maintenant))} s`
 	end
-	cercle.Visible = arrive
+	viseur.Visible = arrive
 	if arrive then
-		local loin = 60 * math.max(-ecart / Regles.APPROCHE, 0) -- pixels entre le cercle et le bouton
-		cercle.Size = UDim2.new(1, 2 * loin, 1, 2 * loin)
-		coin.CornerRadius = UDim.new(0, 24 + loin)
-		trait.Color = Interface.couleur(if math.abs(ecart) <= Regles.REUSSI then "texte" else "jaune")
+		local loin = 60 * math.max(-ecart / Regles.APPROCHE, 0) -- pixels entre le viseur et le bouton
+		viseur.Size = UDim2.new(1, 2 * loin, 1, 2 * loin)
+		trait.Color = Interface.couleur(if math.abs(ecart) <= Regles.REUSSI then "papier" else "vif")
 	end
 
 	local t = maintenant - verdictA
@@ -377,15 +361,14 @@ Anim.ajouter(centre.Position, function(maintenant, simple)
 end)
 
 -- Monter ou descendre, de n'importe quelle façon : sauter, mourir, réapparaître.
-local invite = carrousel.Quai:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
 player:GetAttributeChangedSignal("CarrouselCheval"):Connect(function()
 	local assis = monCheval() ~= nil
-	invite.Enabled = not assis -- les chevaux passent tout près du quai : l'invite clignoterait à chaque tour
+	quitte, quitteA = monCheval() or quitte, Workspace:GetServerTimeNow()
+	monter.Enabled = not assis -- les chevaux passent tout près du quai : le bouton de Roblox clignoterait à chaque tour
+	aCote.Enabled = false
 	roulait = nil
 	finQuestion()
-	if assis then
-		fenetre.fermer()
-	else
+	if not assis then
 		rangee.Visible, verdict.Visible, bandeau.Visible = false, false, false
 	end
 end)

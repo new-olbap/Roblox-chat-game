@@ -9,7 +9,7 @@ local pi = math.pi
 local ARGENT, ROUGE = O.hex("C9CEDF"), O.hex("D93A30")
 local DECOR = { fantome = true, ombre = false }
 
-local lieu = O.lieu("Machine")
+local lieu, textes = O.lieu("Machine"), Machine.textes(Config)
 local cadre = O.viser(V(88, 0, 30), V(0, 0, 30)) -- le premier côté regarde le chemin
 pose("MachineSol", "Machine", cadre)
 cyl(lieu, 26, 0.2, cadre * CFrame.new(0, 0.1, 0), O.ALLEE, { nom = "Dalle", ombre = false })
@@ -52,7 +52,10 @@ for i = 1, 4 do
 	P(cote, V(1, 1, 1), c, O.BLANC, { nom = "Centre", trans = 1, fantome = true })
 	-- Où se tient le joueur, tourné vers la machine
 	local sol = P(cote, V(4.4, 0.3, 2.8), c * CFrame.new(0, 0.2, -7.4) * A(0, pi, 0), O.couleur(i - 1), { nom = "Sol", trans = 0.35, ombre = false })
-	O.invite(sol, "Jouer", "Jouer", "Attrape-surprise").MaxActivationDistance = 7
+	for n, cle in { "Tickets", "Pieces" } do
+		local invite = O.invite(sol, cle, textes[cle], if n == 1 then "Meilleur prix" else "Attrape-surprise", n == 2)
+		invite.MaxActivationDistance, invite.HoldDuration = 7, 0.6 -- tenir appuyé, c'est confirmer
+	end
 	-- La caméra, au-dessus de sa tête : elle voit toute la zone de la pince, la trappe et les commandes.
 	P(cote, V(1, 1, 1), O.viser((c * CFrame.new(0, 10.6, -13)).Position, (c * CFrame.new(0, 6.5, -1.6)).Position), O.BLANC, { nom = "Vue", trans = 1, fantome = true })
 
@@ -98,7 +101,6 @@ for i = 1, 4 do
 end
 
 -- 3. Les deux panneaux, de chaque côté, face au chemin. Sauf les titres, leurs textes viennent de Config : voir Machine.textes.
-local textes = Machine.textes(Config)
 local function panneau(x: number, lignes: { any })
 	local place = O.viser((cadre * CFrame.new(x, 5.6, -3)).Position, (cadre * CFrame.new(x * 0.25, 5.6, -17)).Position)
 	pose("PanneauMachine", "Machine", place)
@@ -147,6 +149,6 @@ return function(carte: any)
 	assert(#carte.Machine.Cotes:GetChildren() == 4)
 	for _, cote in carte.Machine.Cotes:GetChildren() do
 		assert(cote.Centre and cote.Cable and cote.Levier.Pivot.Main and cote.Rouge.Pivot.Main and cote.Chariot.Pivot and cote.Pince.Pivot and cote.Doigt3.Pivot and cote.Boule.Pivot)
-		assert(cote.Sol:FindFirstChildOfClass("ProximityPrompt") and cote.Boule.Coque and cote.Boule.Etoiles)
+		assert(cote.Sol.Tickets and cote.Sol.Pieces and cote.Boule.Coque and cote.Boule.Etoiles)
 	end
 end

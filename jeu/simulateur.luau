@@ -15,6 +15,7 @@
 --   sim.appuyer("Ana", invite)                 un ProximityPrompt. Erreur s'il est coupé ; la distance n'est pas vérifiée
 --   sim.toucher("Ana", bouton)                 un bouton de l'écran. Erreur s'il est caché, lui ou un parent (mais pas si un autre cadre
 --                                              le recouvre). 3e valeur "Begin" ou "End" : appui tenu
+--   sim.survoler("Ana", bouton)                la souris passe dessus sans appuyer ; nil : elle s'en va
 --   sim.entree("Ana", { KeyCode = … })         clavier, souris, doigt, manette : UserInputType, KeyCode, Position (compte sous la barre
 --      du haut, comme InputObject.Position), Delta, doigt = 2 (le second), prisParInterface = true, etat = "Begin", "Change" ou "End".
 --      Sans etat : appui bref, ou mouvement pour MouseMovement, MouseWheel et les sticks
@@ -27,6 +28,8 @@
 -- PANNES
 --   sim.magasinEnPanne = true                  ou "apres" : c'est écrit, mais l'appel échoue. sim.magasinLatence = 0.3 : secondes d'attente
 --   sim.amisEnPanne = true   sim.amisLatence = 0.3   sim.passEnPanne = true   sim.prixEnPanne = true   sim.horsVente = { id, … } (articles retirés de la vente)   sim.seatPartBloque = true (SeatPart ne se vide pas en se levant)   sim.siegeTardif = true (« Seated » arrive avant SeatPart)   sim.motsFiltres = { "mot à cacher" }
+--   sim.imagesInterdites = true (EditableImage refusé, comme dans un jeu publié sans le réglage), sim.planchesPermises = 1 (plus de mémoire
+--   après la première), sim.imagesPerdues = true (une image envoyée sur Roblox ne se charge pas)
 --   sim.capture = "refusee", "muette" (jamais de réponse) ou "panne"   sim.partageInterdit = true   sim.corpsEnPanne = true (CreateHumanoidModelFromUserIdAsync)
 --
 -- CE QUI S'EST PASSÉ
@@ -110,6 +113,8 @@ end
 -- Plus récent que la base de Lune (0.694) : relevé dans la doc de Roblox le 29/12/2026.
 local ENUMS_RECENTS: { [string]: { [string]: number } } = {
 	ApplyShadowMode = { Shape = 0, Text = 1 },
+	CompressionAlgorithm = { Zstd = 0 },
+	CreateContentResult = { Success = 1, PermissionDenied = 2, UploadFailed = 3, StorageLimitExceeded = 4, Unknown = 5 },
 	ParticleEmitter2DEmissionMode = { Point = 0, BoundingBox = 1 },
 	InputSink = { None = 0, Activate = 1, All = 100 },
 	DistanceAttenuationMode = { Custom = 0, InverseTapered = 1, Linear = 2, LinearSquared = 3, Inverse = 4 },
@@ -119,7 +124,8 @@ local ENUMS_RECENTS: { [string]: { [string]: number } } = {
 	ScreenshotCaptureResult = { Success = 0, OtherError = 1, NoDeviceSupport = 2, NoSpaceOnDevice = 3 },
 	CoreGuiType = { PlayerList = 0, Health = 1, Backpack = 2, Chat = 3, All = 4, EmotesMenu = 5, SelfView = 6, Captures = 7, AvatarSwitcher = 8, ExperienceShop = 9 },
 }
-local CLASSES_RECENTES = { UIShadow = "UIComponent", ParticleEmitter2D = "Instance" }
+local CLASSES_RECENTES = { UIShadow = "UIComponent", ParticleEmitter2D = "Instance", EncodingService = "Instance" }
+local SERVICES_RECENTS = ensemble("EncodingService")
 local PROPS_RECENTES = {
 	UIShadow = "BlurRadius:UDim Color:Color3 Enabled:Bool Inset:Bool Mode:ApplyShadowMode Offset:UDim2 ShowBehindParent:Bool "
 		.. "Spread:UDim2 Transparency:Float32 ZIndex:Int32",
@@ -300,6 +306,7 @@ do
 			for _, e in if base then base.Tags else {} do
 				c.etiquettes[e] = true
 			end
+			c.etiquettes.Service = c.etiquettes.Service or SERVICES_RECENTS[nom]
 			c.cachee = c.etiquettes.NotReplicated == true -- ServerStorage, Camera, PlayerScripts…
 			c.joint = JOINTS[nom] or (parent and parent.joint)
 			CLASSES[nom] = c
@@ -4563,12 +4570,96 @@ METHODES.TextChatService = {
 	DisplayBubble = function() end,
 }
 METHODES.ContentProvider = {
-	PreloadAsync = function(_, liste, suivi)
+	PreloadAsync = function(p, liste, suivi)
 		for _, x in if suivi then liste else {} do
-			suivi(tostring(x), E.AssetFetchStatus.Success)
+			suivi(tostring(x), if p[1].monde.sim.imagesPerdues then E.AssetFetchStatus.Failure else E.AssetFetchStatus.Success)
 		end
 	end,
 }
+-- Les images faites par le jeu : du texte compressé aux pixels. sim.images[n] : ceux de « opaque://n », pour ecran.mjs.
+do
+	local VALEURS = {}
+	for i, lettre in { ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"):byte(1, -1) } do
+		VALEURS[lettre] = i - 1
+	end
+	local function base64(texte: string): buffer
+		local bourre = #texte:match("=*$") :: number
+		if #texte % 4 ~= 0 or texte:find("[^%w+/=]") then
+			erreur("Base64Decode : ce texte n'est pas du base64")
+		end
+		local b, n = buffer.create(#texte // 4 * 3), 0
+		for i = 1, #texte, 4 do
+			local x = 0
+			for _, c in { texte:byte(i, i + 3) } do
+				x = x * 64 + (VALEURS[c] or 0)
+			end
+			buffer.writeu8(b, n, x // 65536)
+			buffer.writeu8(b, n + 1, x // 256 % 256)
+			buffer.writeu8(b, n + 2, x % 256)
+			n += 3
+		end
+		local fin = buffer.create(n - bourre)
+		buffer.copy(fin, 0, b, 0, n - bourre)
+		return fin
+	end
+	local dejaFait = {} -- chaque joueur de chaque essai décode les mêmes planches : une fois suffit
+	local function transformer(genre: string, f: (string) -> buffer): (any, buffer, any) -> buffer
+		return function(_, entree, _)
+			if typeof(entree) ~= "buffer" then
+				erreur(`{genre} attend un buffer, pas {typeDe(entree)}`)
+			end
+			local cle = genre .. buffer.tostring(entree)
+			dejaFait[cle] = dejaFait[cle] or f(buffer.tostring(entree))
+			return dejaFait[cle]
+		end
+	end
+	METHODES.EncodingService = {
+		Base64Decode = transformer("Base64Decode", base64),
+		DecompressBuffer = transformer("DecompressBuffer", function(texte)
+			return buffer.fromstring(serde.decompress("zstd", texte))
+		end),
+	}
+	METHODES.AssetService = {
+		CreateEditableImage = function(p, options)
+			local taille = options and options.Size or V2(512, 512)
+			if p[1].monde.sim.imagesInterdites then
+				erreur("EditableImage est interdit dans ce jeu publié (réglage « Allow Mesh / Image APIs »)")
+			elseif math.max(taille.X, taille.Y) > 1024 then
+				erreur("une EditableImage fait au plus 1024 x 1024")
+			end
+			local simu = p[1].monde.sim
+			simu.planchesFaites = (simu.planchesFaites or 0) + 1
+			if simu.planchesPermises and simu.planchesFaites > simu.planchesPermises then
+				return nil -- la doc : « nil » quand la mémoire est épuisée
+			end
+			local o = nouveau(p[1].monde, classe("EditableImage"))
+			o.props.Size = taille
+			return o.p
+		end,
+		CreateDataModelContentAsync = function(p, contenu)
+			local image = type(contenu) == "table" and interne(contenu.Object)
+			if not image or not image.pixels then
+				erreur("CreateDataModelContentAsync attend Content.fromObject(une EditableImage déjà peinte)")
+			end
+			patienter(p[1].monde, 0.05)
+			local images = p[1].monde.sim.images
+			local rang = table.find(images, image.pixels) or #images + 1
+			images[rang] = image.pixels
+			return E.CreateContentResult.Success, rbx.Content.fromUri(`opaque://{rang}`)
+		end,
+	}
+	METHODES.EditableImage = {
+		WritePixelsBuffer = function(p, place, taille, pixels)
+			if place ~= rbx.Vector2.zero or taille ~= p.Size or buffer.len(pixels) ~= taille.X * taille.Y * 4 then
+				erreur("WritePixelsBuffer : le simulateur veut toute l'image d'un coup, quatre octets par pixel")
+			end
+			p[1].pixels = pixels
+		end,
+		Destroy = function(p)
+			p[1].pixels = nil
+		end,
+	}
+end
 METHODES.PolicyService = {
 	GetPolicyInfoForPlayerAsync = function(p)
 		return {
@@ -4864,7 +4955,7 @@ local gabarit
 do
 	-- Le fichier n'est lu qu'une fois par processus : tous les mondes en tirent leurs objets.
 	local GABARITS = {} :: { [string]: { any } }
-	local DOSSIERS = { Commun = "src/commun/", Serveur = "src/serveur/", Client = "src/client/" }
+	local DOSSIERS = { Commun = "src/commun/", Planches = "src/planches/", Serveur = "src/serveur/", Client = "src/client/" }
 	function gabarit(fichier: string): { any }
 		if GABARITS[fichier] then
 			return GABARITS[fichier]
@@ -5026,6 +5117,7 @@ return function(fichier: string, options: { magasin: any }?): any
 		messages = {},
 		demandes = {},
 		avertissements = {},
+		images = {},
 		motsFiltres = {},
 		attendus = nil, -- posé par outils.luau : les avertissements annoncés
 		-- à usage interne
@@ -5263,6 +5355,15 @@ return function(fichier: string, options: { magasin: any }?): any
 	end
 	function sim.entree(nom: string, e: any): any
 		return entrer(appareil(sim, nom), e)
+	end
+	function sim.survoler(nom: string, bouton: any) -- la souris passe sur un bouton sans appuyer ; nil : elle s'en va
+		local client = appareil(sim, nom)
+		if client.materiel ~= "KeyboardAndMouse" then
+			erreur(`{nom} n'a pas de souris`)
+		end
+		local o = bouton and interne(bouton)
+		client.souris = if o then lire(o, "AbsolutePosition") + lire(o, "AbsoluteSize") * 0.5 else client.souris or rbx.Vector2.zero
+		lancer(sim, survoler, client, o)
 	end
 	function sim.toucher(nom: string, bouton: any, etatVoulu: string?)
 		lancer(sim, toucher, appareil(sim, nom), bouton, etatVoulu)

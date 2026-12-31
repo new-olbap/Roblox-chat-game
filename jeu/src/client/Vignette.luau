@@ -142,7 +142,7 @@ export type Case = { bouton: TextButton, montrer: (obtenu: boolean, etat: string
 function Vignette.creer(parent: Instance, lot: string, action: () -> ()): Case
 	local dessin = DESSINS[lot]
 	local haut = if dessin then 52 else 8 -- un titre n'a pas de dessin : ses mots suffisent
-	local bouton = Interface.bouton(parent, "", false, action, { Name = lot })
+	local bouton = Interface.bouton(parent, "", false, action, { Name = lot, BackgroundColor3 = Interface.couleur("encre") })
 	local nom = Interface.texte(bouton, "", { Position = UDim2.fromOffset(5, haut), Size = UDim2.new(1, -10, 1, -haut - 24), TextSize = 15 })
 	local bas = Interface.texte(bouton, "", { Position = UDim2.new(0, 5, 1, -25), Size = UDim2.new(1, -10, 0, 20), TextSize = 15 })
 	local bord = bouton:FindFirstChildOfClass("UIStroke") :: UIStroke
@@ -174,10 +174,10 @@ function Vignette.creer(parent: Instance, lot: string, action: () -> ()): Case
 		end
 		avant = obtenu
 		nom.Text = if lot == "Secret" and obtenu then Config.SECRET.nom else Lots.nom(lot)
-		nom.TextColor3 = if obtenu then Interface.couleur("texte") else Color3.fromHex(NOM_ETEINT)
+		nom.TextColor3 = if obtenu then Interface.couleur("papier") else Color3.fromHex(NOM_ETEINT)
 		bas.Text = etat
-		bas.TextColor3 = Interface.couleur(if choisi then "jaune" else "cyan")
-		bord.Color = Interface.couleur(if choisi then "jaune" else "doux")
+		bas.TextColor3 = Interface.couleur(if choisi then "vif" else "papier")
+		bord.Color = Interface.couleur(if choisi then "vif" else "papier")
 		bord.Thickness = if choisi then 4 else 2
 	end
 	return { bouton = bouton, montrer = montrer }
@@ -189,14 +189,6 @@ function Vignette.dessiner(bouton: Instance, lot: string)
 	DESSINS[lot](bouton, function(i)
 		return Color3.fromHex(liste[(i - 1) % #liste + 1])
 	end)
-end
-
--- Le petit sac de la boutique, posé sur un bouton.
-function Vignette.sac(bouton: Instance)
-	forme(bouton, 0, 0, 28, 30, Interface.couleur("texte"), 0.2)
-	local bas = forme(bouton, 0, -4, 20, 12, Interface.couleur("nuit"), 0) -- on n'y voit que le bas de l'anse, un « U »
-	bas.BackgroundTransparency, bas.ClipsDescendants = 1, true
-	anneau(bas, 0, -6, 13, 3, Interface.couleur("nuit"))
 end
 
 -- Une grille de cases, dans une fenêtre.

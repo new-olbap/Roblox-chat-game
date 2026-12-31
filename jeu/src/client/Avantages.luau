@@ -14,7 +14,7 @@ Liaison.ecouter("Avantages", function()
 	if not corps or Anim.reduites() then
 		return
 	end
-	for _, nom in { "jaune", "rose", "cyan" } do
+	for _, nom in { "jaune", "rouge", "canard" } do
 		local gerbe = Interface.creer("ParticleEmitter", corps, {
 			Enabled = false,
 			Color = ColorSequence.new(Interface.couleur(nom)),

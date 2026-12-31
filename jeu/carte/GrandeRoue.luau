@@ -72,7 +72,8 @@ for i = 0, CABINES - 1 do
 end
 
 local quai = P(roue, V(26, 1, 12), CFrame.new(0, 0.5, Z + 22), O.GRENAT, { nom = "Quai" })
-O.invite(quai, "Monter", "Monter", "Grande roue (gratuite)")
+O.invite(quai, "Rencontre", "Rencontrer quelqu'un", "Grande roue (gratuite)")
+O.invite(quai, "Amis", "Avec mes amis", "Grande roue (gratuite)", true)
 P(roue, V(26, 0.4, 0.4), CFrame.new(0, 1.1, Z + 28), O.CANARD, { fantome = true })
 O.lumiere(ampoule(roue, 1, CFrame.new(0, 14, Z + 16), O.CHAUD), O.CHAUD, 48, 1.3)
 

@@ -264,16 +264,16 @@ end)
 essai("rencontrer quelqu'un : deux inconnus ensemble, la même question pour toute la cabine", function()
 	local sim = O.nouveau()
 	local ana, ben, clo = sim.arriver("Ana"), sim.arriver("Ben"), sim.arriver("Clo")
-	sim.appuyer("Ana", O.invite(sim, "GrandeRoue"))
-	sim.avancer(0.2)
-	assert(not O.siegeDe(sim.serveur, "Ana"), "l'invite demande d'abord avec qui")
-	local _, textes = O.fenetre(ana)
-	assert(textes and textes["Grande roue"] and O.bouton(ana, "Avec mes amis") and O.bouton(ana, "Rencontrer quelqu'un"), "les deux choix")
-	sim.toucher("Ana", O.bouton(ana, "Fermer"))
-	assert(not O.fenetre(ana) and not O.siegeDe(sim.serveur, "Ana"), "fermer ne fait rien d'autre")
+	local quai = O.carte(ana).Attractions.GrandeRoue.Quai
+	local un, deux = quai.Rencontre, quai.Amis
+	assert(un.ActionText == "Rencontrer quelqu'un" and deux.ActionText == "Avec mes amis", "les deux choix, avec le bouton de Roblox")
+	assert(
+		un.KeyboardKeyCode ~= deux.KeyboardKeyCode and un.GamepadKeyCode ~= deux.GamepadKeyCode and math.abs(un.UIOffset.Y - deux.UIOffset.Y) > 72,
+		"deux touches, et l'un ne couvre pas l'autre"
+	)
 
 	O.monterRoue(sim, "Ana")
-	assert(not O.fenetre(ana), "la fenêtre se ferme")
+	assert(not O.fenetre(ana), "un seul appui, aucune fenêtre")
 	local premiere = question(ana)
 	assert(premiere and O.bouton(ana, "Autre question") and O.bouton(ana, "Descendre"), "question et boutons à bord")
 	sim.avancer(4)
@@ -370,7 +370,7 @@ essai("amis : tout peut arriver pendant que Roblox répond", function()
 	end
 	sim.avancer(0.2)
 	for _, nom in { "Ana", "Ben", "Dan", "Eli" } do
-		O.envoyer(sim, nom, "RoueChoix", "amis")
+		sim.appuyer(nom, O.carte(sim.serveur).Attractions.GrandeRoue.Quai.Amis)
 		sim.avancer(0.1)
 	end
 	sim.partir("Dan")
@@ -475,29 +475,20 @@ essai("de retour en bas : « Encore un tour ? »", function()
 	return nil
 end)
 
-essai("messages truqués : refusés sans rien casser", function()
+essai("triche : appuyer de loin ou sans arrêt ne change rien", function() -- Roblox ne vérifie pas la distance d'un bouton
 	local sim = O.nouveau()
 	sim.arriver("Ana")
 	local quai = O.carte(sim.serveur).Attractions.GrandeRoue.Quai
-	O.corps(sim.clientDe.Ana, "Ana").CFrame = quai.CFrame + V(0, 4, 0)
-	sim.avancer(0.2)
-	for _, faux in { "vip", "", 0 / 0, 1, true, {}, { "amis" }, quai } do
-		O.envoyer(sim, "Ana", "RoueChoix", faux)
-		sim.avancer(0.6)
-	end
-	O.envoyer(sim, "Ana", "RoueChoix")
-	O.envoyer(sim, "Ana", "RoueQuestion", {}, 0 / 0)
-	sim.avancer(0.6)
-	assert(not cabineDe(sim, "Ana"), "aucun faux choix ne fait monter")
 	O.corps(sim.clientDe.Ana, "Ana").CFrame = quai.CFrame + V(Roue.DISTANCE_QUAI + 5, 4, 0)
 	sim.avancer(0.3)
-	O.envoyer(sim, "Ana", "RoueChoix", "rencontre")
+	O.envoyer(sim, "Ana", "RoueQuestion", {}, 0 / 0)
+	sim.appuyer("Ana", quai.Rencontre)
 	sim.avancer(0.6)
 	assert(not cabineDe(sim, "Ana") and O.dernierMessage(sim, "Ana") == "Rapproche-toi du quai pour monter.", "pas de loin")
 	O.monterRoue(sim, "Ana")
 	local siege = O.siegeDe(sim.serveur, "Ana")
 	for _ = 1, 40 do
-		O.envoyer(sim, "Ana", "RoueChoix", "amis")
+		sim.appuyer("Ana", quai.Amis)
 	end
 	sim.avancer(1)
 	assert(siege and O.siegeDe(sim.serveur, "Ana") == siege, "à bord, on ne change pas de cabine")

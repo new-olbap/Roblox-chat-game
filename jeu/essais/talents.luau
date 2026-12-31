@@ -754,7 +754,7 @@ essai("voix : pleine jusqu'aux bancs, l'habituelle hors du public ; le mégaphon
 	local eva = public(sim, { "Eva" }) -- sur les bancs, mais elle a coupé la scène
 	sim.arriver("Meg", { micro = true }) -- au mégaphone
 	placer(sim, "Dan", -94, 98.5)
-	eva.tirer(O.menu(eva)["Entendre la scène de talents : oui"], "Activated")
+	eva.tirer(O.menu(eva)["Scène de talents"], "Activated")
 	-- Le volume de cette voix à cette distance, chez ce joueur : la courbe est droite entre deux points.
 	local function volume(client: any, qui: string, distance: number): number
 		local avant, apres = { -math.huge, nil }, { math.huge, nil } :: any

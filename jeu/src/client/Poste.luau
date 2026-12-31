@@ -107,13 +107,8 @@ function Poste.quitter()
 	Liaison.envoyer("Quitter")
 end
 
--- La sortie est toujours là, à la même place, quelle que soit l'attraction. À la manette : B.
-local sortie = Interface.bouton(Interface.gui, "Quitter", false, Poste.quitter, {
-	AnchorPoint = Vector2.new(1, 0),
-	Position = UDim2.new(1, -12, 0, 12),
-	Size = UDim2.fromOffset(110, 48),
-	Visible = false,
-})
+-- La sortie est toujours là, dans le coin en haut à droite, quelle que soit l'attraction. À la manette : B.
+local sortie = Interface.autocollant(Interface.coin, "quitter", "Quitter", Poste.quitter, { Visible = false })
 Poste.sortie = sortie
 Interface.ecouter(function(entree)
 	if entree.KeyCode == Enum.KeyCode.ButtonB and sortie.Visible and not Interface.occupee() then
@@ -131,7 +126,6 @@ local function changer()
 	local nom = player:GetAttribute("Activite")
 	Interface.menu.Visible = nom == nil
 	sortie.Visible = nom ~= nil
-	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, nom == nil) -- sur PC, Roblox l'affiche à la place de « Quitter »
 	Interface.touche(sortie, if Interface.manette() then "ButtonB" else nil)
 	ProximityPromptService.Enabled = nom == nil
 	GuiService.TouchControlsEnabled = true -- l'attraction peut les cacher ; ils reviennent toujours

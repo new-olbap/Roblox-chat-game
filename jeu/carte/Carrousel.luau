@@ -86,6 +86,7 @@ end
 
 local quai = P(carrousel, V(10, 1, 16), centre * CFrame.new(26.2, 0.5, 0), O.GRENAT, { nom = "Quai" })
 O.invite(quai, "Monter", "Monter", "Carrousel (gratuit)")
+O.invite(quai, "ACote", "Monter avec quelqu'un", "Carrousel (gratuit)", true)
 O.lumiere(ampoule(carrousel, 0.6, centre * CFrame.new(12, 14.5, 6), O.CHAUD), O.CHAUD, 46, 1.2)
 
 return function(carte)

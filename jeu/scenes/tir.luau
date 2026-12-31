@@ -45,6 +45,10 @@ end
 
 return {
 	tireur = tireur,
+	jusqua = jusqua,
+	depart = function(): number
+		return depart
+	end,
 	images = 260,
 	ips = 20,
 	largeur = 844,
@@ -56,7 +60,9 @@ return {
 			local client = sim.arriver(nom)
 			sim.avancer(0.5)
 			O.corps(client, nom).CFrame = lignes["Ligne" .. i + 1].Sol.CFrame + V(0, 3, 0)
-			sim.avancer(0.2)
+		end
+		sim.avancer(0.2)
+		for i, nom in { "Ana", "Ben" } do -- tous les deux au stand avant le premier appui : on attend le deuxième
 			sim.appuyer(nom, lignes["Ligne" .. i + 1].Sol:FindFirstChildOfClass("ProximityPrompt"))
 			table.insert(tireurs, (tireur(sim, nom, if i == 1 then 0.45 else 0.75)))
 		end

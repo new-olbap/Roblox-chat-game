@@ -23,23 +23,15 @@ end
 function O.invite(sim: any, manege: string): any
 	return O.carte(sim.serveur).Attractions[manege].Quai:FindFirstChildOfClass("ProximityPrompt")
 end
--- Monte dans la grande roue : va au quai, appuie sur l'invite et choisit « rencontre » (par défaut) ou « amis ».
--- Sans appareil (fantome, sansAnimations), il n'y a pas de fenêtre : le choix part directement au serveur.
+-- Monte dans la grande roue : va au quai et appuie sur « Rencontrer quelqu'un » (par défaut) ou « Avec mes amis » (« amis »).
 function O.monterRoue(sim: any, nom: string, choix: string?)
 	local client, quai = sim.clientDe[nom], O.carte(sim.serveur).Attractions.GrandeRoue.Quai
 	O.corps(client or sim.serveur, nom).CFrame = quai.CFrame + V(0, 4, 0)
 	if client then
 		sim.avancer(0.2)
 	end
-	sim.appuyer(nom, O.invite(sim, "GrandeRoue"))
-	sim.avancer(0.15)
-	local bouton = client and O.bouton(client, if choix == "amis" then "Avec mes amis" else "Rencontrer quelqu'un")
-	if bouton then
-		sim.toucher(nom, bouton)
-	else
-		O.envoyer(sim, nom, "RoueChoix", choix or "rencontre")
-	end
-	sim.avancer(0.4)
+	sim.appuyer(nom, if choix == "amis" then quai.Amis else quai.Rencontre)
+	sim.avancer(0.55)
 end
 -- Une partie déjà commencée : ni tickets de bienvenue ni première partie de tir offerte. Le reste vient de « d ».
 function O.garde(sim: any, id: number, d: any)
@@ -110,11 +102,20 @@ end
 function O.donner(sim: any, nom: string, attribut: string): any
 	return sim.serveur.parCle["joueur:" .. nom]:GetAttribute(attribut)
 end
+-- Range un objet sous son texte, et sous ce texte d'une seule ligne. Les étiquettes d'un bouton portent aussi son mot : c'est lui qu'on veut.
+local function noter(textes: { [string]: any }, objet: any)
+	for _, texte in { objet.Text, (objet.Text:gsub("%s+", " ")) } do
+		local avant = textes[texte]
+		if objet:IsA("TextButton") or not (avant and avant:IsA("TextButton")) then
+			textes[texte] = objet
+		end
+	end
+end
 function O.menu(client: any): { [string]: any }
 	local t = {}
 	for _, objet in client.joueur.PlayerGui.Fete:GetDescendants() do
 		if objet:IsA("TextButton") or objet:IsA("TextLabel") then
-			t[objet.Text] = objet
+			noter(t, objet)
 		end
 	end
 	return t
@@ -129,7 +130,7 @@ function O.fenetre(client: any): (any, { [string]: any }?)
 			local textes = {}
 			for _, objet in cadre:GetDescendants() do
 				if (objet:IsA("TextButton") or objet:IsA("TextLabel") or objet:IsA("TextBox")) and O.visible(objet) then
-					textes[objet.Text] = objet
+					noter(textes, objet)
 				end
 			end
 			return cadre, textes
@@ -149,6 +150,32 @@ function O.bouton(client: any, texte: string): any
 		end
 	end
 	return contient or nil
+end
+-- Le bouton de Roblox que ce joueur voit autour de lui : allumé, à portée, et dont le texte contient celui-ci. Le plus proche s'il y en a deux.
+function O.prompt(client: any, texte: string): any
+	local corps, trouve, distance = O.corps(client, client.joueur.Name), nil, math.huge
+	for _, objet in client.jeu.Workspace:GetDescendants() do
+		if objet:IsA("ProximityPrompt") and objet.Enabled and objet.ActionText:find(texte, 1, true) then
+			local d = (objet.Parent.Position - corps.Position).Magnitude
+			if d <= objet.MaxActivationDistance and d < distance then
+				trouve, distance = objet, d
+			end
+		end
+	end
+	return trouve
+end
+-- Appuie sur ce qui porte ce texte : un bouton à l'écran ou, sinon, un bouton de Roblox (celui posé sur un joueur suit avec 0,2 s de retard).
+function O.agir(sim: any, nom: string, texte: string)
+	local client = sim.clientDe[nom]
+	local bouton = O.bouton(client, texte)
+	if bouton then
+		sim.toucher(nom, bouton)
+		return
+	end
+	if not O.prompt(client, texte) then
+		sim.avancer(0.25)
+	end
+	sim.appuyer(nom, assert(O.prompt(client, texte), `{nom} ne voit pas de bouton « {texte} »`))
 end
 function O.emissions(sim: any, client: any): { any }
 	local t = {}

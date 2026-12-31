@@ -50,6 +50,7 @@ Roblox ne permet pas de les écrire dans le fichier.
 |---|---|
 | Site Roblox : **Settings > Account Info** | Fais vérifier ton âge : c'est obligatoire pour ouvrir le jeu au public et pour parler au micro. Ton compte doit avoir au moins 2 jours |
 | Studio : **File > Experience Settings > Communication** | Allume **Enable Voice Chat** |
+| Studio : **File > Experience Settings > Security** | Allume **Allow Mesh / Image APIs** : le jeu fabrique lui-même les dessins de ses boutons. Sans ce réglage, les boutons n'ont que leurs mots |
 | Studio : **File > Avatar Settings**, menu **⋯** | Choisis **R15 Only** : un corps en 15 morceaux, pour les poses du tir, du cheval et du micro |
 | Creator Dashboard : ton jeu > **Configurations > Places** > ta place > **Access** | **Maximum Visitor Count** : 40, puis **Save Changes** |
 | Creator Dashboard : ton jeu > **Publish settings > Content ratings** | Remplis tout le questionnaire (15 minutes à 1 heure). Type **Game** ; « social hangout » : oui ; espaces privés : non. Vend des objets numériques (« digital goods ») : oui. Vend des objets au hasard (« random items ») : non, la machine à pince ne prend que des tickets et des pièces gagnés en jouant. « Media sharing » : oui aux deux questions, car le photomaton ouvre le partage de l'appareil et respecte `IsContentSharingAllowed`. Pour le reste, réponds selon ce qu'il y a dans le jeu |
@@ -88,23 +89,23 @@ Quand tu veux, une fois le jeu publié. En attendant, la boutique écrit « Bien
 
 | Lieu | Ce qu'on y fait |
 |---|---|
-| **Grande roue** (gratuite) | Choisis « Avec mes amis » ou « Rencontrer quelqu'un ». Une question drôle s'affiche dans la cabine de 4 places, avec un bouton « Autre question ». Arrêt de 5 secondes tout en haut, avec un feu d'artifice si vous êtes au moins deux. |
-| **Tir à la carabine** (20 pièces) | 4 places. 3, 2, 1, puis 45 secondes de cibles de plus en plus rapides. Série jusqu'à x3, duel si plusieurs places sont prises. 5 à 20 tickets selon l'adresse, 3 de plus en duel. La toute première partie est offerte. |
+| **Grande roue** (gratuite) | Au quai : **E** pour « Rencontrer quelqu'un », **F** pour « Avec mes amis ». Une question drôle s'affiche dans la cabine de 4 places, avec un bouton « Autre question ». Arrêt de 5 secondes tout en haut, avec un feu d'artifice si vous êtes au moins deux. |
+| **Tir à la carabine** (20 pièces) | 4 places. Un appui sur **E** et ça commence : 3, 2, 1, puis 45 secondes de cibles de plus en plus rapides. Série jusqu'à x3, duel si plusieurs places sont prises. 5 à 20 tickets selon l'adresse, 3 de plus en duel. La toute première partie est offerte. |
 | **Mégaphone** | Entre dans la file, choisis un thème, puis monte sur scène : 30 secondes, et ta voix porte sur toute la fête. Le public envoie des bravos, des rires et des confettis. Chacun peut le couper pour lui, ou signaler un tour. |
 | **Écran de débat** | Une question légère, deux dalles. 20 secondes pour choisir, 60 pour convaincre les autres à la voix, puis un dernier vote. Le camp qui a fait changer d'avis le plus de monde gagne. |
-| **Carrousel** (gratuit) | Choisis ton cheval parmi 12. Tour de 60 secondes, avec un mini-jeu d'anneaux si tu veux. Quatre anneaux réussis ensemble : tout s'illumine et chaque joueur qui en a attrapé au moins un gagne 3 tickets. |
-| **Buvettes** | Barbe à papa, pop-corn, crêpes, gaufres : 10 pièces, ou à préparer soi-même en 10 secondes. Deux gestes réussis sur trois donnent une grande version décorée. On peut manger, trinquer ou offrir sa part. |
+| **Carrousel** (gratuit) | 12 chevaux : appuie sur **E** quand celui que tu veux passe devant toi, son nom est écrit sur le bouton. Avec **F**, tu montes à côté de quelqu'un. Tour de 60 secondes, avec un mini-jeu d'anneaux si tu veux. Quatre anneaux réussis ensemble : tout s'illumine et chaque joueur qui en a attrapé au moins un gagne 3 tickets. |
+| **Buvettes** | Barbe à papa, pop-corn, crêpes, gaufres : **E** pour acheter (10 pièces), **F** pour préparer soi-même en 10 secondes. Deux gestes réussis sur trois donnent une grande version décorée. On peut manger, puis trinquer ou offrir sa part au joueur juste à côté. |
 | **Feu de camp** | Au bout du sentier de gauche, au calme : 8 coussins autour d'un feu qui grandit quand on s'assoit. Une question drôle s'affiche au-dessus, nouvelle toutes les 5 minutes ou par vote. On fait griller une guimauve, puis on la mange ou on l'offre à son voisin, qui accepte ou refuse. |
 | **Photomaton** | À droite de l'arche, pour 1 à 4 joueurs. Chacun dit « D'accord » et choisit sa pose. 3, 2, 1, quatre photos, puis la bande avec les pseudos et la date. Chacun peut la garder dans son album (12 au plus), la supprimer, ou l'enregistrer avec la fenêtre de partage de Roblox. |
 | **Scène de talents** | Au bout du sentier de droite. Entre dans la file, choisis blague, imitation, chant, danse ou histoire : 60 secondes sur scène, et ta voix porte jusqu'aux bancs. Le public réagit, puis donne de 1 à 5 étoiles ; seule la moyenne s'affiche. 5 tickets par passage, 3 de plus pour le meilleur du moment, 30 par jour au plus. |
-| **Attrape-surprise** (200 tickets ou 600 pièces) | Une grande machine à pince, 4 joueurs à la fois. On place la pince, on appuie : elle attrape toujours une boule. Titre, traînée de pas, aura, Fly ou lot secret : c'est tiré au hasard, et les chances sont écrites sur le panneau. Un lot qu'on a déjà, gagné ou acheté, rend 100 tickets. Le VIP n'est pas dans la machine : il se trouve seulement dans la boutique. |
+| **Attrape-surprise** (200 tickets ou 600 pièces) | Une grande machine à pince, 4 joueurs à la fois. On tient **E** appuyé pour payer en tickets, **F** en pièces : les chances s'affichent avant. On place la pince, on appuie : elle attrape toujours une boule. Titre, traînée de pas, aura, Fly ou lot secret : c'est tiré au hasard, et les chances sont écrites sur le panneau. Un lot qu'on a déjà, gagné ou acheté, rend 100 tickets. Le VIP n'est pas dans la machine : il se trouve seulement dans la boutique. |
 | **Les lots portés** | Les traînées suivent les pas, les auras tournent autour des pieds. Le Fly (bouton aux ailes, **V** au clavier, L2 à la manette) fait voler doucement, sous un plafond et entre les murs de la fête ; il se coupe pendant les activités. On choisit ce qu'on porte dans « Mes récompenses ». |
 | **La grande promenade** | Un chemin fait tout le tour de la fête, avec des petits bois et des bancs tournés vers les lumières. Des poteaux à flèches disent où mène chaque chemin. Trois panneaux « Bientôt » gardent la place des montagnes russes, de la maison hantée et des autos tamponneuses. |
 | **Colline** | À gauche. On monte les terrasses, et deux bancs en haut regardent toute la fête. |
 | **Étang** | À droite. Un ponton avec deux bancs face à face, des lanternes sur l'eau et quatre petits canards. |
 | **Labyrinthe** | À côté de l'étang. Passer l'arche lance le chronomètre : trouve la cloche et sonne-la. Le jeu garde ton record, et le meilleur temps s'affiche à l'entrée. |
 | **Coins détente** | 5 coins d'herbe et 18 coussins, loin les uns des autres pour que les conversations ne se mélangent pas. L'un d'eux est caché dans le petit bois. |
-| **Mon pseudo** | Dans Réglages : 12 polices, 12 couleurs, une couleur libre ou un dégradé. Ton nom change au-dessus de ta tête, et tout le monde le voit quand tu enregistres. Le titre gagné s'affiche dessous, et « AFK » au-dessus quand tu es absent. |
+| **Mon pseudo** | Dans le menu : 12 polices, 12 couleurs, une couleur libre ou un dégradé. Ton nom change au-dessus de ta tête, et tout le monde le voit quand tu enregistres. Le titre gagné s'affiche dessous, et « AFK » au-dessus quand tu es absent. |
 | **Spectacle de lumières** | Toutes les 10 minutes, 30 secondes de faisceaux et de feux d'artifice sur toute la fête. |
 
 On gagne 10 pièces par minute, 15 près d'un autre joueur, et 4 quand on est absent (5 minutes sans bouger ni parler). Chacun reçoit 100 tickets à sa première visite. Après 20 minutes de jeu, la course rapide et le super saut sont à lui pour toujours. Les pièces, les tickets et les essais ne se vendent pas en Robux. Les pièces, les tickets et les réglages sont gardés d'une visite à l'autre. Les joueurs se traversent : personne ne peut bloquer un passage ni pousser les autres.
@@ -117,19 +118,19 @@ Dans Studio, lance une partie seul avec **F5** (**Maj+F5** pour l'arrêter). Pou
 
 | Quoi | Ce que tu dois voir |
 |---|---|
-| Arrivée | Tu apparais devant l'arche. À gauche : tes pièces, tes tickets, « Mes récompenses », « Réglages » et un petit sac : la boutique. |
+| Arrivée | Tu apparais devant l'arche. À gauche : tes pièces, tes tickets, « Mes récompenses », « Pseudo », « Réglages » et « Boutique ». |
 | Carte et lumières | Fais le tour de la grande boucle : le chemin se voit partout, chaque stand s'ouvre vers lui, et rien n'éblouit. Regarde aussi un visage de près, au tir et dans un coin détente. Trop sombre ou trop clair : dis-le-moi. |
-| Grande roue, à 2 | Vous choisissez « Rencontrer quelqu'un » : même cabine, même question. Arrêt de 5 secondes en haut, puis « Encore un tour ? ». Descends aussi en plein vol : tu es reposé sur le quai. |
-| Tir, seul puis à 2 | Arrive en courant et appuie sur **E** : ton personnage s'arrête net, sans courir sur place. 20 pièces en moins, la caméra passe derrière ton épaule, 3-2-1. À deux, le même départ et les scores au-dessus du stand. « Quitter » avant le départ rend les 20 pièces. |
+| Grande roue, à 2 | Au quai, appuyez tous les deux sur **E** (« Rencontrer quelqu'un ») : même cabine, même question. Arrêt de 5 secondes en haut, puis « Encore un tour ? ». Descends aussi en plein vol : tu es reposé sur le quai. |
+| Tir, seul puis à 2 | Arrive en courant et appuie sur **E** : ton personnage s'arrête net, sans courir sur place. 20 pièces en moins, la caméra passe derrière ton épaule, 3-2-1. À deux, le même départ et les scores au-dessus du stand. « Quitter » avant le départ rend les 20 pièces. À la fin, le bouton de Roblox revient avec « Rejouer ». |
 | Mégaphone, à 2 | L'un entre dans la file et monte. L'autre lui envoie des bravos, puis coupe le mégaphone pour lui dans « Options ». |
 | Débat, à 2 | Un joueur sur chaque dalle. L'un change de camp pendant le « Dernier vote ! » : l'autre camp gagne, avec des confettis. |
-| Carrousel, à 2 | Montez, touchez « Jouer aux anneaux » et attrapez-en quatre ensemble dans le même tour. |
-| Buvettes, à 2 | Achète une crêpe : elle arrive dans ta main. Prépare pendant que l'autre reste collé au comptoir : tu vois quand même ta crêpe. Mange, trinque côte à côte. Puis offre ta part à l'autre quand il n'a plus rien en main : il accepte ou refuse. |
-| Feu de camp, seul puis à 3 | Assieds-toi : le feu grandit, et deux boutons arrivent. Fais griller une guimauve et retire-la quand elle est dorée, vers 6 secondes ; à 10, elle brûle. À 3 : « Autre question » attend la majorité. Offre ta guimauve : l'autre accepte ou refuse. Lève-toi pendant la cuisson : tout se range. |
+| Carrousel, à 2 | Au quai, regarde le nom du cheval changer sur le bouton, puis monte. L'autre monte à côté avec **F**. Touchez « Jouer aux anneaux » et attrapez-en quatre ensemble dans le même tour. |
+| Buvettes, à 2 | Achète une crêpe avec **E** : elle arrive dans ta main. Prépare avec **F** pendant que l'autre reste collé au comptoir : tu vois quand même ta crêpe. Mange. Côte à côte, un bouton de Roblox apparaît sur l'autre joueur : « Trinquer » s'il tient quelque chose, « Offrir » s'il n'a rien. Il accepte ou refuse. |
+| Feu de camp, seul puis à 3 | Assieds-toi : le feu grandit, et deux boutons de Roblox arrivent sur les flammes. Fais griller une guimauve et retire-la quand elle est dorée, vers 6 secondes ; à 10, elle brûle. À 3 : « Autre question » attend la majorité. Offre ta guimauve : l'autre accepte ou refuse. Lève-toi pendant la cuisson : tout se range. |
 | Photomaton, seul puis à 2 | Entre dans la cabine avec **E**, choisis le fond, le cadre et ta pose, puis « D'accord ». Garde la bande dans ton album et retrouve-la avec **F** devant la cabine, ou dans Réglages. À 2 : rien ne part sans l'accord des deux. « Quitter » pendant le 3-2-1 : tu ressors devant la cabine. |
 | Scène de talents, à 2 | L'un entre dans la file, choisit un thème et monte. L'autre s'approche des bancs, envoie des bravos, puis met ses étoiles à la fin. Avec un seul vote, la moyenne reste cachée : c'est voulu. Essaie aussi « Danse », et « Options » pour couper le son. |
-| Mon pseudo, à 2 | Dans Réglages, touche « Mon pseudo », choisis une police et deux couleurs. Ton nom change tout de suite au-dessus de ta tête ; l'autre le voit après « Enregistrer ». Écris dans la discussion : la bulle reste au-dessus du nom. Regarde bien la 6e police, la gothique en pixels. |
-| Attrape-surprise | Pour essayer tout de suite : dans `ReplicatedStorage > Commun > Config`, mets `TICKETS_BIENVENUE` à 2000, et remets 100 après. Appuie sur **E** devant la machine, choisis « 200 tickets », confirme, place la pince et appuie. La boule s'ouvre devant toi, avec sa couleur et son nom. Essaie aussi « Passer » et « Quitter » en plein essai : le lot est quand même à toi. À 2, chacun de son côté. |
+| Mon pseudo, à 2 | Dans le menu, touche « Mon pseudo », choisis une police et deux couleurs. Ton nom change tout de suite au-dessus de ta tête ; l'autre le voit après « Enregistrer ». Écris dans la discussion : la bulle reste au-dessus du nom. Regarde bien la 6e police, la gothique en pixels. |
+| Attrape-surprise | Pour essayer tout de suite : dans `ReplicatedStorage > Commun > Config`, mets `TICKETS_BIENVENUE` à 2000, et remets 100 après. Devant la machine, les chances s'affichent en haut de l'écran. Tiens **E** appuyé (200 tickets) ou **F** (600 pièces), place la pince et appuie. La boule s'ouvre devant toi, avec sa couleur et son nom. Essaie aussi « Passer » et « Quitter » en plein essai : le lot est quand même à toi. À 2, chacun de son côté. |
 | Mes récompenses, boutique | Mets puis range un lot. Dans la boutique, tout est marqué « Bientôt » tant que les numéros des articles sont à 0 : c'est normal. |
 | Traînées, auras, Fly | Dans la boutique, « Essayer 10 s » marche sans rien payer. Traînée : marche, elle te suit et s'efface. Aura : elle tourne à tes pieds et disparaît quand tu t'assois. Fly : tu décolles tout seul ; garde le saut appuyé pour monter, avance en regardant vers le bas pour descendre, cogne-toi à un toit et à un mur ; à la fin, tu reviens d'où tu es parti. |
 | Lot secret | Dans `Config`, mets `TICKETS_BIENVENUE` à 2000. À la ligne du lot `Secret`, mets `chance = 100`, et 0 à tous les autres. Gagne-le, puis « Mes récompenses », « Lancer » : lève la tête, 30 secondes. Relance : on te dit d'attendre. Remets ensuite 100 tickets et les vraies chances. |
@@ -151,7 +152,7 @@ Tout est dans `ReplicatedStorage > Commun` (fenêtre **Explorer**), un fichier p
 
 | Je veux changer… | Fichier | Ligne |
 |---|---|---|
-| Le style des menus et des boutons, de 1 à 5 ([les voir](apercus/styles.png)). Les enseignes et la plupart des panneaux de la carte gardent le leur | `Style` | `NUMERO` |
+| Les trois couleurs et les deux polices des menus et des boutons | `Style` | `papier`, `encre`, `vif`, `policeTitre`, `policeTexte` |
 | Les pièces au départ et par minute, le cadeau de bienvenue, l'absence | `Config` | `PIECES_DEPART`, `PIECES_PAR_MINUTE`, `TICKETS_BIENVENUE`, `ABSENT` |
 | La machine à pince : le prix, les chances (leur total doit faire 100, et 17,99 s'écrit `17.99`) et la part de chaque modèle | `Config` | `ESSAI`, `SORTES`, `MODELES` |
 | La course rapide et le super saut : après combien de minutes, et leur force | `Config` | `MINUTES_AVANTAGES`, `VITESSE`, `SAUT` |
@@ -179,6 +180,7 @@ Tout est dans `ReplicatedStorage > Commun` (fenêtre **Explorer**), un fichier p
 | `jeu/src` | Les scripts : `commun` (réglages et règles), `serveur`, `client` ; un fichier par attraction |
 | `jeu/carte` | La carte : un fichier par lieu |
 | `jeu/sons` | La musique et les sons, et le programme qui les fabrique |
+| `jeu/icones` | Les 72 dessins des boutons, et le programme qui en fait les planches : `node jeu/icones/planches.mjs` |
 | `jeu/essais` | Les essais : ils jouent les vrais scripts sans Studio, grâce à `jeu/simulateur.luau` |
 | `jeu/scenes` | Les scènes des aperçus |
 | `blender/pieces` | Le code qui modélise chaque élément |
@@ -206,4 +208,4 @@ Sous Windows, écris `python` à la place de `python3`.
 
 Un aperçu (depuis `jeu`) : `lune run filmer.luau <scène>`, `node ecran.mjs <scène> surfaces`, `python3 ../blender/modeles.py film <scène>`, `node ecran.mjs <scène>`, `node ecran.mjs <scène> video`. Les scènes sont dans `jeu/scenes`. Les images de la carte : `python3 modeles.py apercus hd`, dans `blender`.
 
-Polices : Fredoka, Fredoka One et Nunito ; pour les pseudos, Source Sans Pro, Montserrat, Denk One, Comic Neue Angular, Blaka, Press Start 2P, Merriweather, Sarpanch, Grenze Gotisch et Kalam. Toutes sous licence OFL (dans `blender` et `blender/polices`).
+Polices : Bangers et Roboto Condensed pour les menus et les enseignes ; Fredoka pour les lettres des modèles ; pour les pseudos, Source Sans Pro, Montserrat, Fredoka One, Denk One, Comic Neue Angular, Blaka, Press Start 2P, Merriweather, Nunito, Sarpanch, Grenze Gotisch et Kalam. Toutes sous licence OFL (dans `blender`, `blender/polices` et `jeu/polices`).

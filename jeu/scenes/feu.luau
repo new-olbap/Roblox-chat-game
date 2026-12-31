@@ -84,7 +84,7 @@ return {
 		end
 		for _, g in GESTES do
 			if n == math.round(g[1] * IPS) then
-				sim.toucher(g[2], assert(O.bouton(sim.clientDe[g[2]], g[3]), g[3]))
+				O.agir(sim, g[2], g[3])
 			end
 		end
 	end,

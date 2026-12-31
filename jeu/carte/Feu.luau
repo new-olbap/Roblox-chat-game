@@ -56,6 +56,10 @@ end
 local lumiere = feu.Lueur.PointLight
 lumiere.Color, lumiere.Range, lumiere.Brightness = O.hex("FFB066"), Regles.portee(Regles.taille(0)), 1.1
 
+-- 5. Les deux boutons de Roblox. Éteints : client/Feu.luau les allume pour ceux qui sont assis.
+O.invite(feu.Lueur, "Griller", "Griller une guimauve", "Feu de camp").Enabled = false
+O.invite(feu.Lueur, "Question", "Autre question", "Feu de camp", true).Enabled = false
+
 return function(carte)
 	local f = carte.Coins.Feu
 	assert(f.Lueur.PointLight and #f.Braises:GetChildren() == 8 and f:FindFirstChild("Coussin" .. Regles.PLACES))

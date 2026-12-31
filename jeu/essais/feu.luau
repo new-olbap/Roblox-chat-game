@@ -49,8 +49,11 @@ local function lit(client: any, texte: string): any
 	return nil
 end
 local function toucher(sim: any, nom: string, texte: string)
-	sim.toucher(nom, assert(O.bouton(sim.clientDe[nom], texte), nom .. " n'a pas le bouton " .. texte))
+	O.agir(sim, nom, texte)
 	sim.avancer(0.1)
+end
+local function voit(client: any, texte: string): any -- un bouton de Roblox
+	return O.prompt(client, texte)
 end
 -- Pose le bâton au-dessus du feu, attend, et le retire.
 local function griller(sim: any, nom: string, secondes: number): string
@@ -218,13 +221,13 @@ essai("le vote : son bouton, le retirer, se lever, partir, le double appui et la
 	local avant = numero(sim)
 	toucher(sim, "Ana", "Autre question")
 	sim.avancer(1)
-	assert(lit(ben, "1 voix sur 3 pour changer") and O.bouton(ana, "Annuler mon vote") and O.bouton(ben, "Autre question"))
+	assert(lit(ben, "1 voix sur 3 pour changer") and voit(ana, "Annuler mon vote") and voit(ben, "Autre question"))
 	toucher(sim, "Ana", "Annuler mon vote")
-	assert(feu:GetAttribute("FeuPour") == 0 and O.bouton(ana, "Autre question"), "un deuxième appui le retire")
+	assert(feu:GetAttribute("FeuPour") == 0 and voit(ana, "Autre question"), "un deuxième appui le retire")
 	sim.avancer(1)
-	sim.toucher("Ana", O.bouton(ana, "Autre question"))
+	sim.appuyer("Ana", voit(ana, "Autre question"))
 	sim.avancer(0.1)
-	sim.toucher("Ana", O.bouton(ana, "Annuler mon vote"))
+	sim.appuyer("Ana", voit(ana, "Annuler mon vote"))
 	sim.avancer(0.1)
 	assert(feu:GetAttribute("FeuPour") == 1, "un doigt qui tremble ne vote qu'une fois")
 
@@ -233,7 +236,7 @@ essai("le vote : son bouton, le retirer, se lever, partir, le double appui et la
 	sim.sauter("Ana")
 	sim.avancer(1)
 	assert(feu:GetAttribute("FeuPour") == 1 and feu:GetAttribute("FeuAssis") == 3 and numero(sim) == avant, "Ana se lève avec sa voix")
-	assert(not O.bouton(ana, "Autre question") and not O.donner(sim, "Ana", "FeuVote"))
+	assert(not voit(ana, "Autre question") and not voit(ana, "Griller") and not O.donner(sim, "Ana", "FeuVote"))
 	O.envoyer(sim, "Ana", "FeuAutre", avant, true)
 	assert(feu:GetAttribute("FeuPour") == 1, "un joueur debout ne vote pas")
 	sim.partir("Ben")
@@ -264,8 +267,8 @@ essai("la guimauve : blanche, dorée, brune ou brûlée, et retirée toute seule
 	for i, cas in { { 2, "blanche" }, { 6.2, "doree" }, { 8.8, "brune" }, { 11, "brulee" }, { 14, "brulee" } } do
 		local vues, debut, avant = {}, sim.heure, #sim.emissions
 		toucher(sim, "Ana", "Griller une guimauve")
-		assert(objet(sim.serveur, "Ana"):GetAttribute("FeuGrille") and O.bouton(ana, "Retirer"), "le bâton est au-dessus du feu")
-		assert(not O.bouton(ana, "Manger") and not O.bouton(ana, "Autre question"), "un seul bouton : retirer")
+		assert(objet(sim.serveur, "Ana"):GetAttribute("FeuGrille") and voit(ana, "Retirer"), "le bâton est au-dessus du feu")
+		assert(not O.bouton(ana, "Manger") and not voit(ana, "Autre question") and not voit(ana, "Griller"), "un seul bouton : retirer")
 		O.envoyer(sim, "Ana", "BuvetteManger")
 		O.envoyer(sim, "Ana", "BuvetteOffrir", sim.serveur.parCle["joueur:Ben"])
 		local bout = objet(sim.serveur, "Ana").Handle.CFrame:PointToWorldSpace(V(0, 1.5, 0)) - V(-94, 0, 98.5)
@@ -288,13 +291,14 @@ essai("la guimauve : blanche, dorée, brune ou brûlée, et retirée toute seule
 		end
 		assert(#vues < 8 or O.luminance(vues[#vues]) < O.luminance(vues[1]) - 0.25, "le voisin l'a vue dorer petit à petit")
 		assert((#sim.emissions > avant) == (cas[2] == "doree"), "des étincelles seulement pour la parfaite")
-		assert(O.bouton(ana, "Manger") and O.bouton(ana, "Offrir") and not O.bouton(ana, "Griller"), "ensuite, c'est une gourmandise")
+		sim.avancer(0.2)
+		assert(O.bouton(ana, "Manger") and voit(ana, "Offrir ta guimauve") and not voit(ana, "Griller"), "ensuite, c'est une gourmandise")
 		for _ = 1, 3 do
 			sim.avancer(1.2)
 			toucher(sim, "Ana", "Manger")
 		end
 		sim.avancer(1)
-		assert(not objet(sim.serveur, "Ana") and O.bouton(ana, "Griller"))
+		assert(not objet(sim.serveur, "Ana") and voit(ana, "Griller"))
 		sim.avancer(Feu.ENTRE_GUIMAUVES)
 	end
 	assert(O.donner(sim, "Ana", "Pieces") >= argent, "c'est gratuit")
@@ -302,7 +306,7 @@ essai("la guimauve : blanche, dorée, brune ou brûlée, et retirée toute seule
 	-- Deux appuis à la suite n'en donnent qu'une, et la suivante attend un peu.
 	toucher(sim, "Ana", "Griller")
 	O.envoyer(sim, "Ana", "FeuGriller")
-	sim.toucher("Ana", O.bouton(ana, "Retirer"))
+	sim.appuyer("Ana", voit(ana, "Retirer"))
 	sim.avancer(0.2)
 	assert(O.donner(sim, "Ana", "FeuGrille"), "le deuxième appui d'un doigt pressé ne la retire pas")
 	sim.avancer(1)
@@ -324,7 +328,7 @@ essai("se lever, mourir ou partir en grillant : le bâton disparaît et rien ne 
 			assert(not (o:IsA("Tool") and o.Name == "Guimauve" and o:FindFirstAncestorOfClass("Workspace")), quoi .. " : un bâton traîne")
 		end
 		assert(not O.donner(sim, "Ana", "FeuGrille") and not O.donner(sim, "Ana", "BuvettePlat") and not O.donner(sim, "Ana", "FeuPlace"), quoi)
-		assert(not O.bouton(ana, "Retirer") and not O.bouton(ana, "Griller") and not O.bouton(ana, "Manger"), quoi .. " : plus de boutons")
+		assert(not voit(ana, "Retirer") and not voit(ana, "Griller") and not O.bouton(ana, "Manger"), quoi .. " : plus de boutons")
 	end
 	local camera = ana.camera.CameraType
 	toucher(sim, "Ana", "Griller")
@@ -380,7 +384,7 @@ essai("offrir une guimauve à son voisin assis : il accepte ou il refuse", funct
 		local vue = objet(client, "Ben")
 		assert(pareilles(vue.Guimauve__Var.Color, couleur) and vue.Guimauve__Var.Transparency == 0, "toujours dorée, chez tout le monde")
 	end
-	assert(O.siegeDe(sim.serveur, "Ben") and O.bouton(sim.clientDe.Ben, "Manger") and O.bouton(sim.clientDe.Ana, "Griller"), "et chacun reste assis")
+	assert(O.siegeDe(sim.serveur, "Ben") and O.bouton(sim.clientDe.Ben, "Manger") and voit(sim.clientDe.Ana, "Griller"), "et chacun reste assis")
 
 	-- Celui qui tient déjà son bâton au-dessus du feu n'en reçoit pas une deuxième.
 	sim.avancer(5)

@@ -20,6 +20,7 @@ Je n'ai jamais pu lancer Roblox. Regarde surtout :
 - [ ] La lumière : trop sombre, trop claire, ou juste bien ?
 - [ ] Les mains : au tir, sur un cheval du carrousel, avec une crêpe.
 - [ ] Les boutons sur un petit écran : **Test > Device Emulator**. Le vrai téléphone, c'est à l'étape 3.
+- [ ] Au quai de la grande roue et devant une buvette, il y a deux boutons de Roblox (**E** et **F**) : sont-ils bien l'un au-dessus de l'autre, sans se cacher ?
 - [ ] Est-ce que ça reste fluide quand tu fais le tour de la fête ?
 
 Envoie-moi une photo d'écran de tout ce qui te semble bizarre. [La liste complète est ici](README.md#tester).
@@ -29,7 +30,7 @@ Envoie-moi une photo d'écran de tout ce qui te semble bizarre. [La liste compl�
 - [ ] Choisis le nom : cherche-le d'abord dans Roblox. S'il existe déjà, prends-en un autre.
 - [ ] Choisis la description avec soin : Roblox s'en sert pour décider de l'âge. Si elle parle de discuter ou de rencontrer des gens, le jeu sera réservé aux 16 ans et plus.
 - [ ] **File > Publish** : écris ce nom et cette description, puis **Save**. N'appuie pas sur **Continue** : le jeu reste pour toi seul.
-- [ ] Fais [les réglages à la main](README.md#réglages-à-faire-une-seule-fois-à-la-main), puis refais **File > Publish**.
+- [ ] Fais [les réglages à la main](README.md#réglages-à-faire-une-seule-fois-à-la-main), puis refais **File > Publish**. Si les boutons n'ont plus que leurs mots, sans dessin, il manque le réglage **Allow Mesh / Image APIs**.
 - [ ] Envoie [les sons](README.md#envoyer-les-sons), puis refais **File > Publish**.
 - [ ] Essaie sur un vrai téléphone. Sur le [Creator Dashboard](https://create.roblox.com/dashboard/creations), passe la souris sur l'image du jeu, puis **⋯ > Copy URL**. Ouvre ce lien sur ton téléphone, avec le même compte Roblox. Compte les secondes entre « Jouer » et ton premier pas. Puis fais le tour de la fête : est-ce que ça saccade ?
 

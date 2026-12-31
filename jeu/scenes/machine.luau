@@ -1,18 +1,9 @@
--- Un essai à la machine à pince, sur un téléphone : choisir, confirmer, placer la pince au doigt, attraper, puis la boule s'ouvre. Ben et Clo jouent à côté.
+-- Un essai à la machine à pince, sur un téléphone : tenir le bouton de Roblox, placer la pince au doigt, attraper, puis la boule s'ouvre. Ben joue à côté.
 local rbx = require("@lune/roblox")
 local V, Enum = rbx.Vector3.new, rbx.Enum
 
-local function rond(O: any, ana: any, cote: number): any -- le manche à gauche (0), le bouton rouge à droite (1)
-	for _, objet in ana.joueur.PlayerGui.Fete:GetChildren() do
-		if objet:IsA("TextButton") and O.visible(objet) and objet.Text == "" and objet.AnchorPoint.X == cote then
-			return objet
-		end
-	end
-	error("ce bouton rond n'est pas à l'écran")
-end
-
 return {
-	images = 260,
+	images = 230,
 	ips = 20,
 	largeur = 844,
 	hauteur = 390,
@@ -24,39 +15,37 @@ return {
 			sim.avancer(0.5)
 			O.corps(client, nom).CFrame = cotes["Cote" .. i].Sol.CFrame + V(0, 4, 0)
 			sim.avancer(0.2)
-			sim.appuyer(nom, cotes["Cote" .. i].Sol:FindFirstChildOfClass("ProximityPrompt"))
-			sim.avancer(0.8)
 		end
 		sim.serveur.require(sim.serveur.jeu:GetService("ReplicatedStorage").Commun.Lots).tirer = function()
 			return "Aura/Lune"
 		end
+		local ana = sim.clientDe.Ana
+		ana.tirer(sim.serveur.double(cotes.Cote1.Sol.Tickets, ana), "PromptShown")
 		return "Ana"
 	end,
 	chaque = function(sim, O, n)
-		local ana = sim.clientDe.Ana
+		local ana, cotes = sim.clientDe.Ana, O.carte(sim.serveur).Machine.Cotes
+		local manche, prise = ana.joueur.PlayerGui.Fete.Manche, ana.joueur.PlayerGui.Fete.Prise
 		local function deplacer(x: number, y: number, etat: string)
-			local socle = rond(O, ana, 0)
-			local milieu = socle.AbsolutePosition + socle.AbsoluteSize / 2
+			local milieu = manche.AbsolutePosition + manche.AbsoluteSize / 2
 			sim.entree("Ana", { UserInputType = Enum.UserInputType.Touch, Position = V(milieu.X + x, milieu.Y + y, 0), etat = etat })
 		end
 		if n == 20 then
-			local _, textes = O.fenetre(ana)
-			sim.toucher("Ana", textes["200 tickets"].Parent)
-		elseif n == 36 then
-			sim.toucher("Ana", O.bouton(ana, "Confirmer"))
-		elseif n == 40 then
-			O.envoyer(sim, "Ben", "MachinePayer", "tickets")
-		elseif n == 56 then
-			sim.toucher("Ana", rond(O, ana, 0), "Begin")
-		elseif n > 56 and n <= 62 then
-			deplacer((n - 56) * -7, 0, "Change")
-		elseif n > 72 and n <= 80 then
-			deplacer(-42 + (n - 72) * 7, (n - 72) * -4, "Change")
-		elseif n == 92 then
+			ana.tirer(sim.serveur.double(cotes.Cote1.Sol.Tickets, ana), "PromptHidden")
+			sim.appuyer("Ana", cotes.Cote1.Sol.Tickets)
+		elseif n == 30 then
+			sim.appuyer("Ben", cotes.Cote2.Sol.Tickets)
+		elseif n == 44 then
+			sim.toucher("Ana", manche, "Begin")
+		elseif n > 44 and n <= 50 then
+			deplacer((n - 44) * -7, 0, "Change")
+		elseif n > 60 and n <= 68 then
+			deplacer(-42 + (n - 60) * 7, (n - 60) * -4, "Change")
+		elseif n == 80 then
 			deplacer(0, 0, "End")
+		elseif n == 88 then
+			sim.toucher("Ana", prise)
 		elseif n == 100 then
-			sim.toucher("Ana", rond(O, ana, 1))
-		elseif n == 110 then
 			O.envoyer(sim, "Ben", "MachineAttraper", 0.5, -2.4)
 		end
 	end,

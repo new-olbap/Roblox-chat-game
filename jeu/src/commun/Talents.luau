@@ -28,7 +28,7 @@ Talents.THEMES = {
 	{
 		nom = "Blague",
 		aide = "Fais rire les bancs.",
-		couleur = "rose",
+		couleur = "rouge",
 		idees = {
 			"Pourquoi les fantômes ratent leurs blagues ? On voit tout de suite au travers !",
 			"Que dit la lune au soleil ? Dis donc, on ne fait que se croiser !",
@@ -58,7 +58,7 @@ Talents.THEMES = {
 	{
 		nom = "Chant",
 		aide = "Avec ou sans musique.",
-		couleur = "cyan",
+		couleur = "canard",
 		musique = true,
 		idees = {
 			"Chante ta liste de courses comme un grand opéra.",
@@ -74,7 +74,7 @@ Talents.THEMES = {
 	{
 		nom = "Danse",
 		aide = "Trois danses au choix.",
-		couleur = "violet",
+		couleur = "grenat",
 		danse = true,
 		conseil = "Choisis ta danse : tout le public te regarde !",
 		idees = {

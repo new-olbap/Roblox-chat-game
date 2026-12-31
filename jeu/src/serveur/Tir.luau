@@ -1,5 +1,6 @@
 -- Stand de tir : une manche part avec ceux qui sont installés, et montre à tous les mêmes cibles au même moment.
 -- Le serveur tire les cibles au sort, juge chaque tir et compte les points ; les appareils ne font que montrer.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -100,7 +101,7 @@ local function terminer(m: Manche, duel: boolean)
 		end)
 	end
 	for _, l in m.lignes do
-		local joueur, poste = l.joueur :: Player, l.poste :: Noyau.Poste
+		local joueur = l.joueur :: Player
 		local ancien = (l.donnees :: Noyau.Donnees).records.Tir or 0
 		local tickets = encaisser(l, duel)
 		local gagne = table.find(gagnants, l) ~= nil
@@ -114,11 +115,7 @@ local function terminer(m: Manche, duel: boolean)
 		if gagne or l.score > ancien or tickets >= Tir.TICKETS_FETE then
 			Noyau.dire(nil, "TirFete", l.modele.Name)
 		end
-		task.delay(Tir.GARDE, function()
-			if l.poste == poste and l.manche == m then -- toujours là, et n'a pas rejoué
-				poste.quitter()
-			end
-		end)
+		task.delay(Tir.GARDE, (l.poste :: Noyau.Poste).quitter)
 	end
 	table.clear(m.lignes)
 end
@@ -156,11 +153,21 @@ local function derouler(m: Manche)
 	terminer(m, duel)
 end
 
+-- Un autre joueur est au stand, libre de venir jouer contre lui.
+local function rivalPossible(l: Ligne): boolean
+	for _, autre in Players:GetPlayers() do
+		if autre ~= l.joueur and Noyau.libre(autre) and Noyau.pres(autre, l.modele.Sol.Position, Tir.PRES) then
+			return true
+		end
+	end
+	return false
+end
+
 -- La ligne a payé : elle entre dans la manche ouverte, ou en ouvre une.
 local function entrer(l: Ligne)
 	local m = ouverte
 	if not m then
-		m = { depart = maintenant() + Tir.ATTENTE + Tir.REBOURS, lignes = {}, levers = {} }
+		m = { depart = maintenant() + (if rivalPossible(l) then Tir.ATTENTE else 0) + Tir.REBOURS, lignes = {}, levers = {} }
 		ouverte = m
 		task.defer(derouler, m)
 	end
@@ -234,25 +241,6 @@ for _, modele in stand.Lignes:GetChildren() do
 		entrer(l)
 	end)
 end
-
-Noyau.ecouter("TirCommencer", function(player)
-	local l = parJoueur[player]
-	local m = l and l.manche
-	if m and m == ouverte then
-		ouverte = nil
-		m.depart = maintenant() + Tir.REBOURS
-		for _, autre in m.lignes do
-			autre.modele:SetAttribute("Depart", m.depart)
-		end
-	end
-end)
-
-Noyau.ecouter("TirRejouer", function(player)
-	local l = parJoueur[player]
-	if l and l.etat == "finie" and payer(l) then
-		entrer(l) -- l'état change tout de suite : un deuxième appui ne paie pas
-	end
-end)
 
 -- « cible » : celle que le joueur dit avoir touchée, 0 pour un tir dans le vide. « x, y » : où va le bouchon, pour le montrer aux autres.
 -- shortcut: on croit le joueur quand il dit « touché », la visée n'est pas rejugée ; à revoir si des tricheurs raflent les lots.

@@ -17,7 +17,7 @@ local centre = carte.Ambiance.Centre :: BasePart
 local TOUR = Anim.TOUR
 local PARTOUT = 1000 -- studs : on voit le spectacle de toute la fête
 local CIEL = carte.Attractions.GrandeRoue.Centre.Position + Vector3.new(0, 58, 0) -- là où tout le monde regarde
-local PALETTE = { Interface.couleur("rose"), Interface.couleur("jaune"), Interface.couleur("cyan"), Interface.couleur("violet") }
+local PALETTE = { Interface.couleur("rouge"), Interface.couleur("jaune"), Interface.couleur("canard"), Interface.couleur("grenat") }
 
 -- De 0 à 1, sans départ ni arrivée brusques.
 local function doux(x: number): number

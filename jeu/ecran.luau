@@ -9,13 +9,14 @@ local CADRE = "Size Position AnchorPoint ZIndex LayoutOrder Rotation AutomaticSi
 local TEXTE = CADRE
 	.. "Text TextColor3 TextTransparency TextSize FontFace TextScaled TextWrapped RichText TextXAlignment TextYAlignment "
 	.. "TextTruncate LineHeight MaxVisibleGraphemes TextStrokeColor3 TextStrokeTransparency "
+local IMAGE = CADRE .. "Image ImageContent ImageTransparency ImageColor3 ImageRectOffset ImageRectSize ScaleType SliceCenter SliceScale"
 local PROPRIETES = {
 	Frame = CADRE,
 	TextLabel = TEXTE,
 	TextButton = TEXTE,
 	TextBox = TEXTE .. "PlaceholderText PlaceholderColor3",
-	ImageLabel = CADRE .. "Image ImageTransparency",
-	ImageButton = CADRE .. "Image ImageTransparency",
+	ImageLabel = IMAGE,
+	ImageButton = IMAGE,
 	ViewportFrame = CADRE .. "ImageTransparency",
 	VideoFrame = CADRE,
 	CanvasGroup = CADRE .. "GroupColor3 GroupTransparency",
@@ -65,6 +66,10 @@ local function convertir(v: any): any
 		return { v.Scale, v.Offset }
 	elseif genre == "UDim2" then
 		return { v.X.Scale, v.X.Offset, v.Y.Scale, v.Y.Offset }
+	elseif genre == "Content" then
+		return v.Uri -- « opaque://n » : une image faite par le jeu, gardée dans sim.images
+	elseif genre == "Rect" then
+		return { v.Min.X, v.Min.Y, v.Max.X, v.Max.Y }
 	elseif genre == "Vector2" then
 		return { convertir(v.X), convertir(v.Y) }
 	elseif genre == "Vector3" then

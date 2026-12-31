@@ -38,9 +38,8 @@ end
 local function envoyer(sim: any, nom: string, ...: any)
 	sim.clientDe[nom].jeu:GetService("ReplicatedStorage").Reseau.Action:FireServer(...)
 end
-local function commander(sim: any, nom: string, numero: number, texte: string)
-	sim.appuyer(nom, buvette(sim.serveur, numero).Comptoir.Commander)
-	sim.toucher(nom, O.bouton(sim.clientDe[nom], texte))
+local function commander(sim: any, nom: string, numero: number, quoi: string) -- « Acheter » ou « Preparer »
+	sim.appuyer(nom, buvette(sim.serveur, numero).Comptoir[quoi])
 end
 -- Une gourmandise en main, animation d'arrivée finie.
 local function acheter(sim: any, nom: string, numero: number)
@@ -125,32 +124,36 @@ end)
 -- 3. Acheter
 essai("acheter : payé une seule fois, objet en main, double appui, sans argent, trop loin", function()
 	local sim = fete(3, { "Ana", "Ben" })
-	assert(not O.bouton(sim.clientDe.Ana, "Manger"), "rien en main : pas de boutons")
-	sim.appuyer("Ana", buvette(sim.serveur, 3).Comptoir.Commander)
-	local cadre, textes = O.fenetre(sim.clientDe.Ana)
-	assert(cadre and textes["Crêpes"] and textes["Acheter (10 pièces)"] and textes["Préparer moi-même (gratuit)"], "deux gros boutons")
-	assert(not O.fenetre(sim.clientDe.Ben), "la fenêtre ne s'ouvre que chez celui qui commande")
-	sim.toucher("Ana", textes["Acheter (10 pièces)"])
+	local ana, ben = sim.clientDe.Ana, sim.clientDe.Ben
+	local acheterIci, preparerIci = O.prompt(ana, "Acheter (10 pièces)"), O.prompt(ana, "Préparer moi-même")
+	assert(acheterIci.ObjectText == "Crêpes" and preparerIci.ObjectText == "Crêpes (gratuit)" and acheterIci.HoldDuration == 0, "deux boutons de Roblox")
+	assert(acheterIci.KeyboardKeyCode ~= preparerIci.KeyboardKeyCode and acheterIci.GamepadKeyCode ~= preparerIci.GamepadKeyCode, "deux touches : on les voit ensemble")
+	assert(not O.bouton(ana, "Manger") and not O.prompt(ana, "Offrir") and not O.prompt(ana, "Trinquer"), "rien en main : rien d'autre")
+	commander(sim, "Ana", 3, "Acheter")
 	for _ = 1, 5 do -- double appui, et un tricheur qui insiste
 		envoyer(sim, "Ana", "BuvetteAcheter", 3, false)
 		envoyer(sim, "Ana", "BuvetteAcheter", 3, true)
 	end
 	assert(pieces(sim, "Ana") == 30, "payé une seule fois : " .. pieces(sim, "Ana"))
-	assert(not O.fenetre(sim.clientDe.Ana), "la fenêtre se referme")
+	assert(not O.fenetre(ana), "aucune fenêtre")
 	sim.avancer(1.5)
 	for _, monde in { sim.serveur, sim.clientDe.Ana, sim.clientDe.Ben } do
 		assert(objet(monde, "Ana").Name == "Crepe" and compter(monde) == 1, "une crêpe, une seule, vue de tous")
 	end
 	local crepe = objet(sim.serveur, "Ana")
 	assert((crepe.Handle.Position - sim.serveur.parCle["perso:Ana"].RightHand.Position).Magnitude < 1, "dans la main droite")
-	assert(O.bouton(sim.clientDe.Ana, "Manger") and O.bouton(sim.clientDe.Ana, "Trinquer") and O.bouton(sim.clientDe.Ana, "Offrir"))
+	assert(O.bouton(ana, "Manger") and O.prompt(ana, "Offrir ta crêpe").ObjectText == "Ben" and not O.prompt(ana, "Trinquer"), "manger, ou offrir à Ben")
+	assert(not O.prompt(ben, "Offrir") and not O.bouton(ben, "Manger"), "Ben n'a rien en main")
 
-	-- La remplacer : seulement en confirmant.
-	sim.appuyer("Ana", buvette(sim.serveur, 3).Comptoir.Commander)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Acheter"))
-	assert(objet(sim.serveur, "Ana") == crepe and pieces(sim, "Ana") == 30, "rien ne part au premier appui")
-	assert(O.fenetre(sim.clientDe.Ana) and O.menu(sim.clientDe.Ana)["Attention, tu perds ta crêpe ! Appuie encore pour confirmer."])
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Oui, remplacer"))
+	-- La remplacer : le bouton dit ce qu'on perd, et il faut le tenir appuyé.
+	envoyer(sim, "Ana", "BuvetteAcheter", 3, false)
+	assert(objet(sim.serveur, "Ana") == crepe and pieces(sim, "Ana") == 30, "un appareil qui ne sait pas encore qu'il en a une ne la perd pas")
+	for _, bouton in { acheterIci, preparerIci } do
+		assert(bouton.HoldDuration > 0.5 and bouton.ObjectText == "À la place de ta crêpe", bouton.ObjectText)
+	end
+	assert(O.prompt(ben, "Acheter").HoldDuration == 0, "chez elle seulement")
+	sim.avancer(0.6)
+	commander(sim, "Ana", 3, "Acheter")
 	sim.avancer(1.5)
 	assert(objet(sim.serveur, "Ana") ~= crepe and crepe.Parent == nil and compter(sim.serveur) == 1 and pieces(sim, "Ana") == 20, "remplacée")
 
@@ -223,7 +226,7 @@ essai("préparer : 2 gestes réussis sur 3 donnent la version maison, plus grand
 		local sim = fete(numero, { "Ana", "Ben" })
 		local ana = sim.clientDe.Ana
 		local avant = O.corps(sim.serveur, "Ana").Position
-		commander(sim, "Ana", numero, "Préparer")
+		commander(sim, "Ana", numero, "Preparer")
 		assert(O.donner(sim, "Ana", "Activite") == "Cuisine" and pieces(sim, "Ana") == 40, "gratuit")
 		sim.avancer(0.7)
 		local place = buvette(sim.serveur, numero).Place1
@@ -251,7 +254,7 @@ end)
 
 essai("préparer : raté, on reçoit quand même la simple ; quitté, rien ; 20 secondes entre deux ; deux places", function()
 	local sim = fete(3, { "Ana", "Ben", "Clo" })
-	commander(sim, "Ana", 3, "Préparer")
+	commander(sim, "Ana", 3, "Preparer")
 	cuisiner(sim, "Ana", { true, false, false })
 	assert(objet(sim.serveur, "Ana").Name == "Crepe" and lu(sim, "Ana", "Pas mal ! Elle est un peu tordue, mais elle est bonne."))
 	assert(objet(sim.serveur, "Ana").Grip ~= CFrame.new(), "un peu tordue, pour de vrai")
@@ -264,14 +267,14 @@ essai("préparer : raté, on reçoit quand même la simple ; quitté, rien ; 20 
 	sim.avancer(0.6)
 	envoyer(sim, "Ana", "BuvettePreparer", 3, true)
 	assert(O.donner(sim, "Ana", "Activite") == "Cuisine" and not objet(sim.serveur, "Ana"), "l'ancienne est rangée pendant qu'elle cuisine")
-	commander(sim, "Ben", 3, "Préparer")
-	commander(sim, "Clo", 3, "Préparer")
+	commander(sim, "Ben", 3, "Preparer")
+	commander(sim, "Clo", 3, "Preparer")
 	assert(O.donner(sim, "Ben", "BuvettePlace") == "Place2" and O.donner(sim, "Clo", "Activite") == nil and lu(sim, "Clo", "Les deux places sont prises"))
 	sim.avancer(2)
 	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Quitter"))
 	assert(objet(sim.serveur, "Ana").Name == "Crepe", "elle retrouve celle qu'elle avait")
 	sim.avancer(0.6)
-	commander(sim, "Clo", 3, "Préparer")
+	commander(sim, "Clo", 3, "Preparer")
 	assert(O.donner(sim, "Clo", "BuvettePlace") == "Place1", "la place d'Ana est libre tout de suite")
 	sim.partir("Ben")
 	sim.avancer(12)
@@ -282,8 +285,8 @@ end)
 
 essai("préparer : un client debout devant l'appareil s'efface pour le cuisinier, l'autre cuisinier non ; ensuite on le revoit", function()
 	local sim = fete(1, { "Ana", "Ben", "Clo" })
-	commander(sim, "Ana", 1, "Préparer")
-	commander(sim, "Clo", 1, "Préparer")
+	commander(sim, "Ana", 1, "Preparer")
+	commander(sim, "Clo", 1, "Preparer")
 	local stand = buvette(sim.serveur, 1)
 	local devant = stand.Comptoir.CFrame:PointToObjectSpace(stand[O.donner(sim, "Ana", "BuvettePlace")].Vue.Position).X
 	placer(sim, "Ben", 1, devant)
@@ -312,7 +315,7 @@ essai("préparer : Espace et A comptent, même prises par le saut de Roblox ; un
 		ana.jeu:GetService("ReplicatedStorage").Reseau.Evenement.OnClientEvent:Connect(function(nom)
 			gestes += if nom == "BuvetteGeste" then 1 else 0
 		end)
-		commander(sim, "Ana", 1, "Préparer")
+		commander(sim, "Ana", 1, "Preparer")
 		local debut = O.donner(sim, "Ana", "BuvetteDebut")
 		for n = 1, 3 do
 			sim.avancer(debut + Buvettes.ENTREE + n * 3 - 2 - sim.heure)
@@ -330,7 +333,7 @@ end)
 
 essai("préparer : un appui par geste, les heures inventées ne comptent pas, mort et réapparition rendent tout", function()
 	local sim = fete(4, { "Ana", "Ben" })
-	commander(sim, "Ana", 4, "Préparer")
+	commander(sim, "Ana", 4, "Preparer")
 	local debut = O.donner(sim, "Ana", "BuvetteDebut")
 	-- Un tricheur envoie d'un coup toutes les bonnes heures, passées et à venir.
 	for n = 1, 3 do
@@ -346,7 +349,7 @@ essai("préparer : un appui par geste, les heures inventées ne comptent pas, mo
 
 	-- Rate, puis martèle le bouton : le premier appui de chaque geste fait foi.
 	sim.avancer(12)
-	commander(sim, "Ben", 4, "Préparer")
+	commander(sim, "Ben", 4, "Preparer")
 	debut = O.donner(sim, "Ben", "BuvetteDebut")
 	sim.avancer(1.05)
 	local ben = sim.clientDe.Ben
@@ -413,8 +416,10 @@ end)
 essai("trinquer : avec le plus proche, les deux bras se tendent, « Tchin ! » se voit autour et pas de loin", function()
 	local sim = fete(3, { "Ana", "Ben", "Clo", "Dan" })
 	acheter(sim, "Ana", 3)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Trinquer"))
-	assert(lu(sim, "Ana", "Approche-toi de quelqu'un qui a aussi une gourmandise"), "personne")
+	assert(not O.prompt(sim.clientDe.Ana, "Trinquer"), "personne n'a de quoi trinquer")
+	envoyer(sim, "Ana", "BuvetteTrinquer")
+	assert(lu(sim, "Ana", "Approche-toi de quelqu'un qui a aussi une gourmandise"), "le serveur le vérifie aussi")
+	sim.avancer(Buvettes.ENTRE_TCHINS)
 	acheter(sim, "Ben", 3)
 	acheter(sim, "Clo", 3)
 	placer(sim, "Ana", 3, 0)
@@ -423,8 +428,8 @@ essai("trinquer : avec le plus proche, les deux bras se tendent, « Tchin ! » s
 	O.corps(sim.clientDe.Dan, "Dan").CFrame = CFrame.new(0, 3, -60)
 	sim.avancer(2)
 	local avant = #sim.emissions
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Trinquer"))
-	sim.toucher("Ben", O.bouton(sim.clientDe.Ben, "Trinquer")) -- les deux appuient ensemble : un seul « Tchin ! »
+	O.agir(sim, "Ana", "Trinquer")
+	O.agir(sim, "Ben", "Trinquer") -- les deux appuient ensemble : un seul « Tchin ! »
 	sim.avancer(0.5)
 	local mains = {}
 	for _, nom in { "Ana", "Ben", "Clo" } do
@@ -448,7 +453,7 @@ essai("trinquer : avec le plus proche, les deux bras se tendent, « Tchin ! » s
 	assert(objet(sim.serveur, "Ana") and objet(sim.serveur, "Ben"), "chacun garde la sienne")
 	placer(sim, "Clo", 3, 2)
 	sim.avancer(0.1)
-	sim.toucher("Clo", O.bouton(sim.clientDe.Clo, "Trinquer"))
+	O.agir(sim, "Clo", "Trinquer")
 	sim.avancer(0.7)
 	assert(tchins(sim.clientDe.Clo) == 1, "deux secondes plus tard, une autre amie trinque à son tour")
 	return nil
@@ -461,7 +466,7 @@ essai("offrir : accepté, l'objet change de main sans jamais être copié", func
 	local crepe = objet(sim.serveur, "Ana")
 	placer(sim, "Ben", 3, 3)
 	sim.avancer(0.1)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	assert(O.menu(sim.clientDe.Ben)["Ana t'offre une crêpe !"] and O.bouton(sim.clientDe.Ben, "Refuser"), "la question arrive")
 	assert(lu(sim, "Ana", "Tu proposes ta crêpe à Ben."))
 	sim.avancer(1)
@@ -496,15 +501,15 @@ essai("offrir : refus poli, silence, et personne ne peut insister", function()
 	acheter(sim, "Ana", 3)
 	placer(sim, "Ben", 3, 3)
 	sim.avancer(0.1)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
+	O.agir(sim, "Ana", "Offrir")
 	assert(lu(sim, "Ana", "les mains prises"), "une seule offre à la fois")
 	sim.toucher("Ben", O.bouton(sim.clientDe.Ben, "Refuser"))
 	assert(lu(sim, "Ana", "Pas cette fois.") and objet(sim.serveur, "Ana") and not objet(sim.serveur, "Ben"))
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	assert(lu(sim, "Ana", "Attends un peu") and not O.bouton(sim.clientDe.Ben, "Accepter"), "5 secondes entre deux offres")
 	sim.avancer(5.1)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	assert(O.bouton(sim.clientDe.Ben, "Accepter"))
 	sim.avancer(10.1)
 	assert(not O.bouton(sim.clientDe.Ben, "Accepter"), "sans réponse, la question s'en va")
@@ -519,7 +524,7 @@ essai("offrir : refus poli, silence, et personne ne peut insister", function()
 	sim.avancer(1)
 	acheter(sim, "Ana", 3)
 	sim.avancer(5)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	assert(lu(sim, "Ana", "Ben n'en veut pas pour le moment.") and not O.bouton(sim.clientDe.Ben, "Accepter"), "Ben est tranquille")
 	acheter(sim, "Ben", 3)
 	placer(sim, "Ana", 3, 3)
@@ -529,7 +534,7 @@ essai("offrir : refus poli, silence, et personne ne peut insister", function()
 	sim.avancer(1)
 	envoyer(sim, "Ana", "BuvetteManger")
 	sim.avancer(1)
-	sim.toucher("Ben", O.bouton(sim.clientDe.Ben, "Offrir"))
+	O.agir(sim, "Ben", "Offrir")
 	assert(O.bouton(sim.clientDe.Ana, "Accepter"), "dans l'autre sens, rien n'est bloqué")
 	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Accepter"))
 	sim.pas = 1
@@ -538,7 +543,7 @@ essai("offrir : refus poli, silence, et personne ne peut insister", function()
 	placer(sim, "Ana", 3, 0)
 	placer(sim, "Ben", 3, 3)
 	sim.avancer(0.1)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	assert(O.bouton(sim.clientDe.Ben, "Accepter"), "dix minutes plus tard, on peut redemander")
 	return nil
 end)
@@ -554,7 +559,7 @@ essai("offrir : trop loin, parti, déjà mangée, mains prises, entamée", funct
 		placer(sim, "Ana", 3, 0)
 		placer(sim, "Ben", 3, 3)
 		sim.avancer(0.1)
-		sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+		O.agir(sim, "Ana", "Offrir")
 		assert(O.bouton(sim.clientDe.Ben, "Accepter"), "Ben a la question")
 	end
 	proposer() -- Ben s'éloigne avant de répondre
@@ -591,7 +596,7 @@ essai("offrir : trop loin, parti, déjà mangée, mains prises, entamée", funct
 	sim.arriver("Dan")
 	placer(sim, "Dan", 3, 3)
 	sim.avancer(0.1)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	assert(O.bouton(sim.clientDe.Dan, "Accepter"))
 	sim.partir("Ana")
 	sim.toucher("Dan", O.bouton(sim.clientDe.Dan, "Accepter"))
@@ -600,21 +605,37 @@ essai("offrir : trop loin, parti, déjà mangée, mains prises, entamée", funct
 	return nil
 end)
 
-essai("offrir : à plusieurs, on choisit dans une petite liste, du plus proche au plus loin", function()
+essai("à plusieurs : le bouton va sur le plus proche ; on choisit en s'approchant", function()
 	local sim = fete(2, { "Ana", "Ben", "Clo", "Dan" })
+	local ana = sim.clientDe.Ana
 	acheter(sim, "Ana", 2)
+	acheter(sim, "Dan", 2)
+	placer(sim, "Ana", 2, 0)
 	placer(sim, "Ben", 2, 7)
 	placer(sim, "Clo", 2, 3)
 	O.corps(sim.clientDe.Dan, "Dan").CFrame = CFrame.new(0, 3, 0)
-	sim.avancer(0.1)
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
-	local _, textes = O.fenetre(sim.clientDe.Ana)
-	assert(textes["À qui ?"] and textes.Ben and textes.Clo and not textes.Dan, "Ben et Clo, pas Dan")
-	assert(textes.Clo.LayoutOrder < textes.Ben.LayoutOrder, "le plus proche d'abord")
-	sim.toucher("Ana", textes.Ben)
-	assert(not O.fenetre(sim.clientDe.Ana) and O.bouton(sim.clientDe.Ben, "Accepter") and not O.bouton(sim.clientDe.Clo, "Accepter"))
+	sim.avancer(0.4)
+	local function seul(texte: string, qui: string) -- un seul bouton, sur ce joueur
+		local n = 0
+		for _, o in ana.jeu.Workspace:GetDescendants() do
+			n += if o:IsA("ProximityPrompt") and o.Name == "Voisin" then 1 else 0
+		end
+		local bouton = O.prompt(ana, texte)
+		assert(n == 1 and bouton and bouton.ObjectText == qui and bouton.Parent == O.corps(ana, qui), `{texte} : {bouton and bouton.ObjectText}`)
+	end
+	seul("Offrir ton pop-corn", "Clo")
+	placer(sim, "Dan", 2, 1.5)
+	sim.avancer(0.4)
+	seul("Trinquer", "Dan")
+	O.corps(sim.clientDe.Dan, "Dan").CFrame = CFrame.new(0, 3, 0)
+	placer(sim, "Ana", 2, 6)
+	sim.avancer(0.4)
+	seul("Offrir ton pop-corn", "Ben")
+	O.agir(sim, "Ana", "Offrir")
+	assert(O.bouton(sim.clientDe.Ben, "Accepter") and not O.bouton(sim.clientDe.Clo, "Accepter"))
 	sim.toucher("Ben", O.bouton(sim.clientDe.Ben, "Accepter"))
-	assert(objet(sim.serveur, "Ben").Name == "Popcorn")
+	sim.avancer(0.4)
+	assert(objet(sim.serveur, "Ben").Name == "Popcorn" and not O.prompt(ana, "Offrir") and O.prompt(sim.clientDe.Ben, "Offrir"), "le bouton suit la gourmandise")
 	return nil
 end)
 
@@ -703,7 +724,7 @@ essai("assis sur un banc : on mange, on trinque et on offre", function()
 	sim.avancer(3)
 	assert(O.siegeDe(sim.serveur, "Ana") and O.siegeDe(sim.serveur, "Ben") and objet(sim.serveur, "Ana"), "assises avec leur crêpe")
 	local avant = #sim.emissions
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Trinquer"))
+	O.agir(sim, "Ana", "Trinquer")
 	sim.avancer(1.2)
 	assert(#sim.emissions > avant, "tchin")
 	for _ = 1, 3 do
@@ -711,7 +732,7 @@ essai("assis sur un banc : on mange, on trinque et on offre", function()
 		sim.avancer(1)
 	end
 	assert(not objet(sim.serveur, "Ben"))
-	sim.toucher("Ana", O.bouton(sim.clientDe.Ana, "Offrir"))
+	O.agir(sim, "Ana", "Offrir")
 	sim.toucher("Ben", O.bouton(sim.clientDe.Ben, "Accepter"))
 	assert(objet(sim.serveur, "Ben") and not objet(sim.serveur, "Ana"))
 	assert(O.siegeDe(sim.serveur, "Ana") and O.siegeDe(sim.serveur, "Ben"), "personne ne s'est levé")

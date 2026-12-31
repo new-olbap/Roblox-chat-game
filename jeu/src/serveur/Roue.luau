@@ -61,14 +61,7 @@ Noyau.ecouter("RoueQuestion", function(player)
 	end
 end)
 
--- 3. Monter. Le quai demande d'abord avec qui.
-local invite = roue.Quai:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt
-invite.Triggered:Connect(function(player)
-	if Noyau.pret(player) then
-		Noyau.dire(player, "RoueChoisir")
-	end
-end)
-
+-- 3. Monter. Deux boutons de Roblox au quai : on choisit avec qui.
 local function peutMonter(player: Player): boolean
 	if not Noyau.pret(player) then
 		return false
@@ -128,8 +121,8 @@ local function trouver(player: Player, mode: string, amis: { [Player]: boolean }
 	return choisie, place
 end
 
-Noyau.ecouter("RoueChoix", function(player, mode)
-	if (mode ~= "amis" and mode ~= "rencontre") or Noyau.tropVite(player, "RoueChoix", 0.5) or not peutMonter(player) then
+local function choisir(player: Player, mode: string)
+	if Noyau.tropVite(player, "RoueChoix", 0.5) or not peutMonter(player) then
 		return
 	end
 	local amis, panne = {}, false
@@ -174,6 +167,11 @@ Noyau.ecouter("RoueChoix", function(player, mode)
 			else "Personne pour l'instant, mais on peut te rejoindre à tout moment !",
 		true
 	)
-end)
+end
+for nom, mode in { Rencontre = "rencontre", Amis = "amis" } do
+	(roue.Quai[nom] :: ProximityPrompt).Triggered:Connect(function(player)
+		choisir(player, mode)
+	end)
+end
 
 return nil

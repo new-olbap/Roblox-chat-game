@@ -54,7 +54,7 @@ local function choisi(bouton: any): boolean -- le dessin d'une touche se voit su
 	return image ~= nil and image.Visible
 end
 
-essai("mégaphone et tir : on n'appelle pas celui qui joue ; il garde sa place et sa fenêtre de fin, et le suivant passe devant", function()
+essai("mégaphone et tir : on n'appelle pas celui qui joue ; il garde sa place et voit son score, et le suivant passe devant", function()
 	local sim, ana, ben, clo = nouveau({}, "Ana", "Ben", "Clo")
 	entrerDansLaFile(sim, "Clo") -- Clo est au micro : Ana et Ben attendent
 	sim.toucher("Clo", O.bouton(clo, "Monter"))
@@ -68,7 +68,7 @@ essai("mégaphone et tir : on n'appelle pas celui qui joue ; il garde sa place e
 	sim.avancer(13)
 	assert(not O.bouton(ana, "Monter") and scene(sim.serveur):GetAttribute("File") == "11", "Ana n'a pas été appelée, et n'a rien perdu")
 	sim.avancer(depart + Tir.DUREE + 2 - sim.heure)
-	assert(O.bouton(ana, "Rejouer"), "sa fenêtre de fin reste ouverte")
+	assert(not O.bouton(ana, "Monter") and O.donner(sim, "Ana", "Activite") == "Tir", "on la laisse lire son score")
 	sim.toucher("Ana", O.bouton(ana, "Quitter"))
 	sim.avancer(1)
 	assert(O.bouton(ana, "Monter"), "sa partie finie, c'est à elle")
@@ -137,7 +137,7 @@ essai("à la manette, dans la grande roue avec une gourmandise : la croix vers l
 	local reste = O.corps(sim.serveur, "Ana").Parent:FindFirstChildOfClass("Tool"):GetAttribute("Reste")
 	touche(sim, "Ana", Enum.KeyCode.DPadDown)
 	assert(O.corps(sim.serveur, "Ana").Parent:FindFirstChildOfClass("Tool"):GetAttribute("Reste") == reste, "changer de rangée n'appuie sur rien")
-	touche(sim, "Ana", Enum.KeyCode.DPadLeft)
+	touche(sim, "Ana", Enum.KeyCode.DPadUp) -- « Manger » est seul dans sa rangée
 	sim.avancer(1)
 	local tenue = O.corps(sim.serveur, "Ana").Parent:FindFirstChildOfClass("Tool")
 	assert(tenue:GetAttribute("Reste") < reste, "une bouchée, dans la cabine")
@@ -224,7 +224,7 @@ essai("la liste des joueurs de Roblox ne couvre ni « Quitter » ni « Options �
 	sim.toucher("Ben", O.bouton(ben, "Monter"))
 	sim.avancer(1)
 	assert(O.bouton(ana, "Options").Parent.Name == "Bas" and liste(), "sur un grand écran : sous les réactions")
-	assert(O.bouton(phone, "Options").Parent.Name == "Fete", "sur un téléphone, où la liste est cachée : en haut à droite")
+	assert(O.bouton(phone, "Options").Parent.Name == "Coin", "sur un téléphone, où la liste est cachée : en haut à droite")
 	return nil
 end)
 

@@ -86,7 +86,7 @@ local function preparer(modele: any, rang: number): Ligne
 		local groupe = Anim.groupe(modele.Cibles["Cible" .. k], centre * CFrame.new(x, y, Tir.FOND))
 		l.cibles[k] = { groupe = groupe, heure = 0, duree = 1, place = k, glisse = 0, tombee = JAMAIS, couchee = false }
 	end
-	for i, nom in { "rose", "jaune", "cyan", "violet" } do -- 60 confettis en tout, devant le tireur
+	for i, nom in { "rouge", "jaune", "canard", "grenat" } do -- 60 confettis en tout, devant le tireur
 		local point = Interface.creer("Attachment", modele.Centre, { Position = Vector3.new(i * 2 - 5, 11, 4) })
 		l.confettis[i] = Interface.creer("ParticleEmitter", point, {
 			Enabled = false,
@@ -189,10 +189,13 @@ for rang, modele in stand.Lignes:GetChildren() do
 	end)
 end
 
--- La toute première partie est offerte : chacun lit son prix à lui.
+-- Chacun lit son prix à lui sur le bouton de Roblox : la toute première partie est offerte.
+local dejaJoue = false
 local function ecrirePrix()
 	for nom in lignes do
-		stand.Lignes[nom].Sol.Jouer.ActionText = if player:GetAttribute("TirOffert") then "Jouer (partie offerte)" else `Jouer ({Config.TIR.prix} pièces)`
+		stand.Lignes[nom].Sol.Jouer.ActionText = if player:GetAttribute("TirOffert")
+			then "Jouer (partie offerte)"
+			else `{if dejaJoue then "Rejouer" else "Jouer"} ({Config.TIR.prix} pièces)`
 	end
 end
 player:GetAttributeChangedSignal("TirOffert"):Connect(ecrirePrix)
@@ -252,13 +255,9 @@ local viseur = Vector2.zero
 local dernier = 0 -- mon dernier tir
 
 local bandeau = Interface.bandeau(10)
-local attente = Interface.rangee(10)
-Interface.bouton(attente, "Commencer", true, function()
-	Liaison.envoyer("TirCommencer")
-end)
 local gros = Interface.titre(Interface.gui, "", {
 	AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.fromScale(0.5, 0.42),
+	Position = UDim2.fromScale(0.5, 0.6), -- entre les deux étagères : les cibles restent visibles
 	Size = UDim2.fromOffset(400, 100),
 	TextSize = 80,
 	Visible = false,
@@ -276,27 +275,21 @@ local function rond(parent: Instance, taille: number, trait: number, couleur: st
 	return cadre
 end
 -- Un anneau clair sur un anneau sombre : le réticule se voit sur toutes les couleurs. Il jaunit quand une cible est dessous.
-local reticule = rond(Interface.gui, 40, 7, "nuit")
+local reticule = rond(Interface.gui, 40, 7, "encre")
 reticule.ZIndex = 4
 reticule.Visible = false
-local anneau = rond(reticule, 36, 3, "texte")
-rond(reticule, 2, 3, "nuit")
+local anneau = rond(reticule, 36, 3, "papier")
+rond(reticule, 2, 3, "encre")
 
 -- Le gros bouton du pouce droit. Il tire dès l'appui, pas au relâchement : c'est un jeu de vitesse.
-local gachette = Interface.creer("TextButton", Interface.gui, {
+local gachette = Interface.autocollant(Interface.gui, "cible", "Tir", function() end, {
 	AnchorPoint = Vector2.new(1, 1),
 	Position = UDim2.new(1, -24, 1, -24),
-	Size = UDim2.fromOffset(116, 116),
-	BackgroundColor3 = Interface.couleur("fort"),
-	Text = "",
-	TextSize = 18,
 	Visible = false,
 })
-Interface.creer("UISizeConstraint", gachette, { MinSize = Vector2.new(96, 96) })
-Interface.entourer(gachette, { coin = 58, bord = "texte", trait = 5, ombres = {} })
-Interface.titre(gachette, "TIR", { Size = UDim2.fromScale(1, 1), TextSize = 34 })
+gachette:SetAttribute("Taille", 1.7)
 
--- Une étiquette par cible : ce qu'elle vaut pendant l'attente, puis ce qu'elle vient de rapporter.
+-- Une étiquette par cible : ce qu'elle vaut avant le départ, puis ce qu'elle vient de rapporter.
 local etiquettes: { { texte: TextLabel, depuis: number, point: Vector3 } } = {}
 for k in Tir.CIBLES do
 	local texte = Interface.titre(Interface.gui, "", {
@@ -312,36 +305,17 @@ local function signe(points: number): string
 	return if points > 0 then `+{points}` else tostring(points)
 end
 
--- La fin : trois nombres, une phrase, et rejouer. Plus étroite que les autres fenêtres : « Quitter » reste libre à côté.
-local fin = Interface.fenetre("Fin de la partie", nil, Poste.quitter)
-;(fin.cadre:FindFirstChildOfClass("UISizeConstraint") :: UISizeConstraint).MaxSize = Vector2.new(420, 300)
-local cases = Interface.creer("Frame", fin.corps, { LayoutOrder = 1, Size = UDim2.new(1, 0, 0, 78), BackgroundTransparency = 1 })
-local nombres: { [string]: TextLabel } = {}
-for i, nom in { "Score", "Record", "Tickets" } do
-	local case = Interface.creer("Frame", cases, {
-		Position = UDim2.fromScale((i - 1) / 3, 0),
-		Size = UDim2.fromScale(1 / 3, 1),
-		BackgroundTransparency = 1,
-	})
-	Interface.texte(case, nom, { Size = UDim2.new(1, 0, 0, 24) })
-	nombres[nom] = Interface.titre(case, "", { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 52), TextSize = 38 })
-end
-local phrase = Interface.texte(fin.corps, "", { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 46) }) -- tout tient sans défiler sur le plus petit téléphone
-Interface.bouton(fin.pied, `Rejouer ({Config.TIR.prix} pièces)`, true, function()
-	Liaison.envoyer("TirRejouer")
-end, { LayoutOrder = 1, Size = UDim2.fromOffset(210, 48) })
-Interface.bouton(fin.pied, "Quitter", false, Poste.quitter, { LayoutOrder = 2, Size = UDim2.fromOffset(120, 48) })
-
+-- La fin : les tickets en grand, le score et une phrase en haut. Pour rejouer, le bouton de Roblox revient ensuite.
+local resultat: { heure: number, gros: string, phrase: string }? = nil
 Liaison.ecouter("TirFin", function(score, tickets, record, duel)
-	local manche = depart
-	nombres.Score.Text, nombres.Record.Text, nombres.Tickets.Text = tostring(score), tostring(math.max(score, record)), `+{tickets}`
-	phrase.Text = (duel or if score > record then "Nouveau record !" else "Plus tu tires vite, plus ça rapporte.")
-		.. `\nTa place est gardée {Tir.GARDE} secondes.`
-	task.delay(0.9, function() -- le temps de voir les confettis, et qu'un tir de trop n'appuie pas sur « Rejouer »
-		if moi and depart == manche then
-			fin.ouvrir()
-		end
-	end)
+	dejaJoue = true
+	ecrirePrix()
+	resultat = {
+		heure = Workspace:GetServerTimeNow() + 0.9, -- le temps de voir les confettis
+		gros = `+{tickets} tickets`,
+		phrase = `{score} point{if score > 1 then "s" else ""} · record : {math.max(score, record)}\n`
+			.. (duel or if score > record then "Nouveau record !" else "Plus tu tires vite, plus ça rapporte."),
+	}
 end)
 
 -- 3. Viser et tirer
@@ -465,24 +439,23 @@ local function dessiner(l: Ligne, pas: number)
 	local prevu = l.modele:GetAttribute("Depart")
 	if not prevu then
 		return -- pas encore arrivé
-	elseif prevu ~= depart then -- on vient de s'installer, de rejouer, ou quelqu'un a touché « Commencer »
-		depart = prevu
-		fin.fermer()
 	end
+	depart = prevu
 	local e, jeu = t - depart, enJeu(t)
 	local genre = UserInputService.PreferredInput
+	local bilan = if resultat and t > resultat.heure then resultat else nil
 
-	attente.Visible = e < -Tir.REBOURS
 	local texte = if e < -Tir.REBOURS
 		then ""
 		elseif e < 0 then tostring(math.ceil(-e))
 		elseif e < 0.7 then "Tire !"
-		elseif e > Tir.DUREE and not fin.ouverte() then "Fini !"
+		elseif bilan then bilan.gros
+		elseif e > Tir.DUREE then "Fini !"
 		else ""
 	if texte ~= gros.Text then
 		gros.Text, gros.Visible = texte, texte ~= ""
 		if texte ~= "" then
-			Sons.jouer(if e < 0 then "rebours" else "depart")
+			Sons.jouer(if e < 0 then "rebours" elseif bilan then "message" else "depart")
 		end
 	end
 
@@ -493,13 +466,14 @@ local function dessiner(l: Ligne, pas: number)
 		else "Clique sur les cibles, évite le piège !"
 	local suite = if nom
 		then `Duel contre {nom} !`
-		elseif attente.Visible then "Un adversaire peut encore arriver…"
+		elseif e < -Tir.REBOURS then "Un autre joueur peut encore venir…"
 		else "Prépare-toi…"
-	bandeau.Text = if e < 0
-		then consigne .. "\n" .. suite
+	bandeau.Text = if bilan
+		then bilan.phrase
+		elseif e < 0 then consigne .. "\n" .. suite
 		else `{l.modele:GetAttribute("Score")} pts · x{Tir.multiplicateur(l.modele:GetAttribute("Serie"))} · {math.ceil(Tir.DUREE - e)} s`
 			.. (if nom then `\n{nom} : {score} pts` else "")
-	bandeau.Visible = e <= Tir.DUREE
+	bandeau.Visible = bilan ~= nil or e <= Tir.DUREE
 
 	reticule.Visible, gachette.Visible = jeu, jeu and genre == Enum.PreferredInput.Touch
 	UserInputService.MouseIconEnabled = not jeu
@@ -512,10 +486,10 @@ local function dessiner(l: Ligne, pas: number)
 		local cible, but = sous(l, viseur, if genre == Enum.PreferredInput.KeyboardAndMouse then 1 else Tir.AIDE, t)
 		l.but = but
 		reticule.Position = UDim2.fromOffset(viseur.X, viseur.Y)
-		;(anneau:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = Interface.couleur(if cible ~= 0 then "jaune" else "texte")
+		;(anneau:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = Interface.couleur(if cible ~= 0 then "vif" else "papier")
 	end
 
-	local attend = e < -Tir.REBOURS -- ensuite, le compte à rebours passe devant
+	local attend = e < 0
 	for k, etiquette in etiquettes do
 		if attend then
 			etiquette.texte.Text = signe(Tir.CIBLES[k].points)
@@ -565,8 +539,8 @@ Poste.quand("Tir", function()
 	end)
 	return function()
 		lien:Disconnect()
-		moi, depart, doigt = nil, 0, nil
-		for _, objet in { bandeau, attente, gros, reticule, gachette } :: { GuiObject } do
+		moi, depart, doigt, resultat = nil, 0, nil, nil
+		for _, objet in { bandeau, gros, reticule, gachette } :: { GuiObject } do
 			objet.Visible = false
 		end
 		gros.Text = ""

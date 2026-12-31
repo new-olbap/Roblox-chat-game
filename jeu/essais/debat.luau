@@ -178,7 +178,7 @@ essai("un débat entier à six : deux changent de camp, leur nouveau camp gagne"
 	local pluie = confettis(ana)
 	assert(#pluie >= 40, "confettis : " .. #pluie)
 	local c, depart = pluie[1].Color, pluie[1].Position
-	assert(c.R > c.B and c.B > c.G, "ils ont le rose du camp gagnant")
+	assert(c.R > 1.5 * math.max(c.G, c.B), "ils ont le rouge du camp gagnant, plus ou moins clair")
 	aller(sim, nil, "Ben", "Clo")
 	sim.avancer(1)
 	assert((pluie[1].Position - depart).Magnitude > 1 and pluie[1].Position.Y > 1, "ils volent")
@@ -395,10 +395,10 @@ essai("le bandeau suit ceux qui sont là, sans cacher l'écran de débat ni gên
 	local b = regarder()
 	assert(b, "dos à l'écran, elle le voit")
 	assert(b.Text:match("^Choisis ton camp ! %d+ s\nTon camp : ") and b.Text:sub(-#reponses[2]) == reponses[2], b.Text)
-	assert(b.UIStroke.Color.R > 0.9, "au bord rose, comme son camp")
+	assert(b.UIStroke.Color.R > 0.7, "au bord rouge, comme son camp")
 	aller(sim, "B", "Ana")
 	sim.avancer(1)
-	assert(bandeau(ana).Text:sub(-#reponses[3]) == reponses[3] and b.UIStroke.Color.R < 0.3, "elle change de camp : cyan")
+	assert(bandeau(ana).Text:sub(-#reponses[3]) == reponses[3] and b.UIStroke.Color.R < 0.3, "elle change de camp : bleu canard")
 	aller(sim, nil, "Ana")
 	sim.avancer(1)
 	egal((bandeau(ana).Text:gsub("^[^\n]+\n", ""):gsub("\n", " ")), reponses[1]) -- hors des dalles : la question

@@ -25,7 +25,7 @@
 -- 7. Pour voir : construire.luau, modeles.py apercus borne, tester_installateur.luau, tester_jeu.luau, dans cet ordre.
 local rbx = require("@lune/roblox")
 local Style = require("../src/commun/Style")
-local Instance, CFrame, Color3, Enum, UDim2 = rbx.Instance, rbx.CFrame, rbx.Color3, rbx.Enum, rbx.UDim2
+local Instance, CFrame, Color3, Enum, UDim2, Vector2 = rbx.Instance, rbx.CFrame, rbx.Color3, rbx.Enum, rbx.UDim2, rbx.Vector2
 local V, A = rbx.Vector3.new, CFrame.Angles
 
 local O = { CFrame = CFrame, Enum = Enum, V = V, A = A } :: any
@@ -160,12 +160,17 @@ end
 function O.lumiere(p: any, couleur: any, portee: number, force: number)
 	O.creer("PointLight", p, { Color = couleur, Range = portee, Brightness = force })
 end
-function O.invite(p: any, nom: string, action: string, objet: string): any
+-- Le bouton de Roblox, avec son dessin à lui. « deuxieme » : un autre choix au même endroit, sur F (Y à la manette), à côté du premier.
+function O.invite(p: any, nom: string, action: string, objet: string, deuxieme: boolean?): any
 	return O.creer("ProximityPrompt", p, {
 		Name = nom,
 		ActionText = action,
 		ObjectText = objet,
+		KeyboardKeyCode = if deuxieme then Enum.KeyCode.F else Enum.KeyCode.E,
+		GamepadKeyCode = if deuxieme then Enum.KeyCode.ButtonY else Enum.KeyCode.ButtonX,
+		UIOffset = Vector2.new(0, if deuxieme then -84 else 0), -- en pixels : un bouton en fait 72 de haut
 		MaxActivationDistance = 12,
+		MaxIndicatorDistance = 40, -- le petit repère de Roblox : de loin, on voit où il se passe quelque chose
 		RequiresLineOfSight = false,
 		HoldDuration = 0,
 	})
@@ -242,7 +247,9 @@ function O.coussin(parent: any, chemin: string, i: number, cadre: any)
 	O.cyl(modele, 3.4, 1.5, cadre * CFrame.new(0, 0.75, 0), couleur, { fantome = true })
 	-- Roblox tient un joueur assis 1,5 stud au-dessus du haut du siège : ici, posé sur le coussin écrasé (1,5 x 0,72 = 1,08).
 	local siege = O.siegeLibre(modele, V(2.4, 1, 2.4), cadre * CFrame.new(0, 0.5, 0))
-	O.invite(siege, "Asseoir", "S'asseoir", "Coussin").MaxActivationDistance = 5 -- assis, on ne voit pas celles des voisins
+	local invite = O.invite(siege, "Asseoir", "S'asseoir", "Coussin")
+	invite.MaxActivationDistance = 5 -- assis, on ne voit pas celles des voisins
+	invite.MaxIndicatorDistance = 0 -- il y en a trop
 end
 
 -- 7. Emplacements des modèles Blender : { modèle, dossier dans Carte, cadre, couleur des pièces « Var », échelle }

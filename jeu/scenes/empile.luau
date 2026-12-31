@@ -9,8 +9,7 @@ local function acheter(sim, O, nom, numero)
 	local comptoir = O.carte(sim.serveur).Decor["Buvette" .. numero].Comptoir
 	O.corps(sim.clientDe[nom], nom).CFrame = comptoir.CFrame * CFrame.new(0, 1.2, -4)
 	sim.avancer(0.6)
-	sim.appuyer(nom, comptoir.Commander)
-	sim.toucher(nom, O.bouton(sim.clientDe[nom], "Acheter"))
+	sim.appuyer(nom, comptoir.Acheter)
 	sim.avancer(1.6)
 end
 local function appui(sim, O, nom, texte)
@@ -52,7 +51,7 @@ return {
 	chaque = function(sim, O, n)
 		local ana, ben = sim.clientDe.Ana, sim.clientDe.Ben
 		if n == 2 then
-			appui(sim, O, "Ben", "Offrir")
+			O.agir(sim, "Ben", "Offrir")
 			sim.avancer(0.5)
 			voir(O, ana, "2 on lui offre")
 			voir(O, ben, "2 Ben")
@@ -67,20 +66,15 @@ return {
 			O.corps(ana, "Ana").CFrame = O.viser(V(4, 4, -65), V(0, 4, -88))
 			sim.avancer(0.5)
 			sim.appuyer("Ana", O.invite(sim, "GrandeRoue"))
-			sim.avancer(0.3)
-			appui(sim, O, "Ana", "Rencontrer quelqu'un")
-			sim.avancer(3)
+			sim.avancer(3.3)
 			voir(O, ana, "4 roue + gourmandise")
 		elseif n == 5 then
 			sim.sauter("Ana"); sim.avancer(1.5)
 			O.corps(ana, "Ana").CFrame = O.viser(V(-63.5, 3, -31), V(-95.5, 3, -31))
 			sim.avancer(0.5)
 			sim.appuyer("Ana", O.invite(sim, "Carrousel"))
-			sim.avancer(0.3)
-			voir(O, ana, "5a carrousel, fenêtre")
-			appui(sim, O, "Ana", "Un cheval au hasard")
 			sim.avancer(12)
-			voir(O, ana, "5b carrousel + gourmandise")
+			voir(O, ana, "5 carrousel + gourmandise")
 		elseif n == 6 then
 			sim.sauter("Ana"); sim.avancer(1.5)
 			local debat = O.carte(sim.serveur).Debat
@@ -88,10 +82,10 @@ return {
 			sim.avancer(1)
 			voir(O, ana, "6 débat, dos à l'écran + gourmandise")
 		elseif n == 7 then
-			sim.appuyer("Ana", O.carte(sim.serveur).Decor.Buvette1.Comptoir.Commander)
+			sim.appuyer("Ana", O.carte(sim.serveur).Decor.Buvette1.Comptoir.Acheter)
 			O.corps(ana, "Ana").CFrame = O.carte(sim.serveur).Decor.Buvette1.Comptoir.CFrame * CFrame.new(0, 1.2, -4)
 			sim.avancer(0.6)
-			sim.appuyer("Ana", O.carte(sim.serveur).Decor.Buvette1.Comptoir.Commander)
+			sim.appuyer("Ana", O.carte(sim.serveur).Decor.Buvette1.Comptoir.Acheter)
 			sim.avancer(0.3)
 			voir(O, ana, "7 comptoir, déjà une gourmandise")
 		end

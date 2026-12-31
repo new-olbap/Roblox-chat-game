@@ -14,6 +14,7 @@ local Interface = require(script.Parent.Interface)
 local Liaison = require(script.Parent.Liaison)
 local Poste = require(script.Parent.Poste)
 local Sons = require(script.Parent.Sons)
+local Voisin = require(script.Parent.Voisin)
 local creer = Interface.creer
 local player = Players.LocalPlayer
 local decor = Workspace.Carte.Decor
@@ -214,45 +215,25 @@ CollectionService:GetInstanceAddedSignal("Gourmandise"):Connect(function(objet)
 	arriver(objet)
 end)
 
--- 3. Commander : une fenêtre par buvette. Avec une gourmandise en main, il faut appuyer deux fois.
+-- 3. Commander : les deux boutons de Roblox au comptoir. Avec une gourmandise en main, on la perdrait : il faut le tenir appuyé.
 for i = 1, Buvettes.STANDS do
-	local plat = PLATS[i]
-	local fenetre = Interface.fenetre(plat.nom)
-	local texte = Interface.texte(fenetre.corps, "", { Size = UDim2.new(1, -16, 0, 72), LayoutOrder = 1 })
-	local boutons: { [string]: TextButton } = {}
-	local choisi: string? = nil
-	local OFFRES = { BuvettePreparer = "Préparer moi-même (gratuit)", BuvetteAcheter = `Acheter ({Buvettes.PRIX} pièces)` }
-
-	local function choisir(message: string)
-		local en_main = player:GetAttribute("BuvettePlat")
-		if en_main and choisi ~= message then
-			choisi = message
-			texte.Text = `Attention, tu perds {PLATS[en_main].ta} ! Appuie encore pour confirmer.`
-			for nom, bouton in boutons do
-				bouton.Text = if nom == message then "Oui, remplacer" else OFFRES[nom]
-			end
-			return
-		end
-		fenetre.fermer()
-		Liaison.envoyer(message, i, en_main ~= nil)
+	local comptoir = decor["Buvette" .. i].Comptoir
+	comptoir.Acheter.ActionText = `Acheter ({Buvettes.PRIX} pièces)`
+	for nom, message in { Acheter = "BuvetteAcheter", Preparer = "BuvettePreparer" } do
+		local invite = comptoir[nom] :: ProximityPrompt
+		local ou = invite.ObjectText
+		player:GetAttributeChangedSignal("BuvettePlat"):Connect(function()
+			local enMain = player:GetAttribute("BuvettePlat")
+			invite.HoldDuration = if enMain then 0.8 else 0
+			invite.ObjectText = if enMain then `À la place de {PLATS[enMain].ta}` else ou
+		end)
+		invite.Triggered:Connect(function()
+			Liaison.envoyer(message, i, player:GetAttribute("BuvettePlat") ~= nil)
+		end)
 	end
-	for rang, message in { "BuvettePreparer", "BuvetteAcheter" } do
-		boutons[message] = Interface.bouton(fenetre.corps, OFFRES[message], rang == 1, function()
-			choisir(message)
-		end, { LayoutOrder = rang + 1, Size = UDim2.new(1, -40, 0, 60) })
-	end
-	decor["Buvette" .. i].Comptoir.Commander.Triggered:Connect(function()
-		choisi = nil
-		texte.Text = `3 gestes en {Buvettes.DUREE} secondes : réussis-en 2, et ce sera plus grand et tout décoré !`
-		for nom, bouton in boutons do
-			bouton.Text = OFFRES[nom]
-		end
-		fenetre.ouvrir()
-	end)
 end
 
--- 4. Le mini-jeu : un repère va et vient dans une barre, on appuie quand il est dans le vert.
-local VERT, RATE = Color3.fromHex("3DDC84"), Color3.fromHex("8A83B8")
+-- 4. Le mini-jeu : un trait va et vient dans une barre, on appuie quand il est dans le jaune.
 local ecran = creer("Frame", Interface.bas, {
 	LayoutOrder = 10,
 	AutomaticSize = Enum.AutomaticSize.XY,
@@ -268,13 +249,12 @@ Interface.liste(ligne, true)
 local pastilles: { Frame } = {}
 for i in Buvettes.ZONES do
 	pastilles[i] = creer("Frame", ligne, { LayoutOrder = i, Size = UDim2.fromOffset(18, 18), BorderSizePixel = 0 })
-	Interface.entourer(pastilles[i], { coin = 9, bord = "texte", trait = 2, ombres = {} })
+	Interface.entourer(pastilles[i], { bord = "papier", trait = 2 })
 end
 
-local barre = creer("Frame", ecran, { LayoutOrder = 2, Size = UDim2.fromOffset(330, 36), BackgroundColor3 = Interface.couleur("nuit"), BorderSizePixel = 0 })
-Interface.entourer(barre, { coin = 12, bord = "texte", trait = 2, ombres = {} })
-local zone = creer("Frame", barre, { BackgroundColor3 = VERT, BorderSizePixel = 0 })
-Interface.entourer(zone, { coin = 8, bord = "texte", trait = 2, ombres = {} })
+local barre = creer("Frame", ecran, { LayoutOrder = 2, Size = UDim2.fromOffset(330, 36), BackgroundColor3 = Interface.couleur("encre"), BorderSizePixel = 0 })
+Interface.entourer(barre, { bord = "papier", trait = 2 })
+local zone = creer("Frame", barre, { BackgroundColor3 = Interface.couleur("vif"), BorderSizePixel = 0 })
 local repere = creer("Frame", barre, {
 	AnchorPoint = Vector2.new(0.5, 0.5),
 	Size = UDim2.new(0, 10, 1, 14),
@@ -282,7 +262,7 @@ local repere = creer("Frame", barre, {
 	BorderSizePixel = 0,
 	ZIndex = 2,
 })
-Interface.entourer(repere, { coin = 5, bord = "nuit", trait = 2, ombres = {} })
+Interface.entourer(repere, { bord = "encre", trait = 2 })
 
 local debut, dernier = 0, 0 -- l'heure du début de la partie, et celle du dernier appui
 local maPlace: Instance? = nil
@@ -300,23 +280,25 @@ local function appuyer()
 	Sons.jouer(if reussi then "plop" else "refus")
 	consigne.Text = if reussi then "Réussi !" else "Raté !"
 end
-local commandes = Interface.rangee(3, ecran)
-commandes.Visible = true
--- On juge le doigt qui se pose, pas celui qui se relève : le bouton lui-même n'agit qu'à la manette, avec la croix.
-local bouton = Interface.bouton(commandes, "", true, function()
-	if Interface.manette() then
-		appuyer()
-	end
-end, { Size = UDim2.fromOffset(240, 60) })
+local DOIGTS = { [Enum.UserInputType.Touch] = true, [Enum.UserInputType.MouseButton1] = true }
+-- Le gros bouton du pouce droit, un par buvette, avec son dessin. On juge le doigt qui se pose, pas celui qui se relève.
+local gestes: { TextButton } = {}
+for i, dessin in { "barbeapapa", "popcorn", "crepe", "gaufre" } do
+	gestes[i] = Interface.autocollant(Interface.gui, dessin, PLATS[i].geste, function() end, {
+		AnchorPoint = Vector2.new(1, 1),
+		Position = UDim2.new(1, -24, 1, -24),
+		Visible = false,
+	})
+	gestes[i]:SetAttribute("Taille", 1.7)
+	gestes[i].InputBegan:Connect(function(entree)
+		if DOIGTS[entree.UserInputType] then
+			appuyer()
+		end
+	end)
+end
 
 -- N'importe où sur l'écran, ou avec Espace, A ou la gâchette.
 local TOUCHES = { [Enum.KeyCode.Space] = true, [Enum.KeyCode.ButtonA] = true, [Enum.KeyCode.ButtonR2] = true }
-local DOIGTS = { [Enum.UserInputType.Touch] = true, [Enum.UserInputType.MouseButton1] = true }
-bouton.InputBegan:Connect(function(entree)
-	if DOIGTS[entree.UserInputType] then
-		appuyer()
-	end
-end)
 Interface.ecouter(function(entree, prise)
 	-- Espace et A sont toujours « prises » : ce sont aussi les touches du saut.
 	if TOUCHES[entree.KeyCode] or (DOIGTS[entree.UserInputType] and not prise) then
@@ -337,10 +319,12 @@ RunService.PreRender:Connect(function()
 	repere.Position = UDim2.fromScale(Buvettes.repere(vu), 0.5)
 	for i, pastille in pastilles do
 		local passe = faits[i] ~= nil or i < geste or fini
-		pastille.BackgroundColor3 = if faits[i] then VERT elseif passe then RATE else Interface.couleur("nuit")
+		pastille.BackgroundColor3 = Interface.couleur(if faits[i] then "vif" elseif passe then "papier" else "encre")
+		pastille.BackgroundTransparency = if passe and not faits[i] then 0.5 else 0
 	end
 	consigne.Text = if fini then "C'est prêt !"
-		elseif faits[geste] == nil then "Appuie quand le trait est dans le vert !"
+		elseif t < Buvettes.ENTREE then `Réussis {Buvettes.REUSSITES} gestes sur {#Buvettes.ZONES} !`
+		elseif faits[geste] == nil then "Appuie quand le trait est dans le jaune !"
 		elseif faits[geste] then "Réussi !"
 		else "Raté !"
 end)
@@ -349,85 +333,44 @@ Poste.quand("Cuisine", function()
 	local numero = player:GetAttribute("BuvetteStand")
 	local place = decor["Buvette" .. numero][player:GetAttribute("BuvettePlace")]
 	maPlace, debut, faits = place, player:GetAttribute("BuvetteDebut"), {}
-	bouton.Text = PLATS[numero].geste
+	local gros = gestes[numero]
+	Interface.touche(gros, if Interface.manette() then "ButtonA" else nil)
 	GuiService.TouchControlsEnabled = false
 	Poste.camera(place.Vue.CFrame, 55)
-	ecran.Visible, consigne.Visible = true, true
+	ecran.Visible, consigne.Visible, gros.Visible = true, true, true
 	return function()
-		ecran.Visible, consigne.Visible = false, false
+		ecran.Visible, consigne.Visible, gros.Visible = false, false, false
 	end
 end)
 
--- 5. En main : manger, trinquer, offrir
+-- 5. En main : manger. Au joueur d'à côté, le bouton de Roblox propose d'offrir ce qu'on a, ou de trinquer s'il a aussi quelque chose.
 StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false) -- sinon Roblox affiche sa barre d'outils
 local rangee = Interface.rangee(20)
-local choix = Interface.fenetre("À qui ?")
-
-local function corpsDe(joueur: Player): BasePart?
-	return joueur.Character and joueur.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-end
-
--- Ceux d'à côté qui n'ont rien en main, du plus proche au plus loin.
-local function amis(): { Player }
-	local ici, liste, distances = corpsDe(player), {}, {}
-	for _, joueur in Players:GetPlayers() do
-		local la = corpsDe(joueur)
-		if joueur == player or not ici or not la or joueur:GetAttribute("BuvettePlat") or joueur:GetAttribute("Activite") then
-			continue
-		end
-		distances[joueur] = (la.Position - ici.Position).Magnitude
-		if distances[joueur] <= Buvettes.PROCHE then
-			table.insert(liste, joueur)
-		end
-	end
-	table.sort(liste, function(a, b)
-		return distances[a] < distances[b]
-	end)
-	return liste
-end
-
-local function offrir()
-	local liste = amis()
-	if #liste == 0 then
-		Interface.afficher("Approche-toi de quelqu'un qui n'a rien en main.", true)
-		return
-	elseif #liste == 1 then
-		Liaison.envoyer("BuvetteOffrir", liste[1])
-		return
-	end
-	for _, ancien in choix.corps:GetChildren() do
-		if ancien:IsA("TextButton") then
-			ancien:Destroy()
-		end
-	end
-	for rang, ami in liste do
-		Interface.bouton(choix.corps, ami.DisplayName, rang == 1, function()
-			choix.fermer()
-			Liaison.envoyer("BuvetteOffrir", ami)
-		end, { LayoutOrder = rang, Size = UDim2.new(1, -40, 0, 52) })
-	end
-	choix.ouvrir()
-end
-
-local ACTIONS = {
-	{ "Manger", function()
-		Liaison.envoyer("BuvetteManger")
-	end },
-	{ "Trinquer", function()
-		Liaison.envoyer("BuvetteTrinquer")
-	end },
-	{ "Offrir", offrir },
-} :: { any }
-for rang, action in ACTIONS do -- 95 pixels : les trois tiennent entre le manche et le saut du plus petit téléphone
-	Interface.bouton(rangee, action[1], rang == 1, action[2], { LayoutOrder = rang, Size = UDim2.fromOffset(95, 52), TextSize = 16 })
-end
+Interface.autocollant(rangee, "manger", "Manger", function()
+	Liaison.envoyer("BuvetteManger")
+end)
 for _, attribut in { "BuvettePlat", "Activite", "FeuGrille" } do -- FeuGrille : elle est encore au-dessus du feu de camp
 	player:GetAttributeChangedSignal(attribut):Connect(function()
 		rangee.Visible = player:GetAttribute("BuvettePlat") ~= nil and player:GetAttribute("Activite") == nil and player:GetAttribute("FeuGrille") == nil
-		if not rangee.Visible then
-			choix.fermer()
-		end
 	end)
+end
+
+Voisin.proposer(Buvettes.PROCHE, function(joueur)
+	local plat = player:GetAttribute("BuvettePlat")
+	if not plat or player:GetAttribute("FeuGrille") or joueur:GetAttribute("FeuGrille") or joueur:GetAttribute("Activite") then
+		return nil, nil
+	elseif joueur:GetAttribute("BuvettePlat") then
+		return "Trinquer", function()
+			Liaison.envoyer("BuvetteTrinquer")
+		end
+	end
+	return `Offrir {PLATS[plat].ta}`, function()
+		Liaison.envoyer("BuvetteOffrir", joueur)
+	end
+end)
+
+local function corpsDe(joueur: Player): BasePart?
+	return joueur.Character and joueur.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
 Liaison.ecouter("BuvetteOffre", function(texte)
